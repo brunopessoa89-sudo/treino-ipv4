@@ -305,6 +305,9 @@
       .gab-status.certo { color: var(--ok); }
       .gab-status.errado { color: var(--bad); }
       .gab-status.pulado { color: var(--muted); }
+      .gab-details { flex: 1 1 100%; }
+      .gab-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+      .gab-details .steps { margin-bottom: 6px; }
 
       @media (max-width: 430px) {
         th, td { padding: 0.64em 0.57em; }
@@ -325,9 +328,10 @@
     <main class="wrap" aria-label="Treino de IPv4 — Fundamentos de Redes">
       <p class="intro">
         <strong>Treino de IPv4</strong> — trilha de Fundamentos de Redes em 5 módulos, na ordem
-        didática: leia a teoria, acompanhe os exemplos resolvidos e faça os
-        <strong>20 exercícios de cada módulo</strong> (do básico ao avançado), um de cada vez,
-        com correção comentada passo a passo e gabarito ao final de cada módulo.
+        didática: leia a teoria, acompanhe os exemplos resolvidos e resolva o
+        <strong>banco de 250 questões comentadas</strong>: <strong>50 questões por módulo</strong>
+        (questões 1–15 básicas, 16–35 intermediárias e 36–50 avançadas), uma de cada vez,
+        com correção comentada passo a passo e gabarito comentado ao final de cada módulo.
       </p>
 
       <p class="path-label" id="path-label">Ordem de estudo</p>
@@ -358,7 +362,7 @@
           <button type="button" id="level-essencial" aria-pressed="true">Essencial <span class="range">/24–/30</span></button>
           <button type="button" id="level-desafio" aria-pressed="false">Desafio <span class="range">/16–/30</span></button>
         </div>
-        <span class="level-note" id="level-note">Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia os 20 exercícios do módulo.</span>
+        <span class="level-note" id="level-note">Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo.</span>
       </div>
 
       <section class="card" aria-label="Exercício atual">
@@ -383,7 +387,7 @@
           <div class="feedback" id="feedback" aria-live="polite" tabindex="-1"></div>
           <div class="actions">
             <button type="submit" class="btn-primary" id="primary-btn">Conferir</button>
-            <button type="button" class="btn-ghost" id="secondary-btn">Pular</button>
+            <button type="button" class="btn-ghost" id="secondary-btn">Ver explicação</button>
           </div>
         </form>
       </section>
@@ -485,6 +489,36 @@
           return block;
         }
         function prefixForBlock(block) { return 32 - Math.round(Math.log2(block)); }
+        /* Questão conceitual/cenário de múltipla escolha a partir de um banco:
+           cada entrada traz a justificativa da correta (steps) e o motivo de
+           cada alternativa errada (others), que entra na correção comentada. */
+        function bankEx(entry, chip, display) {
+          var steps = entry.steps.slice();
+          if (entry.others) {
+            steps.push("<strong>Por que as demais alternativas estão erradas:</strong> " + entry.others);
+          }
+          steps.push('<span class="answer-line">' + entry.answer + "</span>");
+          return {
+            chip: chip, display: display, bitsPrefix: null,
+            question: entry.q, mode: "choice",
+            choices: shuffle(entry.choices), answer: entry.answer,
+            steps: steps, hint: entry.hint,
+            diagnose: function (user) {
+              if (entry.wrong && entry.wrong[user]) return entry.wrong[user];
+              return entry.why + " Confira o raciocínio completo na explicação.";
+            }
+          };
+        }
+        function bankPick(bank, variant, seed) {
+          return bank[((variant || 0) + (seed || 0)) % bank.length];
+        }
+        function scenarioDisplay(text) {
+          return '<div class="scenario"><p class="scenario-title">Situação do dia a dia</p><p>' +
+            text + "</p></div>";
+        }
+        function conceptDisplay(text) {
+          return '<div class="scenario"><p class="scenario-title">Conceito</p><p>' + text + "</p></div>";
+        }
 
         /* máscara: explicação da conversão prefixo -> decimal */
         function maskStep(prefix) {
@@ -510,9 +544,10 @@
           var b = boundaryInfo(c);
           if (b.exact) {
             var hostOctets = 4 - b.octetCount;
-            return "O /" + c.prefix + " fecha exato no " + b.octetCount + "º octeto: os " +
-              b.octetCount + " primeiros são rede e os " + hostOctets +
-              (hostOctets === 1 ? " último é" : " últimos são") +
+            return "O /" + c.prefix + " fecha exato no " + b.octetCount + "º octeto: " +
+              (b.octetCount === 1 ? "o primeiro octeto é" : "os " + b.octetCount + " primeiros octetos são") +
+              " rede e " +
+              (hostOctets === 1 ? "o último é" : "os " + hostOctets + " últimos são") +
               " host. A faixa vai de <code>" + dotted(c.network) + "</code> até <code>" +
               dotted(c.broadcast) + "</code>.";
           }
@@ -1398,48 +1433,117 @@
 
         /* ================= geradores de exercícios ================= */
         /* ================= plano de exercícios ================= */
-        /* Cada módulo tem exatamente 20 exercícios em ordem progressiva:
-           7 básicos, 7 intermediários e 6 avançados. Os valores são gerados
-           na hora, então refazer o módulo traz números novos. */
+        /* Banco de 250 questões comentadas: cada módulo tem exatamente 50
+           questões em progressão de dificuldade — 15 básicas (1–15),
+           20 intermediárias (16–35) e 15 avançadas (36–50) — restritas ao
+           conteúdo programático do próprio módulo. Os valores são gerados
+           na hora (refazer traz números novos) e nenhuma questão se repete
+           dentro da mesma rodada (ver generateUnique). */
         var TIERS = { basico: "Básico", intermediario: "Intermediário", avancado: "Avançado" };
         function makePlan(basico, intermediario, avancado) {
+          var seen = {};
           return basico.map(function (kind) { return { kind: kind, tier: "basico" }; })
             .concat(intermediario.map(function (kind) { return { kind: kind, tier: "intermediario" }; }))
-            .concat(avancado.map(function (kind) { return { kind: kind, tier: "avancado" }; }));
+            .concat(avancado.map(function (kind) { return { kind: kind, tier: "avancado" }; }))
+            .map(function (slot) {
+              /* n = nº da ocorrência deste tipo no módulo: bancos de
+                 cenários/conceitos avançam sem repetir a mesma questão */
+              slot.n = seen[slot.kind] || 0;
+              seen[slot.kind] = slot.n + 1;
+              return slot;
+            });
         }
         var PLANS = {
           ipv4: makePlan(
-            ["toDecimal", "toBinary", "hostBits", "total", "hosts", "type", "classe"],
-            ["mask", "prefixFromMask", "hosts", "type", "mascaraPadrao", "toBinary", "mask"],
-            ["wildcard", "hostValido", "mesmaRede", "cenario", "prefixFromMask", "hosts"]
+            ["toDecimal", "toBinary", "validIp", "hostBits", "total", "hosts", "type",
+             "classe", "ipBinarioOcteto", "mask", "prefixFromMask", "maskOctet",
+             "mascaraPadrao", "tipoFaixa", "conceito1"],
+            ["mask", "prefixFromMask", "hosts", "type", "validMask", "toBinary",
+             "toDecimal", "wildcard", "hostValido", "mesmaRede", "classe",
+             "mascaraPadrao", "total", "maskBinary", "pesosBits", "tipoFaixa",
+             "conceito1", "cenario", "prefixFromWildcard", "ipBinarioOcteto"],
+            ["wildcard", "prefixFromWildcard", "hostValido", "mesmaRede", "cenario",
+             "cenario", "conceito1", "type", "validMask", "mask", "prefixFromMask",
+             "hosts", "tipoFaixa", "pesosBits", "maskBinary"]
           ),
           cidr: makePlan(
-            ["network", "broadcast", "mask", "hosts", "first", "last", "network"],
-            ["broadcast", "subnetCount", "prefixForHosts", "nextSubnet", "pertence", "mask", "hosts"],
-            ["nthSubnet", "dividirEm", "sobreposicao", "gateway", "prefixForHosts", "network"]
+            ["network", "broadcast", "first", "last", "mask", "hosts", "bloco",
+             "subnetCount", "dividirEm", "pertence", "faixaCompleta", "conceito2",
+             "nextSubnet", "bitsEmprestados", "redeDoIpChoice"],
+            ["broadcast", "subnetCount", "prefixForHosts", "nextSubnet", "pertence",
+             "mask", "hosts", "faixaCompleta", "hostsPorSubrede",
+             "prefixoMinimoSubredes", "nthSubnet", "gateway", "anteriorSubnet",
+             "ultimaSubrede", "folga", "conceito2", "cenario2", "network", "last",
+             "dividirEm"],
+            ["nthSubnet", "dividirEm", "sobreposicao", "gateway", "prefixForHosts",
+             "network", "restricaoDupla", "cenario2", "conceito2", "sobreposicao",
+             "faixaCompleta", "ultimaSubrede", "prefixoMinimoSubredes", "pertence",
+             "gatewayUltimo"]
           ),
           vlsm: makePlan(
-            ["orderFirst", "prefixForDept", "networkOfDept", "broadcastOfDept", "firstHostOfDept", "prefixForDept", "networkOfDept"],
-            ["broadcastOfDept", "lastHostOfDept", "maskOfDept", "nextFree", "networkOfDept", "prefixForDept", "faixaDept"],
-            ["sobra", "cabe", "crescimento", "nextFree", "broadcastOfDept", "lastHostOfDept"]
+            ["orderFirst", "prefixForDept", "networkOfDept", "broadcastOfDept",
+             "firstHostOfDept", "blocoDept", "capacidadeDept", "conceito3",
+             "faixaDept", "maskOfDept", "lastHostOfDept", "ordemCompleta",
+             "alinhamento", "totalUsado", "prefixForDept"],
+            ["broadcastOfDept", "lastHostOfDept", "maskOfDept", "nextFree",
+             "networkOfDept", "prefixForDept", "faixaDept", "sobra", "folgaDept",
+             "desperdicioIgual", "conceito3", "cenario3", "gatewayDept",
+             "capacidadeDept", "blocoDept", "orderFirst", "alinhamento",
+             "totalUsado", "firstHostOfDept", "cabe"],
+            ["sobra", "cabe", "crescimento", "nextFree", "broadcastOfDept",
+             "lastHostOfDept", "proximaDemanda", "maiorBlocoLivre",
+             "desperdicioIgual", "conceito3", "cenario3", "faixaDept", "folgaDept",
+             "percentualUso", "networkOfDept"]
           ),
           sumarizacao: makePlan(
-            ["count", "prefix", "cidr", "validPair", "mask", "cidr", "count"],
-            ["cidr", "mask", "enderecosCobertos", "prefix", "validPair", "naoCoberta", "cidr"],
-            ["oitoRedes", "longestMatch", "rotaPadrao", "enderecosCobertos", "naoCoberta", "cidr"]
+            ["count", "prefix", "cidr", "validPair", "mask", "bitsDevolvidos",
+             "redesParaPrefixo", "alinhamentoInicio", "conceito4", "coberta",
+             "faixaResumo", "cidr", "count", "prefixoComumBinario", "naoCoberta"],
+            ["cidr", "mask", "enderecosCobertos", "prefix", "validPair",
+             "naoCoberta", "coberta", "buraco", "ultimoEnderecoResumo",
+             "proximaRedeAposResumo", "pertenceRota", "mascaraParaRedes",
+             "conceito4", "cenario4", "faixaResumo", "alinhamentoInicio",
+             "bitsDevolvidos", "count", "longestMatch", "redesParaPrefixo"],
+            ["oitoRedes", "longestMatch", "conceito4", "enderecosCobertos",
+             "naoCoberta", "cidr", "buraco", "duasRotas", "longestMatchExcecao",
+             "cenario4", "pertenceRota", "ultimoEnderecoResumo", "validPair",
+             "conceito4", "faixaResumo"]
           ),
           ipv6: makePlan(
-            ["hexParaDec", "decParaHex", "type", "abbreviate", "interfaceBits", "expand", "type"],
-            ["abbreviate", "expand", "subnetCount", "subnetAddress", "redeDoHost", "type", "nextSubnet"],
-            ["eui64", "subnetCount", "conceito", "redeDoHost", "abbreviate", "eui64"]
+            ["hexParaDec", "decParaHex", "type", "abbreviate", "interfaceBits",
+             "expand", "estrutura", "validoIPv6", "expandirParcial", "tipoFaixa6",
+             "conceito", "subnetCount", "redeDoHost", "hexParaDec", "decParaHex"],
+            ["abbreviate", "expand", "subnetCount", "subnetAddress", "redeDoHost",
+             "type", "nextSubnet", "validoIPv6", "mesmaRede6", "interfaceId",
+             "prefixoParaSubredes", "somaHex", "conceito", "cenario5",
+             "tipoFaixa6", "eui64", "expandirParcial", "decParaHex", "hexParaDec",
+             "subnetAddress"],
+            ["eui64", "subnetCount", "conceito", "redeDoHost", "abbreviate",
+             "eui64Completo", "eui64Inverso", "mesmaRede6", "prefixoParaSubredes",
+             "cenario5", "validoIPv6", "interfaceId", "nextSubnet", "expand", "type"]
           )
         };
-        function generateFor(moduleId, slot, level) {
-          if (moduleId === "ipv4") return genIPv4(slot.kind, slot.tier);
-          if (moduleId === "cidr") return genCIDR(slot.kind, slot.tier, level);
-          if (moduleId === "vlsm") return genVLSM(slot.kind, slot.tier);
-          if (moduleId === "sumarizacao") return genSummary(slot.kind, slot.tier);
-          return genIPv6(slot.kind, slot.tier);
+        function generateFor(moduleId, slot, level, seed) {
+          if (moduleId === "ipv4") return genIPv4(slot.kind, slot.tier, slot.n, seed);
+          if (moduleId === "cidr") return genCIDR(slot.kind, slot.tier, level, slot.n, seed);
+          if (moduleId === "vlsm") return genVLSM(slot.kind, slot.tier, slot.n, seed);
+          if (moduleId === "sumarizacao") return genSummary(slot.kind, slot.tier, slot.n, seed);
+          return genIPv6(slot.kind, slot.tier, slot.n, seed);
+        }
+        /* Nenhuma questão repetida na mesma rodada do módulo: se a questão
+           gerada já apareceu (mesmo enunciado, exibição e resposta), gera
+           de novo com valores novos. */
+        function generateUnique(moduleId, slot, level, seed, seen) {
+          var ex = generateFor(moduleId, slot, level, seed);
+          for (var attempt = 0; attempt < 40; attempt++) {
+            var signature = ex.chip + "|" + ex.display + "|" + ex.question + "|" + ex.answer;
+            if (seen.indexOf(signature) === -1) {
+              seen.push(signature);
+              return ex;
+            }
+            ex = generateFor(moduleId, slot, level, seed);
+          }
+          return ex;
         }
 
         function ipDisplay(ipOctets, prefix) {
@@ -1457,12 +1561,356 @@
         }
 
         /* ---------- módulo 1: fundamentos IPv4 ---------- */
-        function genIPv4(kind, tier) {
+        function genIPv4(kind, tier, variant, seed) {
           var prefix = tier === "basico" ? pick([24, 24, 25, 26])
             : tier === "intermediario" ? pick([25, 26, 26, 27, 27, 28, 29])
             : pick([20, 22, 27, 28, 29, 30, 26]);
           var ip = randomPrivateIp();
           var c = calcSubnet(ip, prefix);
+
+          if (kind === "validIp") {
+            var goodIp = randomPrivateIp();
+            var badOctet = goodIp.slice(); badOctet[3] = randInt(256, 320);
+            var badCount = goodIp.concat([randInt(1, 9)]);
+            var badLetter = goodIp.slice();
+            var letterText = badLetter[0] + "." + badLetter[1] + ".x." + badLetter[3];
+            var validOptions = shuffle([dotted(goodIp), dotted(badOctet),
+              dotted(badCount), letterText]);
+            return {
+              chip: "Endereço válido", display: conceptDisplay(
+                "Um técnico está conferindo endereços anotados numa planilha de inventário."),
+              bitsPrefix: null,
+              question: "Qual destes é um endereço IPv4 válido?",
+              mode: "choice", choices: validOptions, answer: dotted(goodIp),
+              steps: [
+                "Um endereço IPv4 tem exatamente <strong>4 octetos</strong> separados por ponto, " +
+                  "cada um entre <code>0</code> e <code>255</code> (8 bits).",
+                "<strong>Por que as demais alternativas estão erradas:</strong> <code>" +
+                  dotted(badOctet) + "</code> tem um octeto maior que 255, que não cabe em 8 bits; " +
+                  "<code>" + dotted(badCount) + "</code> tem cinco octetos (40 bits, não 32); e " +
+                  "<code>" + letterText + "</code> tem uma letra onde deveria haver um número decimal.",
+                '<span class="answer-line">Válido: <code>' + dotted(goodIp) + "</code></span>"
+              ],
+              hint: "Conte os octetos (são 4) e confira se cada um fica entre 0 e 255.",
+              diagnose: function (user) {
+                if (user === dotted(badOctet)) return "Um octeto tem 8 bits, então o valor máximo é 255. Esse endereço passa disso.";
+                if (user === dotted(badCount)) return "São cinco grupos: o IPv4 tem exatamente 4 octetos (32 bits).";
+                return "Octeto de IPv4 é número decimal de 0 a 255 — letra não entra (isso é coisa do IPv6 hexadecimal).";
+              }
+            };
+          }
+          if (kind === "validMask") {
+            var goodMask = dotted(maskOctets(prefix));
+            var frontierIdx = Math.min(3, Math.floor(prefix / 8));
+            var badValueMask = maskOctets(prefix).slice();
+            badValueMask[frontierIdx] = pick([96, 160, 200, 250]);
+            if (dotted(badValueMask) === goodMask) badValueMask[frontierIdx] = 200;
+            var badOrderMask = "255.255.0.255";
+            var badHostMask = maskOctets(prefix).slice();
+            badHostMask[3] = 1;
+            if (dotted(badHostMask) === goodMask) badHostMask[3] = 3;
+            var maskOptions = shuffle([goodMask, dotted(badValueMask), badOrderMask,
+              dotted(badHostMask)]);
+            return {
+              chip: "Máscara válida", display: conceptDisplay(
+                "Na configuração de um equipamento, quatro máscaras foram digitadas em " +
+                "tentativas diferentes. Só uma pode estar certa."),
+              bitsPrefix: null,
+              question: "Qual destas é uma máscara de sub-rede válida?",
+              mode: "choice", choices: maskOptions, answer: goodMask,
+              steps: [
+                "A máscara é uma sequência de bits <code>1</code> (rede) seguida de bits " +
+                  "<code>0</code> (host), sem misturar. Por isso o octeto de fronteira só pode " +
+                  "valer <code>128</code>, <code>192</code>, <code>224</code>, <code>240</code>, " +
+                  "<code>248</code>, <code>252</code>, <code>254</code> ou <code>255</code>.",
+                "<strong>Por que as demais alternativas estão erradas:</strong> <code>" +
+                  dotted(badValueMask) + "</code> tem um octeto que não está nessa lista " +
+                  "(os bits 1 não estariam todos à esquerda); <code>255.255.0.255</code> " +
+                  "mistura 0 no meio dos 1s; e <code>" + dotted(badHostMask) + "</code> termina " +
+                  "com bit 1 isolado na parte de host.",
+                '<span class="answer-line">Válida: <code>' + goodMask + "</code> (/" + prefix + ")</span>"
+              ],
+              hint: "Bits 1 primeiro, bits 0 depois — e o octeto de fronteira só assume 128, 192, 224, 240, 248, 252, 254 ou 255.",
+              diagnose: function (user) {
+                if (user === badOrderMask) return "Essa máscara tem um octeto 0 no meio dos 255: os bits 1 precisam vir todos antes dos 0.";
+                return "Confira o octeto de fronteira: ele só pode ser 128, 192, 224, 240, 248, 252, 254 ou 255, porque os bits 1 são ligados da esquerda para a direita.";
+              }
+            };
+          }
+          if (kind === "maskOctet" || kind === "maskBinary") {
+            var frontierPrefix = tier === "basico" ? pick([25, 26, 27])
+              : tier === "intermediario" ? pick([26, 27, 28, 29]) : pick([21, 22, 27, 28, 29, 30]);
+            var fIdx = Math.floor(frontierPrefix / 8);
+            var fRest = frontierPrefix % 8;
+            var fValue = maskOctets(frontierPrefix)[fIdx];
+            if (kind === "maskOctet") {
+              return {
+                chip: "Octeto de fronteira", display: bigDisplay("/" + frontierPrefix),
+                bitsPrefix: frontierPrefix,
+                question: "Na máscara desse prefixo, qual é o valor decimal do " + (fIdx + 1) +
+                  "º octeto (o octeto onde cai a fronteira entre rede e host)?",
+                format: "(só o número)", parseKind: "number", answer: String(fValue),
+                steps: [
+                  maskStep(frontierPrefix),
+                  "O octeto de fronteira é o " + (fIdx + 1) + "º, com " + fRest +
+                    " bit(s) de rede: <code>" + bin8(fValue) + "</code>.",
+                  '<span class="answer-line">Octeto de fronteira: <code>' + fValue +
+                    "</code> (máscara " + dotted(maskOctets(frontierPrefix)) + ")</span>"
+                ],
+                hint: "Sobram " + fRest + " bit(s) de rede no octeto de fronteira: ligue os " +
+                  fRest + " primeiros bits (128, 64, 32…) e some.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === 255) return "255 seria o octeto cheio de rede. Aqui a fronteira cai dentro do octeto: só " + fRest + " bit(s) são de rede.";
+                  return "O octeto de fronteira tem " + fRest + " bit(s) 1 à esquerda (" +
+                    bin8(fValue) + "). Some os valores desses bits: 128, 64, 32, 16…";
+                }
+              };
+            }
+            return {
+              chip: "Máscara em binário", display: bigDisplay("/" + frontierPrefix),
+              bitsPrefix: frontierPrefix,
+              question: "Como fica, em binário (8 bits), o " + (fIdx + 1) +
+                "º octeto da máscara desse prefixo?",
+              format: "(8 dígitos, ex.: 11000000)", parseKind: "binary", answer: bin8(fValue),
+              steps: [
+                "Os primeiros " + fIdx * 8 + " bits enchem os octetos anteriores com 255. " +
+                  "No " + (fIdx + 1) + "º octeto sobram " + fRest + " bit(s) de rede.",
+                "Bits de rede são <code>1</code> à esquerda e bits de host são <code>0</code> " +
+                  "à direita: " + fRest + " um(ns) seguidos de " + (8 - fRest) + " zero(s).",
+                '<span class="answer-line">Binário: <code>' + bin8(fValue) +
+                  "</code> (= " + fValue + " em decimal)</span>"
+              ],
+              hint: "Conte quantos bits de rede caem neste octeto e ligue exatamente os primeiros.",
+              diagnose: function (user) {
+                return "Seu binário tem os bits 1 na posição errada ou em quantidade errada: " +
+                  "são " + fRest + " bit(s) de rede, sempre começando pela esquerda.";
+              }
+            };
+          }
+          if (kind === "ipBinarioOcteto") {
+            var octetIdx = tier === "basico" ? pick([0, 3]) : randInt(0, 3);
+            var octetValue = ip[octetIdx];
+            var octetWeights = [128, 64, 32, 16, 8, 4, 2, 1].filter(function (w) {
+              return (octetValue & w) !== 0;
+            });
+            return {
+              chip: "Octeto em binário", display: ipDisplay(ip, null), bitsPrefix: null,
+              question: "Como fica o " + (octetIdx + 1) + "º octeto desse endereço em binário (8 bits)?",
+              format: "(8 dígitos, ex.: 10101000)", parseKind: "binary", answer: bin8(octetValue),
+              steps: [
+                "O " + (octetIdx + 1) + "º octeto vale <code>" + octetValue + "</code>. " +
+                  "Decompondo nos valores dos bits: " +
+                  (octetWeights.length ? octetWeights.join(" + ") + " = " + octetValue : "nenhum bit ligado") + ".",
+                "Ligue (<code>1</code>) exatamente os bits dessa decomposição e desligue os demais.",
+                '<span class="answer-line">' + octetValue + " em binário: <code>" +
+                  bin8(octetValue) + "</code></span>"
+              ],
+              hint: "Isole o " + (octetIdx + 1) + "º octeto (" + octetValue +
+                ") e decomponha: 128, 64, 32, 16, 8, 4, 2, 1.",
+              diagnose: function (user) {
+                return "Seu binário vale " + parseInt(user, 2) + " em decimal. O octeto pedido vale " +
+                  octetValue + " — confira se pegou o octeto certo e se ligou só os bits da decomposição (" +
+                  (octetWeights.join(" + ") || "nenhum") + ").";
+              }
+            };
+          }
+          if (kind === "pesosBits") {
+            var pesoValue = pick([100, 130, 168, 172, 200, 210, 66, 45, 150, 190]);
+            var allWeights = [128, 64, 32, 16, 8, 4, 2, 1];
+            var correctWeights = allWeights.filter(function (w) { return (pesoValue & w) !== 0; });
+            function weightsText(list) { return list.join(" + "); }
+            var distractorSets = [];
+            var swapOut = correctWeights[correctWeights.length - 1];
+            var swapIn = allWeights.filter(function (w) {
+              return correctWeights.indexOf(w) === -1 && w < swapOut * 2;
+            })[0];
+            if (swapIn) {
+              distractorSets.push(correctWeights.slice(0, -1).concat([swapIn])
+                .sort(function (a, b) { return b - a; }));
+            }
+            distractorSets.push(correctWeights.concat([allWeights.filter(function (w) {
+              return correctWeights.indexOf(w) === -1;
+            }).pop()]).sort(function (a, b) { return b - a; }));
+            if (correctWeights.length > 1) distractorSets.push(correctWeights.slice(1));
+            var pesoOptions = shuffle([weightsText(correctWeights)].concat(
+              distractorSets.map(weightsText).filter(function (t, i, arr) {
+                return t !== weightsText(correctWeights) && arr.indexOf(t) === i;
+              })));
+            return {
+              chip: "Pesos dos bits", display: bigDisplay(String(pesoValue)), bitsPrefix: null,
+              question: "Quais valores de bit somados formam esse octeto?",
+              mode: "choice", choices: pesoOptions, answer: weightsText(correctWeights),
+              steps: [
+                "Em binário, " + pesoValue + " é <code>" + bin8(pesoValue) + "</code>: os bits " +
+                  "ligados estão nas posições de valor " + correctWeights.join(", ") + ".",
+                "<strong>Por que as demais alternativas estão erradas:</strong> somando cada " +
+                  "uma delas, o resultado não é " + pesoValue + " (" +
+                  pesoOptions.filter(function (t) { return t !== weightsText(correctWeights); })
+                    .map(function (t) {
+                      return t + " = " + t.split(" + ").reduce(function (s, n) {
+                        return s + parseInt(n, 10);
+                      }, 0);
+                    }).join("; ") + ").",
+                '<span class="answer-line">' + weightsText(correctWeights) + " = " + pesoValue + "</span>"
+              ],
+              hint: "Comece pelo maior valor que cabe (128, 64, 32…) e vá subtraindo.",
+              diagnose: function (user) {
+                var sum = user.split(" + ").reduce(function (s, n) { return s + parseInt(n, 10); }, 0);
+                return "Essa soma dá " + sum + ", não " + pesoValue +
+                  ". Decomponha do maior para o menor: quais valores cabem no que sobra?";
+              }
+            };
+          }
+          if (kind === "tipoFaixa") {
+            var faixaPools = [
+              { label: "privado", make: randomPrivateIp,
+                why: "faixa da RFC 1918 (10/8, 172.16–31 ou 192.168/16)" },
+              { label: "público", make: function () { return [pick([45, 91, 103, 177, 200, 201]), randInt(0, 255), randInt(0, 255), randInt(1, 254)]; },
+                why: "fora das faixas reservadas, roteável na internet" },
+              { label: "loopback", make: function () { return [127, randInt(0, 5), randInt(0, 255), randInt(1, 254)]; },
+                why: "começa com 127, o próprio equipamento" },
+              { label: "APIPA (link-local)", make: function () { return [169, 254, randInt(0, 255), randInt(1, 254)]; },
+                why: "começa com 169.254, autoconfiguração sem DHCP" },
+              { label: "multicast", make: function () { return [randInt(224, 239), randInt(0, 255), randInt(0, 255), randInt(1, 254)]; },
+                why: "1º octeto entre 224 e 239, um para muitos" }
+            ];
+            var faixaTarget = faixaPools[((variant || 0) + (seed || 0)) %
+              (tier === "basico" ? 3 : faixaPools.length)];
+            var faixaOthers = shuffle(faixaPools.filter(function (p) {
+              return p !== faixaTarget;
+            })).slice(0, 3);
+            var faixaEntries = shuffle([faixaTarget].concat(faixaOthers)).map(function (p) {
+              return { pool: p, addr: dotted(p.make()) };
+            });
+            var faixaAnswer = faixaEntries.filter(function (e) {
+              return e.pool === faixaTarget;
+            })[0].addr;
+            return {
+              chip: "Reconhecer a faixa", display: conceptDisplay(
+                "Quatro endereços apareceram num relatório de inventário da rede."),
+              bitsPrefix: null,
+              question: "Qual destes endereços é um endereço " + faixaTarget.label + "?",
+              mode: "choice",
+              choices: faixaEntries.map(function (e) { return e.addr; }),
+              answer: faixaAnswer,
+              steps: [
+                "O endereço <code>" + faixaAnswer + "</code> é " + faixaTarget.label +
+                  ": " + faixaTarget.why + ".",
+                "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                  faixaEntries.filter(function (e) { return e.pool !== faixaTarget; })
+                    .map(function (e) {
+                      return "<code>" + e.addr + "</code> é " + e.pool.label + " (" + e.pool.why + ")";
+                    }).join("; ") + ".",
+                '<span class="answer-line">' + faixaTarget.label + ": <code>" + faixaAnswer + "</code></span>"
+              ],
+              hint: "Privado = 10, 172.16–31 ou 192.168; loopback = 127; APIPA = 169.254; multicast = 224–239 no 1º octeto; o resto é público.",
+              diagnose: function (user) {
+                var chosenEntry = faixaEntries.filter(function (e) { return e.addr === user; })[0];
+                return chosenEntry
+                  ? "Esse endereço é " + chosenEntry.pool.label + " (" + chosenEntry.pool.why +
+                    "). Procure o que se encaixa em: " + faixaTarget.why + "."
+                  : "Confira o começo de cada endereço contra as faixas reservadas.";
+              }
+            };
+          }
+          if (kind === "prefixFromWildcard") {
+            var wildMask = c.mask.map(function (o) { return 255 - o; });
+            return {
+              chip: "Prefixo pela curinga", display: bigDisplay(dotted(wildMask)),
+              bitsPrefix: null,
+              question: "Essa é a máscara curinga (wildcard) de um prefixo. Qual é o prefixo?",
+              format: "(só o número, ex.: 26)", parseKind: "number", answer: String(prefix),
+              steps: [
+                "Inverta a curinga (255 − octeto) para recuperar a máscara comum: <code>" +
+                  dotted(c.mask) + "</code>.",
+                "Contando os bits <code>1</code> da máscara comum, são " + prefix + " bits de rede.",
+                '<span class="answer-line">Prefixo: <code>/' + prefix + "</code></span>"
+              ],
+              hint: "255 menos cada octeto devolve a máscara comum; depois conte os bits 1.",
+              diagnose: function (user) {
+                var n = parseInt(user, 10);
+                if (n === 32 - prefix) {
+                  return "Esse é o número de bits de <strong>host</strong> — que é justamente a " +
+                    "quantidade de bits 1 da curinga. O prefixo conta os bits de rede: 32 − " + n + ".";
+                }
+                return "Inverta primeiro: 255 − octeto em cada posição dá a máscara " +
+                  dotted(c.mask) + "; conte os bits 1 dela.";
+              }
+            };
+          }
+          if (kind === "conceito1") {
+            var conceito1Bank = [
+              { q: "Para que serve a máscara de sub-rede?",
+                choices: ["Separar a parte de rede da parte de host do endereço",
+                  "Criptografar os pacotes da rede local",
+                  "Definir a velocidade da conexão",
+                  "Traduzir nomes de sites em endereços"],
+                answer: "Separar a parte de rede da parte de host do endereço",
+                steps: ["Os bits 1 da máscara marcam a parte de rede (a “rua”, igual para todos) e os bits 0 marcam a parte de host (o “número da casa”).",
+                  "É comparando a parte de rede do destino com a sua que o equipamento decide entre entregar direto ou mandar ao gateway."],
+                others: "criptografia é papel de protocolos de segurança, não da máscara; velocidade depende do meio físico e dos equipamentos; e traduzir nomes é o trabalho do DNS.",
+                hint: "Pense na analogia da rua e do número da casa.",
+                why: "A máscara separa rede de host." },
+              { q: "O que é o endereço de broadcast de uma rede?",
+                choices: ["O último endereço do bloco, que entrega a mensagem a todos os equipamentos da rede",
+                  "O endereço do roteador de saída",
+                  "O primeiro endereço do bloco, que nomeia a rede",
+                  "Um endereço público reservado ao provedor"],
+                answer: "O último endereço do bloco, que entrega a mensagem a todos os equipamentos da rede",
+                steps: ["O broadcast é o último endereço da faixa: tudo que é enviado para ele chega a todos os equipamentos da rede de uma vez.",
+                  "É por isso que ele é reservado e nunca vai para um computador — e é assim que um equipamento sem IP “grita” procurando o servidor DHCP."],
+                others: "o roteador de saída é o gateway (um host válido comum); o primeiro endereço do bloco é o endereço de rede; e broadcast não tem relação com endereços do provedor.",
+                hint: "É o “megafone” da rede — e fica numa das pontas do bloco.",
+                why: "O broadcast é o último endereço do bloco e fala com todos." },
+              { q: "Por que as classes A, B e C deixaram de ser usadas para projetar redes?",
+                choices: ["Os tamanhos fixos desperdiçavam endereços: ou sobrava demais, ou faltava",
+                  "As máscaras de classe foram proibidas pelos fabricantes",
+                  "Redes sem fio não aceitam endereços de classe",
+                  "O IPv4 passou a ter mais de 32 bits"],
+                answer: "Os tamanhos fixos desperdiçavam endereços: ou sobrava demais, ou faltava",
+                steps: ["Com classes, a rede tinha 254, 65.534 ou 16 milhões de hosts — nada no meio. Uma empresa com 500 computadores era obrigada a pegar uma classe B e desperdiçar quase tudo.",
+                  "O CIDR resolveu permitindo prefixos de qualquer tamanho, do tamanho exato da necessidade."],
+                others: "ninguém proibiu as máscaras antigas, elas só ficaram obsoletas; Wi-Fi usa IPv4 normalmente; e o IPv4 continua com 32 bits — quem tem mais bits é o IPv6.",
+                hint: "Lembre do exemplo da empresa com 500 computadores.",
+                why: "Tamanhos fixos desperdiçavam endereços escassos." },
+              { q: "Qual é a função do servidor DHCP numa rede local?",
+                choices: ["Distribuir automaticamente endereço IP, máscara, gateway e DNS aos equipamentos",
+                  "Rotear o tráfego para a internet",
+                  "Traduzir endereços privados em públicos",
+                  "Converter nomes de sites em endereços IP"],
+                answer: "Distribuir automaticamente endereço IP, máscara, gateway e DNS aos equipamentos",
+                steps: ["Quando um equipamento entra na rede, ele pede um endereço em broadcast e o DHCP responde com IP, máscara, gateway e DNS — sem ninguém digitar nada.",
+                  "Isso evita conflitos de IP e erros de digitação que a configuração manual costuma causar."],
+                others: "quem roteia para fora é o gateway/roteador; traduzir privados em públicos é o NAT; e converter nomes é o DNS.",
+                hint: "É quem “entrega a chave” do endereço quando o equipamento chega.",
+                why: "O DHCP distribui a configuração de rede automaticamente." },
+              { q: "Um endereço privado (por exemplo, 192.168.1.50) pode ser acessado diretamente da internet?",
+                choices: ["Não: endereços privados não são roteáveis na internet; quem faz a ponte é o NAT do roteador",
+                  "Sim, basta conhecer o endereço",
+                  "Sim, mas só em redes sem fio",
+                  "Não, porque endereços privados só existem no IPv6"],
+                answer: "Não: endereços privados não são roteáveis na internet; quem faz a ponte é o NAT do roteador",
+                steps: ["As faixas privadas da RFC 1918 são reutilizadas em milhões de redes internas ao mesmo tempo — por isso nenhum roteador da internet sabe para qual delas entregar um pacote.",
+                  "O NAT do roteador traduz os endereços privados para o IP público da rede ao sair, e desfaz a tradução nas respostas."],
+                others: "conhecer o endereço não basta, porque ele não é único no mundo; o tipo de conexão (cabo ou Wi-Fi) não muda isso; e endereços privados existem justamente no IPv4 — no IPv6, o equivalente é o unique local.",
+                hint: "O mesmo 192.168.1.50 existe em milhões de casas ao mesmo tempo.",
+                why: "Privados não são roteáveis; o NAT faz a ponte." },
+              { q: "Qual é o papel do gateway padrão configurado num computador?",
+                choices: ["Ser o endereço do roteador para onde vão os pacotes destinados a outras redes",
+                  "Ser o servidor que traduz nomes de sites",
+                  "Ser o endereço de broadcast da rede local",
+                  "Ser o switch que conecta os cabos da sala"],
+                answer: "Ser o endereço do roteador para onde vão os pacotes destinados a outras redes",
+                steps: ["Se o destino está na mesma rede, o computador entrega direto. Se está em outra rede, ele entrega ao gateway padrão e o roteador cuida do resto do caminho.",
+                  "Sem gateway (ou com gateway errado), a rede local funciona, mas nada de fora é alcançável."],
+                others: "traduzir nomes é o DNS; broadcast é o último endereço do bloco, não um equipamento; e o switch conecta equipamentos da mesma rede, sem rotear para fora.",
+                hint: "Quem é a “porta de saída” da rede local?",
+                why: "O gateway é a saída para outras redes." }
+            ];
+            return bankEx(bankPick(conceito1Bank, variant, seed), "Conceito IPv4",
+              conceptDisplay("Pense nos fundamentos de IPv4 deste módulo: endereço, máscara, tipos e serviços da rede local."));
+          }
 
           if (kind === "mask") {
             return {
@@ -1879,9 +2327,89 @@
                 ],
                 hint: "Sem IP e sem conhecer ninguém, só resta falar com todos de uma vez.",
                 why: "A primeira pergunta do DHCP vai em broadcast para a rede local."
+              },
+              {
+                text: "Um computador foi configurado manualmente com IP 192.168.1.10/24 e " +
+                  "gateway 192.168.2.1. Ele acessa os colegas da sala, mas não sai para a internet.",
+                question: "Qual é o problema dessa configuração?",
+                choices: ["O gateway está fora da sub-rede do computador, então ele nem consegue alcançá-lo",
+                  "O endereço 192.168.1.10 é de broadcast",
+                  "A máscara /24 é inválida para redes privadas",
+                  "Falta um endereço multicast configurado"],
+                answer: "O gateway está fora da sub-rede do computador, então ele nem consegue alcançá-lo",
+                steps: [
+                  "Com /24, a rede do computador é 192.168.1.0–192.168.1.255. O gateway " +
+                    "192.168.2.1 está em outra rede.",
+                  "Para falar com outra rede, o computador precisaria do gateway — mas o " +
+                    "gateway é justamente quem ele não alcança. É um beco sem saída.",
+                  "O gateway precisa ser um host válido da própria sub-rede, por exemplo 192.168.1.1."
+                ],
+                others: "192.168.1.10 é um host válido comum (o broadcast seria .255); /24 é a máscara mais comum em redes privadas; e multicast não faz parte da configuração básica de um computador.",
+                hint: "O gateway precisa morar na mesma “rua” que o computador.",
+                why: "Gateway fora da sub-rede é inalcançável."
+              },
+              {
+                text: "Dois computadores têm endereços 192.168.1.10/25 e 192.168.1.200/25. " +
+                  "O técnico estranha que eles não se falem direto, já que “os três primeiros " +
+                  "octetos são iguais”.",
+                question: "Por que eles não estão na mesma sub-rede?",
+                choices: ["Com /25, a faixa 0–127 é uma sub-rede e 128–255 é outra; quem decide é a máscara, não a aparência",
+                  "Porque endereços terminados em .200 são reservados",
+                  "Porque /25 só funciona com endereços públicos",
+                  "Porque falta configurar o broadcast nos dois"],
+                answer: "Com /25, a faixa 0–127 é uma sub-rede e 128–255 é outra; quem decide é a máscara, não a aparência",
+                steps: [
+                  "Um /25 divide o último octeto em duas faixas: 0–127 e 128–255.",
+                  "O .10 está na primeira e o .200, na segunda: sub-redes diferentes, mesmo com " +
+                    "os três primeiros octetos idênticos.",
+                  "Para conversar, o tráfego dos dois precisa passar pelo roteador — ou a " +
+                    "máscara dos dois precisa ser revista."
+                ],
+                others: ".200 é um host válido comum; /25 funciona em qualquer rede, privada ou pública; e broadcast não se configura em computador, ele é calculado a partir da máscara.",
+                hint: "Desenhe as faixas do /25 no último octeto: onde cai cada endereço?",
+                why: "A máscara /25 separa .10 e .200 em sub-redes diferentes."
+              },
+              {
+                text: "Ao configurar uma impressora manualmente, o técnico digitou o endereço " +
+                  "192.168.1.255 com máscara /24. A impressora nunca aparece na rede.",
+                question: "O que há de errado?",
+                choices: ["192.168.1.255/24 é o endereço de broadcast da rede, que não pode ir para um equipamento",
+                  "Impressoras não aceitam endereços terminados em número ímpar",
+                  "O endereço deveria ser público para a impressora funcionar",
+                  "A máscara /24 não permite endereços acima de .200"],
+                answer: "192.168.1.255/24 é o endereço de broadcast da rede, que não pode ir para um equipamento",
+                steps: [
+                  "Num /24, a faixa vai de .0 (rede) a .255 (broadcast); os hosts válidos são .1 a .254.",
+                  "O .255 é o “megafone” da rede: nenhum equipamento pode usá-lo como endereço próprio.",
+                  "Basta trocar por um host livre da faixa, por exemplo 192.168.1.250, fora do " +
+                    "intervalo que o DHCP distribui."
+                ],
+                others: "não existe regra de par/ímpar para endereços; impressora de rede local usa endereço privado normalmente; e o /24 permite hosts até .254.",
+                hint: "Num /24, quais são o primeiro e o último endereço da faixa?",
+                why: "O .255/24 é broadcast, não um host válido."
+              },
+              {
+                text: "A impressora do escritório precisa sempre do mesmo endereço, mas o DHCP " +
+                  "às vezes entrega o endereço dela para um notebook visitante, causando conflito.",
+                question: "Qual é a solução correta?",
+                choices: ["Reservar o endereço da impressora no DHCP (ou fixá-lo fora do intervalo distribuído)",
+                  "Colocar a impressora em outra classe de endereço",
+                  "Configurar a impressora com o endereço de broadcast",
+                  "Desligar o DHCP da rede inteira"],
+                answer: "Reservar o endereço da impressora no DHCP (ou fixá-lo fora do intervalo distribuído)",
+                steps: [
+                  "Endereço fixo dentro do intervalo do DHCP é receita de conflito: um dia o " +
+                    "servidor entrega aquele endereço a outro equipamento.",
+                  "A reserva no DHCP amarra o endereço ao MAC da impressora; alternativamente, " +
+                    "fixa-se um endereço fora do intervalo distribuído, documentando a escolha.",
+                  "Assim a impressora mantém o endereço e nenhum visitante o recebe."
+                ],
+                others: "mudar a classe não resolve conflito de endereços; broadcast nunca vai para equipamento; e desligar o DHCP obrigaria configurar tudo manualmente, sem necessidade.",
+                hint: "O problema é o DHCP entregar um endereço que já tem dono fixo.",
+                why: "Reserva no DHCP (ou endereço fora do pool) evita o conflito."
               }
             ];
-            var scenario = pick(scenarios);
+            var scenario = bankPick(scenarios, variant, seed);
             return {
               chip: "Situação real",
               display: '<div class="scenario"><p class="scenario-title">Situação do dia a dia</p><p>' +
@@ -1891,7 +2419,9 @@
               mode: "choice",
               choices: shuffle(scenario.choices),
               answer: scenario.answer,
-              steps: scenario.steps.concat([
+              steps: scenario.steps.concat(scenario.others
+                ? ["<strong>Por que as demais alternativas estão erradas:</strong> " + scenario.others]
+                : []).concat([
                 '<span class="answer-line">' + scenario.answer + "</span>"
               ]),
               hint: scenario.hint,
@@ -1944,7 +2474,453 @@
         }
 
         /* ---------- módulo 2: CIDR e sub-redes ---------- */
-        function genCIDR(kind, tier, level) {
+        function genCIDR(kind, tier, level, variant, seed) {
+
+          if (kind === "conceito2" || kind === "cenario2") {
+            if (kind === "conceito2") {
+              var conceito2Bank = [
+                { q: "O que o CIDR mudou em relação às classes históricas?",
+                  choices: ["Permitiu prefixos de qualquer tamanho, sem ficar preso aos tamanhos fixos das classes",
+                    "Aumentou o IPv4 para 64 bits",
+                    "Eliminou a necessidade de máscara de sub-rede",
+                    "Criou os endereços privados da RFC 1918"],
+                  answer: "Permitiu prefixos de qualquer tamanho, sem ficar preso aos tamanhos fixos das classes",
+                  steps: ["Antes, a rede tinha o tamanho da classe (/8, /16 ou /24). Com o CIDR, o prefixo pode ser qualquer valor, e a rede ganha o tamanho exato da necessidade.",
+                    "É isso que permite fatiar um /24 em sub-redes /27, /28 etc. e também juntar redes em rotas resumidas."],
+                  others: "o IPv4 continua com 32 bits; a máscara continua existindo, só passou a ser escrita como prefixo; e os endereços privados são de outra norma (RFC 1918), não do CIDR.",
+                  hint: "Pense no que significa “classless”: sem classes.",
+                  why: "O CIDR libertou o prefixo dos tamanhos fixos das classes." },
+                { q: "Ao emprestar 1 bit a mais da parte de host para criar sub-redes, o que acontece?",
+                  choices: ["O número de sub-redes dobra e os hosts de cada uma caem pela metade",
+                    "O número de sub-redes e de hosts dobra ao mesmo tempo",
+                    "Nada muda: bits emprestados são apenas decorativos",
+                    "A rede passa a ter o dobro de endereços no total"],
+                  answer: "O número de sub-redes dobra e os hosts de cada uma caem pela metade",
+                  steps: ["Sub-redes são 2 elevado aos bits emprestados: um bit a mais, o dobro de sub-redes.",
+                    "Ao mesmo tempo, sobra um bit a menos para host em cada sub-rede: metade dos endereços por sub-rede. O total de endereços do bloco pai não muda — só é repartido."],
+                  others: "não dá para dobrar os dois lados com os mesmos 32 bits; o bit emprestado é justamente o que define as sub-redes; e o total de endereços é fixo, definido pelo bloco pai.",
+                  hint: "É um equilíbrio: mais sub-redes, cada uma menor.",
+                  why: "Cada bit emprestado dobra as sub-redes e corta os hosts pela metade." },
+                { q: "Um endereço terminado em .0 pode ser um host válido?",
+                  choices: ["Sim, se ele não for o primeiro endereço do bloco (por exemplo, 172.16.45.0 num /22)",
+                    "Nunca: .0 é sempre endereço de rede",
+                    "Só em redes de classe A",
+                    "Só quando a máscara é /24"],
+                  answer: "Sim, se ele não for o primeiro endereço do bloco (por exemplo, 172.16.45.0 num /22)",
+                  steps: ["Quem é especial é o primeiro endereço do bloco, não o final .0 em si. Num /22, a faixa 172.16.44.0–172.16.47.255 tem hosts válidos de .44.1 a .47.254 — incluindo 172.16.45.0.",
+                    "O .0 só é endereço de rede quando coincide com o início da faixa, como num /24."],
+                  others: "a regra não é sobre o .0, e sim sobre a posição no bloco; classe não tem relação com isso; e é justamente fora do /24 que o .0 costuma ser host válido.",
+                  hint: "Pergunte onde o endereço está dentro do bloco, não como ele termina.",
+                  why: "Só o primeiro endereço do bloco é a rede; .0 pode ser host." },
+                { q: "Por que duas sub-redes não podem se sobrepor?",
+                  choices: ["Um endereço pertenceria a duas redes ao mesmo tempo e o roteador não saberia para onde entregar",
+                    "Porque a máscara ficaria inválida",
+                    "Porque o broadcast deixaria de funcionar em toda a empresa",
+                    "Porque sub-redes sobrepostas consomem o dobro de energia"],
+                  answer: "Um endereço pertenceria a duas redes ao mesmo tempo e o roteador não saberia para onde entregar",
+                  steps: ["Se 192.168.1.0/25 (0–127) e 192.168.1.64/26 (64–127) coexistem, o endereço .100 está nas duas faixas.",
+                    "Sem um dono único para cada endereço, o roteamento fica ambíguo e a comunicação quebra de forma intermitente, difícil de diagnosticar."],
+                  others: "as máscaras, isoladas, continuam válidas — o problema é a faixa repetida; o broadcast de cada rede continua existindo; e consumo de energia não tem relação com endereçamento.",
+                  hint: "O que acontece com um endereço que está em duas faixas ao mesmo tempo?",
+                  why: "Sobreposição gera ambiguidade de roteamento." },
+                { q: "O gateway de uma sub-rede precisa ser o primeiro host válido?",
+                  choices: ["Não é regra do protocolo: é uma convenção (primeiro ou último host) que deve ser documentada e seguida sempre",
+                    "Sim, o protocolo exige o primeiro host",
+                    "Sim, e o último host é proibido para qualquer uso",
+                    "Não, o gateway deve ser o endereço de broadcast"],
+                  answer: "Não é regra do protocolo: é uma convenção (primeiro ou último host) que deve ser documentada e seguida sempre",
+                  steps: ["Qualquer host válido pode ser o gateway. As convenções mais comuns são o primeiro (.1 num /24) ou o último host da faixa.",
+                    "O que importa é documentar e manter o padrão, para qualquer técnico encontrar o gateway sem adivinhar."],
+                  others: "o protocolo não impõe posição nenhuma; o último host é um endereço válido como outro qualquer; e broadcast nunca pode ser configurado num equipamento.",
+                  hint: "Convenção de projeto não é regra de protocolo.",
+                  why: "Gateway no primeiro host é convenção, não obrigação." },
+                { q: "Ao planejar sub-redes para um departamento com 50 computadores que está contratando, qual é a escolha mais profissional?",
+                  choices: ["Reservar folga para crescimento (por exemplo, um /25) em vez do tamanho exato de hoje",
+                    "Usar o menor bloco possível, mesmo que fique cheio em meses",
+                    "Dar um endereço público para cada computador",
+                    "Colocar todos os departamentos na mesma sub-rede para simplificar"],
+                  answer: "Reservar folga para crescimento (por exemplo, um /25) em vez do tamanho exato de hoje",
+                  steps: ["Um /26 comporta 62 hosts: serve hoje, mas uma rodada de contratações obriga a renumerar todo mundo.",
+                    "Um /25 (126 hosts) custa endereços que sobram no bloco, mas evita uma migração dolorosa depois. Planejar é equilibrar eficiência e crescimento."],
+                  others: "o tamanho exato de hoje vira problema amanhã; endereço público por computador é desperdício e exposição desnecessária; e juntar departamentos perde a segmentação e o controle de acesso entre eles.",
+                  hint: "Renumerar uma rede inteira depois sai muito mais caro que sobrar endereço hoje.",
+                  why: "Folga planejada evita renumeração futura." }
+              ];
+              return bankEx(bankPick(conceito2Bank, variant, seed), "Conceito CIDR",
+                conceptDisplay("Pense no CIDR e no planejamento de sub-redes deste módulo."));
+            }
+            var cenario2Bank = [
+              { text: "No plano de endereçamento, a Rede A é 192.168.1.0/25 e a Rede B é " +
+                  "192.168.1.64/26. Depois da implantação, alguns equipamentos ficaram inacessíveis.",
+                q: "Qual é o erro do plano?",
+                choices: ["As faixas se sobrepõem: B está dentro de A (64–127 pertence às duas)",
+                  "O prefixo /26 é inválido em redes privadas",
+                  "Falta um endereço de broadcast para a Rede B",
+                  "As duas redes deveriam usar a mesma máscara"],
+                answer: "As faixas se sobrepõem: B está dentro de A (64–127 pertence às duas)",
+                steps: ["A Rede A cobre .0–.127 e a Rede B cobre .64–.127: a faixa de B está inteira dentro da de A.",
+                  "Endereços entre .64 e .127 têm dois donos, e o roteador não sabe para qual rede entregar. A correção é redesenhar as faixas sem interseção."],
+                others: "/26 é um prefixo comum em qualquer rede; toda sub-rede já tem seu broadcast calculado, ele não é configurado à parte; e máscaras diferentes entre sub-redes são normais — o problema é a faixa repetida, não a máscara.",
+                hint: "Escreva a faixa completa das duas redes e compare.",
+                why: "Há sobreposição de faixas." },
+              { text: "Um departamento com 63 computadores foi colocado numa sub-rede /26. " +
+                  "Os dois últimos computadores contratados não conseguem endereço.",
+                q: "O que aconteceu?",
+                choices: ["Um /26 só tem 62 hosts utilizáveis; 63 computadores exigem um /25",
+                  "O DHCP está desligado para os novos computadores",
+                  "Computadores acima de 60 precisam de endereço público",
+                  "A máscara /26 só aceita 63 endereços no total, incluindo rede e broadcast"],
+                answer: "Um /26 só tem 62 hosts utilizáveis; 63 computadores exigem um /25",
+                steps: ["O bloco do /26 tem 64 endereços, mas rede e broadcast saem da conta: sobram 62 hosts utilizáveis.",
+                  "Com 63 computadores, falta endereço. O próximo tamanho é o /25, com 126 hosts utilizáveis — o custo de passar um pouquinho da fronteira é dobrar o bloco."],
+                others: "o sintoma é falta de endereço, não DHCP desligado; quantidade de computadores não exige endereço público; e o bloco total do /26 é 64, não 63 — o limite de hosts é 62 justamente pelo −2.",
+                hint: "Quantos hosts utilizáveis tem um /26?",
+                why: "63 hosts não cabem nos 62 utilizáveis do /26." },
+              { text: "O gateway de uma sub-rede 192.168.1.128/26 foi configurado no roteador " +
+                  "como 192.168.1.191. Nenhum computador consegue sair da rede.",
+                q: "Qual é o erro?",
+                choices: ["192.168.1.191 é o broadcast da sub-rede, não um host válido",
+                  "Gateways precisam terminar em .1 obrigatoriamente",
+                  "O prefixo /26 não permite gateway",
+                  "O endereço deveria ser 192.168.1.128"],
+                answer: "192.168.1.191 é o broadcast da sub-rede, não um host válido",
+                steps: ["A faixa do /26 a partir de .128 vai até .191: rede .128, hosts .129–.190 e broadcast .191.",
+                  "Broadcast não pode ser configurado em equipamento. O gateway deve ser um host válido, por exemplo .129 (primeiro) ou .190 (último), conforme a convenção da rede."],
+                others: "gateway no .1 é convenção, não obrigação — o erro aqui é usar o broadcast; toda sub-rede com hosts pode ter gateway; e .128 é o endereço de rede, também proibido para equipamento.",
+                hint: "Monte a faixa .128/26 e veja quem é o último endereço.",
+                why: "O gateway foi configurado no broadcast." },
+              { text: "Um técnico viu o endereço 172.16.45.0/22 num servidor e concluiu que a " +
+                  "configuração estava errada, “porque endereço de host não termina em .0”.",
+                q: "O técnico está certo?",
+                choices: ["Não: num /22 a faixa é 172.16.44.0–172.16.47.255, e 172.16.45.0 é um host válido",
+                  "Sim: .0 é sempre endereço de rede, em qualquer prefixo",
+                  "Sim: servidores só podem usar endereços terminados em .1",
+                  "Não: o problema é que 172.16 é um endereço público"],
+                answer: "Não: num /22 a faixa é 172.16.44.0–172.16.47.255, e 172.16.45.0 é um host válido",
+                steps: ["A fronteira do /22 cai no 3º octeto, com faixas de 4 em 4: 44–47. A rede é 172.16.44.0 e o broadcast, 172.16.47.255.",
+                  "Os hosts válidos vão de 172.16.44.1 a 172.16.47.254, incluindo 172.16.45.0. Só o primeiro endereço do bloco é especial."],
+                others: "a regra do .0 só vale quando ele é o início do bloco; não existe regra de terminar em .1; e 172.16 está na faixa privada 172.16–31.",
+                hint: "Ache a faixa completa do /22 antes de julgar o endereço.",
+                why: "Num /22, .45.0 está no meio do bloco e é host válido." }
+            ];
+            var cenario2Entry = bankPick(cenario2Bank, variant, seed);
+            return bankEx(cenario2Entry, "Planejamento e troubleshooting",
+              scenarioDisplay(cenario2Entry.text));
+          }
+
+          if (kind === "bloco" || kind === "faixaCompleta" || kind === "redeDoIpChoice" ||
+              kind === "anteriorSubnet" || kind === "folga" || kind === "gatewayUltimo") {
+            var scenPfx = tier === "basico" ? pick([24, 25, 26])
+              : tier === "intermediario" ? pick([25, 26, 27, 28])
+              : (level === "desafio" ? pick([20, 21, 22, 23, 27, 28, 29]) : pick([27, 28, 29, 30]));
+            var scenC = calcSubnet(randomPrivateIp(), scenPfx);
+            if (scenC.ipInt === scenC.networkInt || scenC.ipInt === scenC.broadcastInt) {
+              scenC = calcSubnet(intToOctets((scenC.networkInt + 1) >>> 0), scenPfx);
+            }
+            if (kind === "bloco") {
+              return {
+                chip: "Tamanho do bloco", display: ipDisplay(scenC.ip, scenPfx),
+                bitsPrefix: scenPfx,
+                question: "Pelo método do bloco, quantos endereços tem o bloco dessa sub-rede (rede até broadcast)?",
+                format: "(só o número)", parseKind: "number", answer: String(scenC.total),
+                steps: [hostStep(scenC),
+                  "Esse é o tamanho do bloco: as faixas andam de " + fmt(scenC.total) + " em " +
+                    fmt(scenC.total) + " endereços a partir do início da sub-rede.",
+                  '<span class="answer-line">Bloco: <code>' + fmt(scenC.total) + "</code> endereços</span>"],
+                hint: "Bits de host = 32 − " + scenPfx + "; bloco = 2 elevado a isso.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === scenC.hosts) return "Esse é o número de hosts utilizáveis (bloco − 2). O bloco inclui rede e broadcast.";
+                  return "Cadeia: bits de host = 32 − " + scenPfx + " = " + scenC.hostBits +
+                    "; bloco = 2<sup>" + scenC.hostBits + "</sup>.";
+                }
+              };
+            }
+            if (kind === "faixaCompleta") {
+              var rangeText = function (startInt) {
+                return dotted(intToOctets(startInt >>> 0)) + " – " +
+                  dotted(intToOctets((startInt + scenC.total - 1) >>> 0));
+              };
+              var faixaAnswer = rangeText(scenC.networkInt);
+              var faixaOptions = shuffle([faixaAnswer,
+                rangeText(scenC.networkInt + scenC.total),
+                dotted(scenC.network) + " – " + dotted(scenC.lastHost),
+                dotted(scenC.firstHost) + " – " + dotted(scenC.broadcast)]);
+              return {
+                chip: "Faixa completa", display: ipDisplay(scenC.ip, scenPfx),
+                bitsPrefix: scenPfx,
+                question: "Qual é a faixa completa da sub-rede desse equipamento (endereço de rede até broadcast)?",
+                mode: "choice", choices: faixaOptions, answer: faixaAnswer,
+                steps: [hostStep(scenC), rangeStep(scenC),
+                  "<strong>Por que as demais alternativas estão erradas:</strong> a faixa que " +
+                    "começa em <code>" + dotted(intToOctets((scenC.networkInt + scenC.total) >>> 0)) +
+                    "</code> é a sub-rede seguinte; as outras duas cortam uma das pontas " +
+                    "(rede ou broadcast) da faixa completa.",
+                  '<span class="answer-line">Faixa: <code>' + faixaAnswer + "</code></span>"],
+                hint: "Ache o bloco e veja entre quais múltiplos dele o endereço se encaixa.",
+                diagnose: function (user) {
+                  if (user.indexOf(dotted(scenC.lastHost)) !== -1 && user !== faixaAnswer) {
+                    return "Você parou no último host. A faixa completa vai até o broadcast, um endereço depois.";
+                  }
+                  if (user.indexOf(dotted(scenC.firstHost)) !== -1 && user !== faixaAnswer) {
+                    return "Você começou no primeiro host. A faixa completa começa no endereço de rede, um antes.";
+                  }
+                  return "Essa é a faixa da sub-rede vizinha. Confira em qual bloco o endereço " +
+                    dotted(scenC.ip) + " cai com máscara /" + scenPfx + ".";
+                }
+              };
+            }
+            if (kind === "redeDoIpChoice") {
+              var redeOptions = shuffle([dotted(scenC.network), dotted(scenC.ip),
+                dotted(scenC.broadcast),
+                dotted(intToOctets((scenC.networkInt + scenC.total) >>> 0))]);
+              return {
+                chip: "Endereço de rede", display: ipDisplay(scenC.ip, scenPfx),
+                bitsPrefix: scenPfx,
+                question: "Um equipamento usa esse endereço. Qual é o endereço de rede da sub-rede dele?",
+                mode: "choice", choices: redeOptions, answer: dotted(scenC.network),
+                steps: [hostStep(scenC), rangeStep(scenC),
+                  "<strong>Por que as demais alternativas estão erradas:</strong> <code>" +
+                    dotted(scenC.ip) + "</code> é o endereço do próprio equipamento; <code>" +
+                    dotted(scenC.broadcast) + "</code> é o broadcast (fim da faixa); e <code>" +
+                    dotted(intToOctets((scenC.networkInt + scenC.total) >>> 0)) +
+                    "</code> já é a próxima sub-rede.",
+                  '<span class="answer-line">Rede: <code>' + dotted(scenC.network) + "/" + scenPfx + "</code></span>"],
+                hint: "A rede é o início da faixa em que o endereço cai — quase nunca é o próprio IP.",
+                diagnose: function (user) {
+                  if (user === dotted(scenC.ip)) return "Você repetiu o IP do equipamento. A rede é o início da faixa dele.";
+                  if (user === dotted(scenC.broadcast)) return "Esse é o broadcast, o fim da faixa. A rede é o começo.";
+                  return "Esse endereço já está na sub-rede seguinte. Volte um bloco a partir dele.";
+                }
+              };
+            }
+            if (kind === "anteriorSubnet") {
+              var prevBase = scenC.networkInt >= scenC.total ? scenC
+                : calcSubnet(intToOctets((scenC.networkInt + scenC.total) >>> 0), scenPfx);
+              var prevNet = dotted(intToOctets((prevBase.networkInt - prevBase.total) >>> 0));
+              return {
+                chip: "Sub-rede anterior", display: ipDisplay(prevBase.network, scenPfx),
+                bitsPrefix: scenPfx,
+                question: "Qual é o endereço de rede da sub-rede /" + scenPfx +
+                  " imediatamente anterior a essa?",
+                format: "(formato 192.168.1.64)", parseKind: "ip", answer: prevNet,
+                steps: [hostStep(prevBase),
+                  "As sub-redes /" + scenPfx + " andam de " + fmt(prevBase.total) + " em " +
+                    fmt(prevBase.total) + " endereços. A anterior começa um bloco antes de <code>" +
+                    dotted(prevBase.network) + "</code>.",
+                  '<span class="answer-line">Anterior: <code>' + prevNet + "/" + scenPfx + "</code></span>"],
+                hint: "Subtraia o tamanho do bloco do endereço de rede atual.",
+                diagnose: function (user) {
+                  if (user === dotted(prevBase.network)) return "Esse é o endereço da sub-rede atual. A anterior começa um bloco (" + fmt(prevBase.total) + " endereços) antes.";
+                  return "Confira o bloco: são " + fmt(prevBase.total) + " endereços. Anterior = " +
+                    dotted(prevBase.network) + " menos um bloco.";
+                }
+              };
+            }
+            if (kind === "folga") {
+              var usedHosts = Math.max(1, Math.floor(scenC.hosts * pick([0.4, 0.5, 0.6, 0.75])));
+              var freeHosts = scenC.hosts - usedHosts;
+              return {
+                chip: "Folga da sub-rede", display: ipDisplay(scenC.network, scenPfx),
+                bitsPrefix: scenPfx,
+                question: "Essa sub-rede já tem " + usedHosts + " equipamentos endereçados. " +
+                  "Quantos hosts utilizáveis ainda cabem nela?",
+                format: "(só o número)", parseKind: "number", answer: String(freeHosts),
+                steps: [hostStep(scenC),
+                  "Capacidade total: " + fmt(scenC.hosts) + " hosts utilizáveis. Já usados: " +
+                    usedHosts + ". Folga: " + fmt(scenC.hosts) + " − " + usedHosts + " = <strong>" +
+                    freeHosts + "</strong>.",
+                  '<span class="answer-line">Ainda cabem: <code>' + freeHosts + "</code> hosts</span>"],
+                hint: "Ache a capacidade (bloco − 2) e subtraia os equipamentos atuais.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === scenC.total - usedHosts) return "Você esqueceu o −2: rede e broadcast não contam como vaga. A capacidade é " + fmt(scenC.hosts) + ", não " + fmt(scenC.total) + ".";
+                  return "Capacidade = " + fmt(scenC.hosts) + " hosts utilizáveis; folga = capacidade − " + usedHosts + ".";
+                }
+              };
+            }
+            /* gatewayUltimo */
+            return {
+              chip: "Gateway no último host", display: ipDisplay(scenC.network, scenPfx),
+              bitsPrefix: scenPfx,
+              question: "Uma empresa adota a convenção de gateway no último host válido. " +
+                "Qual endereço deve ser configurado no roteador dessa sub-rede?",
+              format: "(formato 192.168.1.190)", parseKind: "ip", answer: dotted(scenC.lastHost),
+              steps: [hostStep(scenC), rangeStep(scenC),
+                "O último host válido é o broadcast − 1: <code>" + dotted(scenC.broadcast) +
+                  "</code> − 1. (A convenção do primeiro host daria <code>" +
+                  dotted(scenC.firstHost) + "</code>; o enunciado pede a do último.)",
+                '<span class="answer-line">Gateway: <code>' + dotted(scenC.lastHost) + "</code></span>"],
+              hint: "Ache o broadcast e volte um endereço.",
+              diagnose: function (user) {
+                if (user === dotted(scenC.broadcast)) return "Esse é o broadcast. O último host válido é um endereço antes dele.";
+                if (user === dotted(scenC.firstHost)) return "Esse é o primeiro host — a outra convenção. Aqui o gateway fica no último host válido.";
+                return "A faixa de hosts vai de " + dotted(scenC.firstHost) + " a " + dotted(scenC.lastHost) + "; o pedido é o último deles.";
+              }
+            };
+          }
+          if (kind === "bitsEmprestados" || kind === "hostsPorSubrede" ||
+              kind === "prefixoMinimoSubredes" || kind === "ultimaSubrede" ||
+              kind === "restricaoDupla") {
+            if (kind === "restricaoDupla") {
+              var duplaSets = [[6, 20], [10, 12], [3, 50], [12, 5], [5, 25], [20, 10], [7, 14]];
+              var dupla = pick(duplaSets);
+              var duplaBorrow = Math.ceil(Math.log2(dupla[0]));
+              var duplaPrefix = 24 + duplaBorrow;
+              var duplaHosts = Math.pow(2, 32 - duplaPrefix) - 2;
+              return {
+                chip: "Duas restrições", display: bigDisplay("192.168.1.0" +
+                  '<span class="prefix">/24</span>'),
+                bitsPrefix: null,
+                question: "É preciso dividir esse /24 em pelo menos " + dupla[0] +
+                  " sub-redes, cada uma com pelo menos " + dupla[1] +
+                  " hosts utilizáveis. Qual é o menor prefixo (sub-redes maiores) que atende às duas exigências?",
+                format: "(só o número, ex.: 27)", parseKind: "number",
+                answer: String(duplaPrefix),
+                steps: [
+                  "Restrição das sub-redes: para pelo menos " + dupla[0] + ", empreste " +
+                    duplaBorrow + " bits (2<sup>" + duplaBorrow + "</sup> = " +
+                    Math.pow(2, duplaBorrow) + " sub-redes). Prefixo mínimo: 24 + " +
+                    duplaBorrow + " = /" + duplaPrefix + ".",
+                  "Confira a restrição dos hosts: um /" + duplaPrefix + " tem " + duplaHosts +
+                    " hosts utilizáveis, que comportam os " + dupla[1] + " pedidos.",
+                  "Um prefixo menor criaria sub-redes de menos; um maior também atenderia, " +
+                    "mas com sub-redes menores que o necessário.",
+                  '<span class="answer-line">Prefixo: <code>/' + duplaPrefix + "</code> (" +
+                    Math.pow(2, duplaBorrow) + " sub-redes de " + duplaHosts + " hosts)</span>"
+                ],
+                hint: "Resolva uma restrição de cada vez: bits para as sub-redes e confira os hosts que sobram.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n < duplaPrefix) return "Com /" + n + " nascem só " + Math.pow(2, n - 24) +
+                    " sub-redes — menos que as " + dupla[0] + " exigidas.";
+                  return "Um /" + n + " até atende, mas o enunciado pede o menor prefixo que " +
+                    "resolve: /" + duplaPrefix + " já cria " + Math.pow(2, duplaBorrow) +
+                    " sub-redes com " + duplaHosts + " hosts cada.";
+                }
+              };
+            }
+            if (kind === "ultimaSubrede") {
+              var ultimaPrefix = tier === "basico" ? pick([26, 27])
+                : tier === "intermediario" ? pick([27, 28]) : pick([28, 29, 30]);
+              var ultimaBase = [192, 168, randInt(0, 30), 0];
+              var ultimaBlock = Math.pow(2, 32 - ultimaPrefix);
+              var ultimaCount = 256 / ultimaBlock;
+              var ultimaNet = [192, 168, ultimaBase[2], 256 - ultimaBlock];
+              return {
+                chip: "Última sub-rede",
+                display: bigDisplay(dotted(ultimaBase) + '<span class="prefix">/24</span> → /' + ultimaPrefix),
+                bitsPrefix: null,
+                question: "Ao fatiar essa rede em sub-redes /" + ultimaPrefix +
+                  ", qual é o endereço de rede da última sub-rede?",
+                format: "(formato 192.168.1.192)", parseKind: "ip", answer: dotted(ultimaNet),
+                steps: [
+                  "De /24 para /" + ultimaPrefix + " são " + (ultimaPrefix - 24) +
+                    " bits emprestados: " + ultimaCount + " sub-redes de bloco " + ultimaBlock + ".",
+                  "Os inícios andam de " + ultimaBlock + " em " + ultimaBlock +
+                    " no último octeto. A última começa em 256 − " + ultimaBlock + " = " +
+                    (256 - ultimaBlock) + " e termina no broadcast .255.",
+                  '<span class="answer-line">Última sub-rede: <code>' + dotted(ultimaNet) +
+                    "/" + ultimaPrefix + "</code></span>"
+                ],
+                hint: "A última sub-rede termina no .255; volte um bloco a partir daí.",
+                diagnose: function (user) {
+                  if (user === dotted([192, 168, ultimaBase[2], 255])) {
+                    return "Esse é o broadcast da última sub-rede. O endereço de rede dela é um bloco (" +
+                      ultimaBlock + " endereços) antes do fim.";
+                  }
+                  return "São " + ultimaCount + " sub-redes de bloco " + ultimaBlock +
+                    "; os inícios são múltiplos de " + ultimaBlock + " e o último é 256 − " + ultimaBlock + ".";
+                }
+              };
+            }
+            var splitFrom = pick([16, 20, 24, 24]);
+            var splitBase = splitFrom === 24 ? "192.168.1.0" : splitFrom === 20 ? "172.16.0.0" : "10.0.0.0";
+            if (kind === "prefixoMinimoSubredes") {
+              var needSubnets = tier === "basico" ? pick([3, 5, 6, 7])
+                : tier === "intermediario" ? pick([9, 10, 12, 15]) : pick([17, 20, 25, 30, 40]);
+              var needBorrow = Math.ceil(Math.log2(needSubnets));
+              var needPrefix = splitFrom + needBorrow;
+              if (needPrefix > 30) { splitFrom = 24; splitBase = "192.168.1.0"; needPrefix = 24 + needBorrow; }
+              return {
+                chip: "Sub-redes suficientes",
+                display: bigDisplay(splitBase + '<span class="prefix">/' + splitFrom + "</span>"),
+                bitsPrefix: null,
+                question: "Uma empresa precisa de pelo menos " + needSubnets +
+                  " sub-redes a partir desse bloco. Qual é o menor prefixo que atende (sem emprestar bits além do necessário)?",
+                format: "(só o número, ex.: 27)", parseKind: "number", answer: String(needPrefix),
+                steps: [
+                  "Sub-redes nascem em potências de 2: " + (needBorrow - 1) + " bits dariam " +
+                    Math.pow(2, needBorrow - 1) + " (poucas), e " + needBorrow + " bits dão " +
+                    Math.pow(2, needBorrow) + ", que cobrem as " + needSubnets + " pedidas.",
+                  "Novo prefixo: " + splitFrom + " + " + needBorrow + " = <strong>/" + needPrefix + "</strong>.",
+                  "Sobram " + (Math.pow(2, needBorrow) - needSubnets) +
+                    " sub-redes de reserva para crescimento.",
+                  '<span class="answer-line">Prefixo: <code>/' + needPrefix + "</code> (" +
+                    Math.pow(2, needBorrow) + " sub-redes)</span>"
+                ],
+                hint: "Ache a menor potência de 2 que é maior ou igual a " + needSubnets + ".",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === needPrefix - 1) return "Com /" + n + " nascem " +
+                    Math.pow(2, needBorrow - 1) + " sub-redes — menos que as " + needSubnets + " necessárias.";
+                  if (n > needPrefix) return "Um /" + n + " também atende, mas empresta bit além do necessário e encolhe os hosts de cada sub-rede à toa.";
+                  return "Cadeia: pelo menos " + needSubnets + " sub-redes → " + needBorrow +
+                    " bits emprestados → prefixo " + splitFrom + " + " + needBorrow + ".";
+                }
+              };
+            }
+            var splitBorrow = tier === "basico" ? randInt(1, 2)
+              : tier === "intermediario" ? randInt(2, 3) : randInt(3, 5);
+            var splitTo = splitFrom + splitBorrow;
+            if (kind === "bitsEmprestados") {
+              return {
+                chip: "Bits emprestados",
+                display: bigDisplay(splitBase + '<span class="prefix">/' + splitFrom + "</span> → /" + splitTo),
+                bitsPrefix: null,
+                question: "Ao fatiar essa rede de /" + splitFrom + " para /" + splitTo +
+                  ", quantos bits foram emprestados da parte de host?",
+                format: "(só o número)", parseKind: "number", answer: String(splitBorrow),
+                steps: [
+                  "Bits emprestados = prefixo novo − prefixo original = " + splitTo + " − " +
+                    splitFrom + " = <strong>" + splitBorrow + "</strong>.",
+                  "Esses bits criam 2<sup>" + splitBorrow + "</sup> = " +
+                    Math.pow(2, splitBorrow) + " sub-redes, e cada uma fica com " +
+                    (32 - splitTo) + " bits de host.",
+                  '<span class="answer-line">Bits emprestados: <code>' + splitBorrow + "</code></span>"
+                ],
+                hint: "É a diferença entre os dois prefixos.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === Math.pow(2, splitBorrow)) return "Esse é o número de sub-redes criadas. A pergunta pede quantos bits foram emprestados para criá-las.";
+                  return "Bits emprestados = " + splitTo + " − " + splitFrom + ".";
+                }
+              };
+            }
+            /* hostsPorSubrede */
+            var hostsEach = Math.pow(2, 32 - splitTo) - 2;
+            return {
+              chip: "Hosts por sub-rede",
+              display: bigDisplay(splitBase + '<span class="prefix">/' + splitFrom + "</span> → /" + splitTo),
+              bitsPrefix: null,
+              question: "Depois de fatiar essa rede de /" + splitFrom + " para /" + splitTo +
+                ", quantos hosts utilizáveis tem cada sub-rede?",
+              format: "(só o número)", parseKind: "number", answer: String(hostsEach),
+              steps: [
+                "O fatiamento cria " + Math.pow(2, splitBorrow) + " sub-redes /" + splitTo + ".",
+                "Cada uma tem 32 − " + splitTo + " = " + (32 - splitTo) + " bits de host: bloco de " +
+                  fmt(Math.pow(2, 32 - splitTo)) + " endereços, menos rede e broadcast.",
+                '<span class="answer-line">Hosts por sub-rede: <code>' + fmt(hostsEach) + "</code></span>"
+              ],
+              hint: "Use o prefixo novo: hosts = 2<sup>32 − prefixo</sup> − 2.",
+              diagnose: function (user) {
+                var n = parseInt(user, 10);
+                if (n === Math.pow(2, splitBorrow)) return "Esse é o número de sub-redes. A pergunta pede os hosts dentro de cada uma.";
+                if (n === Math.pow(2, 32 - splitTo)) return "Você esqueceu o −2 (rede e broadcast de cada sub-rede).";
+                return "Hosts por sub-rede = 2<sup>32 − " + splitTo + "</sup> − 2 = " + fmt(hostsEach) + ".";
+              }
+            };
+          }
 
           if (kind === "subnetCount") {
             var from = pick([16, 20, 24, 24]);
@@ -2331,7 +3307,7 @@
         }
 
         /* ---------- módulo 3: VLSM ---------- */
-        function genVLSM(kind, tier) {
+        function genVLSM(kind, tier, variant, seed) {
           var names = shuffle(["Vendas", "Suporte", "Financeiro", "Engenharia", "Recepção", "Link WAN"]);
           var demandSets = tier === "basico"
             ? [[25, 10, 2], [14, 6, 2], [30, 12, 2], [20, 10, 5]]
@@ -2377,6 +3353,411 @@
             presented.map(function (d) {
               return "<li><span>" + d.name + '</span><span class="mono">' + d.hosts + " hosts</span></li>";
             }).join("") + "</ul></div>";
+
+          if (kind === "conceito3" || kind === "cenario3") {
+            if (kind === "conceito3") {
+              var conceito3Bank = [
+                { q: "O que é o VLSM?",
+                  choices: ["Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai, conforme a demanda de cada sub-rede",
+                    "Usar a mesma máscara em todas as sub-redes para simplificar",
+                    "Um protocolo de roteamento entre filiais",
+                    "Um tipo de cabo para links entre roteadores"],
+                  answer: "Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai, conforme a demanda de cada sub-rede",
+                  steps: ["Em vez de fatiar o bloco em pedaços iguais, cada departamento recebe o tamanho exato da sua necessidade: uma LAN de 50 hosts ganha um /26, um link de 2 hosts ganha um /30.",
+                    "Somando os blocos sob medida, sobra muito mais espaço livre para o futuro do que com sub-redes iguais."],
+                  others: "máscara igual para todas é o subnetting clássico, justamente o que o VLSM supera; VLSM é técnica de endereçamento, não protocolo de roteamento; e não tem relação com cabos.",
+                  hint: "Variable Length: comprimento variável de quê?",
+                  why: "VLSM é máscara de tamanho variável por demanda." },
+                { q: "Por que, no VLSM, a alocação começa pela maior demanda?",
+                  choices: ["Para cada bloco cair num endereço alinhado, sem deixar buracos que impeçam encaixar os blocos grandes",
+                    "Porque departamentos maiores têm prioridade política",
+                    "Porque o DHCP exige essa ordem",
+                    "Para o broadcast ficar no endereço .255"],
+                  answer: "Para cada bloco cair num endereço alinhado, sem deixar buracos que impeçam encaixar os blocos grandes",
+                  steps: ["Um bloco de 64 só pode começar em múltiplos de 64. Se um bloco pequeno ocupar o início, o grande pode não encaixar no espaço que sobra, mesmo havendo endereços livres.",
+                    "Alocando do maior para o menor, cada bloco cai naturalmente num início válido e os pequenos preenchem os vãos — como arrumar uma mala com os itens grandes primeiro."],
+                  others: "não é questão de prioridade, e sim de alinhamento de endereços; o DHCP distribui endereços dentro da sub-rede, não define a ordem do plano; e o broadcast depende do bloco, não da ordem de alocação.",
+                  hint: "Pense nos múltiplos: onde um bloco de 64 pode começar?",
+                  why: "Maior primeiro garante alinhamento sem buracos." },
+                { q: "Qual prefixo é o clássico para um link ponto a ponto entre dois roteadores?",
+                  choices: ["/30, com exatamente 2 hosts utilizáveis",
+                    "/24, para sobrar espaço",
+                    "/32, um endereço para cada roteador",
+                    "/16, por ser link de longa distância"],
+                  answer: "/30, com exatamente 2 hosts utilizáveis",
+                  steps: ["Um link entre dois roteadores precisa de 2 endereços de host: um para cada ponta. O /30 tem bloco 4 (rede, 2 hosts, broadcast) — o tamanho exato.",
+                    "Existe também o /31 (RFC 3021), que usa os 2 endereços sem rede/broadcast separados, comum em provedores; em LANs, continua valendo a regra do −2."],
+                  others: "um /24 desperdiçaria 252 endereços num link de 2; /32 é um único endereço (rota de host), não comporta as duas pontas; e distância do link não muda a conta de endereços.",
+                  hint: "Quantas pontas tem um link ponto a ponto?",
+                  why: "O /30 entrega exatamente os 2 hosts do link." },
+                { q: "Depois de montar um plano VLSM, o que um projetista profissional faz com ele?",
+                  choices: ["Documenta numa tabela (departamento, rede/prefixo, faixa, gateway, broadcast), por exemplo num IPAM",
+                    "Guarda de cabeça e apaga os rascunhos",
+                    "Anuncia o plano em broadcast para a rede aprender",
+                    "Configura todos os endereços como públicos"],
+                  answer: "Documenta numa tabela (departamento, rede/prefixo, faixa, gateway, broadcast), por exemplo num IPAM",
+                  steps: ["Sem documentação, ninguém sabe quais endereços estão livres ou de quem é cada faixa — e endereços “perdidos” são o desperdício mais comum em redes reais.",
+                    "A tabela do plano é a referência para crescimento, troubleshooting e auditoria."],
+                  others: "guardar de cabeça não escala e some com a troca de equipe; broadcast não ensina plano de endereçamento a ninguém; e tornar endereços públicos não tem relação com documentação.",
+                  hint: "Como o próximo técnico vai saber o que está livre?",
+                  why: "Plano VLSM vira tabela documentada (IPAM)." },
+                { q: "Na prática de uma empresa, cada sub-rede do plano VLSM costuma corresponder a quê?",
+                  choices: ["A uma VLAN no switch, segmentando os departamentos",
+                    "A um cabo físico separado para cada computador",
+                    "A um endereço público diferente",
+                    "A um servidor DHCP exclusivo"],
+                  answer: "A uma VLAN no switch, segmentando os departamentos",
+                  steps: ["Vendas na VLAN 10 com sua sub-rede, Financeiro na VLAN 20 com a dele: a VLAN separa no switch e a sub-rede separa no endereçamento.",
+                    "O VLSM é o mapa de endereços dessa segmentação — é assim que se controla quem fala com quem."],
+                  others: "VLAN dispensa cabos separados, é separação lógica no mesmo switch; sub-redes internas usam endereços privados; e um único DHCP pode atender várias sub-redes.",
+                  hint: "Segmentação lógica no switch tem um nome de quatro letras.",
+                  why: "Cada sub-rede costuma ser uma VLAN." },
+                { q: "Um departamento de 50 pessoas está contratando rápido. Entregar um /26 (62 hosts) é a melhor escolha?",
+                  choices: ["Nem sempre: às vezes vale entregar um bloco maior hoje para não renumerar todo mundo em poucos meses",
+                    "Sim, sempre o menor bloco possível, sem exceção",
+                    "Não, o certo é um /30 para forçar economia",
+                    "Sim, porque /26 é o prefixo padrão de departamentos"],
+                  answer: "Nem sempre: às vezes vale entregar um bloco maior hoje para não renumerar todo mundo em poucos meses",
+                  steps: ["VLSM é eficiência, não avareza: o bloco exato de hoje pode virar uma migração dolorosa amanhã.",
+                    "Se há espaço no bloco pai e crescimento previsto, um /25 dá fôlego e evita renumerar equipamentos, regras e documentação."],
+                  others: "o menor bloco possível ignora crescimento e custo de migração; /30 só tem 2 hosts, não atende 50 pessoas; e não existe prefixo “padrão de departamento” — o tamanho vem da demanda.",
+                  hint: "Compare o custo de sobrar endereço com o de renumerar a rede.",
+                  why: "Folga para crescimento pode valer mais que economia máxima." }
+              ];
+              return bankEx(bankPick(conceito3Bank, variant, seed), "Conceito VLSM",
+                conceptDisplay("Pense na receita do VLSM: maior demanda primeiro, bloco sob medida e conferência do que sobrou."));
+            }
+            var cenario3Bank = [
+              { text: "Um técnico alocou primeiro o Financeiro (bloco 16) em .0–.15 e depois " +
+                  "tentou encaixar Vendas (bloco 64). Sobraram os endereços .16–.63 livres, " +
+                  "mas Vendas teve que começar em .64.",
+                q: "O que deu errado?",
+                choices: ["A ordem de alocação: bloco de 64 só começa em múltiplo de 64; alocando o menor primeiro, o espaço .16–.63 ficou preso num limbo",
+                  "O bloco do Financeiro deveria ser 64 também",
+                  "Faltou configurar o gateway de Vendas",
+                  "Endereços .16–.63 são reservados para broadcast"],
+                answer: "A ordem de alocação: bloco de 64 só começa em múltiplo de 64; alocando o menor primeiro, o espaço .16–.63 ficou preso num limbo",
+                steps: ["Blocos precisam começar alinhados: um bloco de 64 começa em .0, .64, .128 ou .192.",
+                  "Com o Financeiro em .0–.15, o próximo início válido para Vendas era .64, e .16–.63 ficou livre mas fragmentado. Alocando Vendas primeiro (.0–.63), tudo encaixa sem buraco."],
+                others: "igualar os blocos desperdiçaria endereços, que é o que o VLSM evita; gateway não influencia o encaixe dos blocos; e .16–.63 são endereços comuns, só ficaram desalinhados para o bloco grande.",
+                hint: "Onde um bloco de tamanho 64 pode começar?",
+                why: "Alocar fora de ordem quebra o alinhamento." },
+              { text: "No plano, a sub-rede de Vendas vai de .0 a .63 e a do Suporte foi " +
+                  "planejada começando em .63. Depois da implantação, houve conflito de endereços.",
+                q: "Qual é o erro?",
+                choices: ["A próxima sub-rede deve começar depois do broadcast da anterior (.64), não no broadcast (.63)",
+                  "Sub-redes vizinhas precisam ter o mesmo tamanho",
+                  "O endereço .63 deveria ser o gateway de Vendas",
+                  "Faltou reservar um endereço para o DHCP entre as sub-redes"],
+                answer: "A próxima sub-rede deve começar depois do broadcast da anterior (.64), não no broadcast (.63)",
+                steps: ["O .63 é o broadcast de Vendas — ainda pertence à faixa dela.",
+                  "Começar o Suporte em .63 sobrepõe as duas sub-redes naquele endereço. A sequência correta é: cada sub-rede começa logo após o broadcast da anterior."],
+                others: "tamanhos diferentes entre sub-redes são a essência do VLSM; gateway é um host válido, nunca o broadcast; e não existe endereço reservado entre sub-redes — a sequência é contínua.",
+                hint: "Quem é o dono do endereço .63 nessa história?",
+                why: "A próxima sub-rede começa após o broadcast, não nele." },
+              { text: "Um departamento cresceu para 63 computadores e o técnico manteve a " +
+                  "sub-rede /26 dele, dizendo que “o bloco tem 64 endereços, então cabe”.",
+                q: "O técnico está certo?",
+                choices: ["Não: dos 64 endereços, rede e broadcast saem da conta e sobram 62 hosts — 63 computadores exigem um /25",
+                  "Sim: 64 endereços comportam 63 computadores e ainda sobra um",
+                  "Sim, desde que o gateway use o endereço de rede",
+                  "Não: o problema é que /26 só funciona até 60 computadores por limitação do switch"],
+                answer: "Não: dos 64 endereços, rede e broadcast saem da conta e sobram 62 hosts — 63 computadores exigem um /25",
+                steps: ["Bloco de 64 endereços não significa 64 computadores: o primeiro é a rede e o último, o broadcast.",
+                  "Sobram 62 hosts utilizáveis. Passar um pouquinho da fronteira (62 → 63) dobra o bloco necessário: /25, com 126 hosts."],
+                others: "a conta esquece rede e broadcast; gateway não pode usar o endereço de rede; e o limite é do endereçamento, não do switch.",
+                hint: "Quantos dos 64 endereços podem ir para computadores?",
+                why: "63 hosts estouram os 62 utilizáveis do /26." },
+              { text: "Para ligar dois roteadores da empresa, o técnico reservou um /24 inteiro " +
+                  "do bloco de endereços. O gerente de redes pediu para refazer o plano.",
+                q: "Por que o gerente está certo?",
+                choices: ["Um link ponto a ponto precisa de 2 hosts: um /30 resolve e devolve 252 endereços ao bloco",
+                  "Links entre roteadores exigem endereços públicos",
+                  "O /24 é proibido dentro de empresas",
+                  "Roteadores não aceitam máscara /24"],
+                answer: "Um link ponto a ponto precisa de 2 hosts: um /30 resolve e devolve 252 endereços ao bloco",
+                steps: ["Duas pontas, dois endereços de host: o /30 (bloco 4) é o tamanho exato do link.",
+                  "Reservar um /24 tranca 252 endereços que poderiam atender departamentos inteiros — o desperdício que o VLSM existe para evitar."],
+                others: "links internos usam endereços privados normalmente; /24 é a máscara mais comum em LANs de empresa; e roteadores aceitam qualquer máscara válida — o problema é desperdício, não compatibilidade.",
+                hint: "Quantos equipamentos existem num link entre dois roteadores?",
+                why: "Link ponto a ponto pede /30, não um /24 inteiro." }
+            ];
+            var cenario3Entry = bankPick(cenario3Bank, variant, seed);
+            return bankEx(cenario3Entry, "Projeto VLSM na prática",
+              scenarioDisplay(cenario3Entry.text));
+          }
+          if (kind === "blocoDept" || kind === "capacidadeDept" || kind === "folgaDept" ||
+              kind === "gatewayDept" || kind === "totalUsado" || kind === "ordemCompleta" ||
+              kind === "desperdicioIgual" || kind === "alinhamento" ||
+              kind === "proximaDemanda" || kind === "maiorBlocoLivre" ||
+              kind === "percentualUso") {
+            if (kind === "alinhamento") {
+              var alignBlock = tier === "basico" ? pick([32, 64])
+                : tier === "intermediario" ? pick([16, 32, 64]) : pick([8, 16, 32, 128]);
+              var alignStart = randInt(0, (256 / alignBlock) - 1) * alignBlock;
+              var alignBase = [192, 168, randInt(0, 20)];
+              var alignAddr = function (last) { return alignBase.join(".") + "." + last; };
+              var alignBad = [alignBlock / 2, alignBlock / 4, alignBlock * 3 / 4]
+                .map(function (offset) { return (alignStart + offset) % 256; })
+                .filter(function (last, i, arr) {
+                  return last % alignBlock !== 0 && arr.indexOf(last) === i;
+                });
+              var alignOptions = shuffle([alignAddr(alignStart)].concat(
+                alignBad.map(alignAddr)));
+              return {
+                chip: "Alinhamento de bloco",
+                display: conceptDisplay("Um bloco de <strong>" + alignBlock +
+                  " endereços</strong> (/" + prefixForBlock(alignBlock) +
+                  ") será alocado dentro de " + alignBase.join(".") + ".0/24."),
+                bitsPrefix: null,
+                question: "Em qual endereço esse bloco pode começar?",
+                mode: "choice", choices: alignOptions, answer: alignAddr(alignStart),
+                steps: [
+                  "Um bloco de " + alignBlock + " endereços só começa em múltiplos de " +
+                    alignBlock + " no último octeto: " +
+                    [0, 1, 2, 3].map(function (i) { return "." + (i * alignBlock % 256); })
+                      .filter(function (v, i, arr) { return arr.indexOf(v) === i; }).join(", ") + "…",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                    alignBad.map(function (last) {
+                      return "<code>" + alignAddr(last) + "</code> não é múltiplo de " + alignBlock;
+                    }).join("; ") + " — começar ali desalinharia o bloco e quebraria o plano.",
+                  '<span class="answer-line">Início válido: <code>' + alignAddr(alignStart) +
+                    "/" + prefixForBlock(alignBlock) + "</code></span>"
+                ],
+                hint: "O início do bloco precisa ser múltiplo do tamanho dele.",
+                diagnose: function (user) {
+                  return "Esse início não é múltiplo de " + alignBlock +
+                    ". Blocos só começam alinhados ao próprio tamanho — é por isso que a maior demanda vai primeiro.";
+                }
+              };
+            }
+            if (kind === "ordemCompleta") {
+              var orderText = function (list) {
+                return list.map(function (d) { return d.name; }).join(" → ");
+              };
+              var correctOrder = orderText(sorted);
+              var ascending = orderText(sorted.slice().reverse());
+              var presentedOrder = orderText(presented);
+              var swapped = sorted.slice();
+              var tmpDept = swapped[0]; swapped[0] = swapped[1]; swapped[1] = tmpDept;
+              var rotated = orderText(sorted.slice(1).concat([sorted[0]]));
+              var orderOptions = shuffle([correctOrder, ascending, presentedOrder,
+                orderText(swapped), rotated]
+                .filter(function (t, i, arr) { return arr.indexOf(t) === i; }).slice(0, 4));
+              if (orderOptions.indexOf(correctOrder) === -1) orderOptions[0] = correctOrder;
+              return {
+                chip: "Ordem de alocação", display: display, bitsPrefix: null,
+                question: "Qual é a ordem correta de alocação dessas demandas no VLSM?",
+                mode: "choice", choices: orderOptions, answer: correctOrder,
+                steps: allocSteps.concat([
+                  "<strong>Por que as demais alternativas estão erradas:</strong> qualquer ordem " +
+                    "que não comece pela maior demanda (" + sorted[0].name + ", " +
+                    sorted[0].hosts + " hosts) arrisca desalinhar os blocos grandes e deixar " +
+                    "buracos inutilizáveis no bloco pai.",
+                  '<span class="answer-line">Ordem: <code>' + correctOrder + "</code></span>"
+                ]),
+                hint: "Ordene pelas demandas, da maior para a menor — não pela ordem da lista.",
+                diagnose: function () {
+                  return "Confira as demandas: " +
+                    sorted.map(function (d) { return d.name + " " + d.hosts; }).join(", ") +
+                    ". A alocação segue essa ordem decrescente.";
+                }
+              };
+            }
+            if (kind === "desperdicioIgual") {
+              var equalBlock = sorted[0].block;
+              var equalTotal = equalBlock * sorted.length;
+              var saved = equalTotal - cursor;
+              return {
+                chip: "VLSM x sub-redes iguais", display: display, bitsPrefix: null,
+                question: "Se todas as sub-redes tivessem o tamanho da maior demanda, " +
+                  "quantos endereços a mais seriam consumidos em comparação com o VLSM?",
+                format: "(só o número)", parseKind: "number", answer: String(saved),
+                steps: allocSteps.concat([
+                  "Com sub-redes iguais, cada uma usaria o bloco da maior demanda (" +
+                    equalBlock + " endereços): " + sorted.length + " × " + equalBlock +
+                    " = <strong>" + equalTotal + "</strong> endereços.",
+                  "Com VLSM, os blocos sob medida somam <strong>" + cursor +
+                    "</strong>. Diferença: " + equalTotal + " − " + cursor + " = <strong>" +
+                    saved + "</strong> endereços economizados.",
+                  '<span class="answer-line">Economia do VLSM: <code>' + saved + "</code> endereços</span>"
+                ]),
+                hint: "Compare: (nº de departamentos × bloco da maior) contra a soma dos blocos sob medida.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n === equalTotal) return "Esse é o consumo com sub-redes iguais. A pergunta pede a diferença para o VLSM (" + cursor + ").";
+                  if (n === cursor) return "Esse é o consumo do VLSM. A pergunta pede quantos endereços a mais as sub-redes iguais consumiriam (" + equalTotal + ").";
+                  return "Sub-redes iguais: " + sorted.length + " × " + equalBlock + " = " +
+                    equalTotal + ". VLSM: " + cursor + ". Subtraia.";
+                }
+              };
+            }
+            if (kind === "totalUsado" || kind === "percentualUso" ||
+                kind === "maiorBlocoLivre" || kind === "proximaDemanda") {
+              if (kind === "totalUsado") {
+                return {
+                  chip: "Total consumido", display: display, bitsPrefix: null,
+                  question: "Somando os blocos de todos os departamentos, quantos endereços do /24 o plano VLSM consome?",
+                  format: "(só o número)", parseKind: "number", answer: String(cursor),
+                  steps: allocSteps.concat([
+                    "Soma dos blocos: " + sorted.map(function (d) { return d.block; }).join(" + ") +
+                      " = <strong>" + cursor + "</strong> endereços, de " + dotted(baseOctets) +
+                      " até " + sorted[sorted.length - 1].broadcast + ".",
+                    '<span class="answer-line">Consumidos: <code>' + cursor + "</code> de 256</span>"
+                  ]),
+                  hint: "Some os blocos (potências de 2), não os hosts pedidos.",
+                  diagnose: function (user) {
+                    var hostsSum = sorted.reduce(function (s, d) { return s + d.hosts; }, 0);
+                    if (parseInt(user, 10) === hostsSum) {
+                      return "Você somou os hosts pedidos (" + hostsSum + "). O que consome o bloco " +
+                        "são os blocos arredondados para potência de 2, já com rede e broadcast.";
+                    }
+                    return "Confira cada bloco (hosts + 2, menor potência de 2) e some: " +
+                      sorted.map(function (d) { return d.block; }).join(" + ") + ".";
+                  }
+                };
+              }
+              if (kind === "percentualUso") {
+                var percent = Math.round(cursor / 256 * 100);
+                return {
+                  chip: "Uso do bloco pai", display: display, bitsPrefix: null,
+                  question: "Aproximadamente quantos por cento do bloco /24 esse plano VLSM ocupa? (arredonde para o inteiro mais próximo)",
+                  format: "(só o número, ex.: 45)", parseKind: "number", answer: String(percent),
+                  steps: allocSteps.concat([
+                    "Os blocos somam " + cursor + " endereços de um total de 256.",
+                    cursor + " ÷ 256 × 100 ≈ <strong>" + percent + "%</strong> do bloco pai — " +
+                      "o restante fica livre para crescimento.",
+                    '<span class="answer-line">Uso: <code>' + percent + "%</code></span>"
+                  ]),
+                  hint: "Some os blocos, divida por 256 e multiplique por 100.",
+                  diagnose: function () {
+                    return "Os blocos somam " + cursor + " endereços. A conta é " + cursor +
+                      " ÷ 256 × 100, arredondando o resultado.";
+                  }
+                };
+              }
+              if (kind === "maiorBlocoLivre") {
+                var bestSize = 0, bestStart = cursor;
+                [128, 64, 32, 16, 8, 4].forEach(function (size) {
+                  var startAt = Math.ceil(cursor / size) * size;
+                  if (startAt + size <= 256 && size > bestSize) {
+                    bestSize = size; bestStart = startAt;
+                  }
+                });
+                var bestAddr = dotted(intToOctets((baseInt + bestStart) >>> 0));
+                return {
+                  chip: "Maior bloco que ainda cabe", display: display, bitsPrefix: null,
+                  question: "Depois de alocar todos os departamentos, qual é o tamanho do maior " +
+                    "bloco alinhado que ainda cabe no espaço livre do /24 (podendo pular endereços para alinhar)?",
+                  format: "(só o número de endereços)", parseKind: "number",
+                  answer: String(bestSize),
+                  steps: allocSteps.concat([
+                    "O espaço livre vai de " + nextFree + " até o fim do /24: são " +
+                      (256 - cursor) + " endereços.",
+                    "Mas bloco precisa começar alinhado ao próprio tamanho. O maior que encaixa " +
+                      "é o de <strong>" + bestSize + "</strong> endereços (/" +
+                      prefixForBlock(bestSize) + "), começando em <code>" + bestAddr + "</code>.",
+                    "Endereços livres nem sempre formam um bloco utilizável inteiro: o " +
+                      "alinhamento manda no tamanho que realmente cabe.",
+                    '<span class="answer-line">Maior bloco livre: <code>' + bestSize +
+                      "</code> endereços (/" + prefixForBlock(bestSize) + " em " + bestAddr + ")</span>"
+                  ]),
+                  hint: "Não basta contar os endereços livres: o bloco precisa começar num múltiplo do tamanho dele.",
+                  diagnose: function (user) {
+                    var n = parseInt(user, 10);
+                    if (n === 256 - cursor) {
+                      return "Esse é o total de endereços livres, mas eles não formam um bloco " +
+                        "único utilizável: o início precisa ser múltiplo do tamanho do bloco.";
+                    }
+                    return "O espaço livre começa em " + nextFree + " (" + (256 - cursor) +
+                      " endereços). Teste os tamanhos de cima para baixo: qual é o maior bloco " +
+                      "cujo início alinhado ainda cabe antes do fim do /24?";
+                  }
+                };
+              }
+              /* proximaDemanda */
+              var remaining = 256 - cursor;
+              var newDemand = pick([2, 5, 10, 12].filter(function (h) {
+                var b = blockForHosts(h);
+                return b <= remaining && cursor % b === 0;
+              }).concat([2]));
+              var newBlockSize = blockForHosts(newDemand);
+              return {
+                chip: "Nova demanda", display: display, bitsPrefix: null,
+                question: "Um departamento novo, com " + newDemand + " hosts, será atendido " +
+                  "pelo espaço livre desse plano. Qual é o endereço de rede da sub-rede dele?",
+                format: "(formato 192.168.1.116)", parseKind: "ip", answer: nextFree,
+                steps: allocSteps.concat([
+                  "O próximo endereço livre depois de todas as alocações é <code>" + nextFree + "</code>.",
+                  "A nova demanda de " + newDemand + " hosts pede bloco " + newBlockSize +
+                    " (/" + prefixForBlock(newBlockSize) + "), que cabe nos " + remaining +
+                    " endereços livres — a sub-rede nova começa exatamente no próximo livre.",
+                  '<span class="answer-line">Nova sub-rede: <code>' + nextFree + "/" +
+                    prefixForBlock(newBlockSize) + "</code></span>"
+                ]),
+                hint: "Aloque todos os departamentos atuais e veja onde o espaço livre começa.",
+                diagnose: function (user) {
+                  if (user === sorted[sorted.length - 1].broadcast) {
+                    return "Esse é o broadcast da última sub-rede atual. A nova começa no endereço seguinte.";
+                  }
+                  return "Some os blocos atuais (" + cursor + " endereços a partir de " +
+                    dotted(baseOctets) + "): o espaço livre começa em " + nextFree + ".";
+                }
+              };
+            }
+            var deptQ = pick(sorted);
+            var deptConf = {
+              blocoDept: ["Bloco do departamento",
+                "Qual é o tamanho do bloco (total de endereços) da sub-rede de " + deptQ.name + "?",
+                String(deptQ.block), "number", "(só o número)"],
+              capacidadeDept: ["Capacidade da sub-rede",
+                "Quantos hosts utilizáveis cabem no total na sub-rede de " + deptQ.name + "?",
+                String(deptQ.block - 2), "number", "(só o número)"],
+              folgaDept: ["Folga do departamento",
+                deptQ.name + " pediu " + deptQ.hosts + " hosts. Quantos hosts utilizáveis " +
+                  "sobram de folga na sub-rede dele?",
+                String(deptQ.block - 2 - deptQ.hosts), "number", "(só o número)"],
+              gatewayDept: ["Gateway do departamento",
+                "Seguindo a convenção do primeiro host válido, qual é o gateway da sub-rede de " +
+                  deptQ.name + "?",
+                deptQ.firstHost, "ip", "(formato 192.168.1.65)"]
+            }[kind];
+            return {
+              chip: deptConf[0], display: display, bitsPrefix: null,
+              question: deptConf[1], format: deptConf[4], parseKind: deptConf[3],
+              answer: deptConf[2],
+              steps: allocSteps.concat([
+                deptQ.name + " usa bloco " + deptQ.block + " (/" + deptQ.prefix + "), faixa " +
+                  deptQ.network + " até " + deptQ.broadcast + ", com " + (deptQ.block - 2) +
+                  " hosts utilizáveis para uma demanda de " + deptQ.hosts + ".",
+                '<span class="answer-line">' + deptConf[0] + " de " + deptQ.name + ": <code>" +
+                  deptConf[2] + "</code></span>"
+              ]),
+              hint: kind === "gatewayDept"
+                ? "Aloque da maior para a menor demanda, ache a rede de " + deptQ.name + " e some 1."
+                : "Ache o bloco de " + deptQ.name + " (menor potência de 2 que comporta " +
+                  deptQ.hosts + " + 2) e derive a resposta dele.",
+              diagnose: function (user) {
+                if (kind === "blocoDept" && parseInt(user, 10) === deptQ.hosts) {
+                  return "Esse é o número de hosts pedidos. O bloco é a menor potência de 2 que " +
+                    "comporta hosts + 2: " + deptQ.block + ".";
+                }
+                if (kind === "capacidadeDept" && parseInt(user, 10) === deptQ.block) {
+                  return "Esse é o tamanho do bloco. A capacidade de hosts é bloco − 2 (rede e broadcast).";
+                }
+                if (kind === "folgaDept" && parseInt(user, 10) === deptQ.block - deptQ.hosts) {
+                  return "Você esqueceu o −2: a folga sai da capacidade utilizável (" +
+                    (deptQ.block - 2) + "), não do bloco inteiro.";
+                }
+                if (kind === "gatewayDept" && user === deptQ.network) {
+                  return "Esse é o endereço de rede de " + deptQ.name + ". O gateway é o host seguinte.";
+                }
+                return "Refaça a alocação da maior para a menor demanda: " + deptQ.name +
+                  " usa bloco " + deptQ.block + " (/" + deptQ.prefix + "), de " + deptQ.network +
+                  " a " + deptQ.broadcast + ".";
+              }
+            };
+          }
 
           if (kind === "orderFirst") {
             var first = sorted[0];
@@ -2647,10 +4028,12 @@
         }
 
         /* ---------- módulo 4: sumarização ---------- */
-        function genSummary(kind, tier) {
+        function genSummary(kind, tier, variant, seed) {
           var chipOverride = null;
           if (kind === "oitoRedes") { kind = "cidr"; chipOverride = "Rota resumida · 8 redes"; }
+          if (kind === "conceito4") { kind = "rotaPadrao"; }
           var template = chipOverride ? "third21"
+            : kind === "buraco" ? (tier === "avancado" ? "third21" : "third22")
             : tier === "basico" ? pick(["third23", "last25"])
             : tier === "intermediario" ? pick(["third22", "third23", "last26"])
             : pick(["third21", "third22", "last26"]);
@@ -2693,16 +4076,501 @@
           var commonBits = summaryPrefix - varyingIdx * 8;
           var stepsBase = [
             "O octeto que muda é o " + (varyingIdx + 1) + "º. Em binário:" + binaryLines,
-            "Os " + commonBits + " primeiros bits desse octeto são iguais em todas as redes; " +
+            (commonBits === 0
+              ? "Nenhum bit inicial desse octeto é igual em todas as redes; "
+              : commonBits === 1
+                ? "Só o primeiro bit desse octeto é igual em todas as redes; "
+                : "Os " + commonBits + " primeiros bits desse octeto são iguais em todas as redes; ") +
               "o restante varia. Prefixo comum: " + varyingIdx * 8 + " + " + commonBits +
               " = <strong>/" + summaryPrefix + "</strong>.",
             "O início (<code>" + dotted(base) + "</code>) é múltiplo do bloco resumido, " +
               "então o resumo cobre exatamente essas " + count + " redes, nada além."
           ];
 
+          if (kind === "cenario4") {
+            var cenario4Bank = [
+              { text: "Uma filial anuncia 192.168.0.0/22 para a matriz, mas só usa três das " +
+                  "quatro redes /24. Pacotes para a quarta rede chegam à filial e somem, " +
+                  "gerando reclamações de “rede que não responde”.",
+                q: "Qual é a explicação e a prática recomendada?",
+                choices: ["O resumo cobre também a rede vazia; uma rota nula (discard) descarta esses pacotes de forma limpa, sem loop",
+                  "O anúncio /22 está errado porque resumos só podem cobrir 2 redes",
+                  "A matriz deveria anunciar uma rota mais específica para a rede vazia",
+                  "Falta configurar broadcast na quarta rede"],
+                answer: "O resumo cobre também a rede vazia; uma rota nula (discard) descarta esses pacotes de forma limpa, sem loop",
+                steps: ["Quem anuncia o resumo atrai todo o tráfego do bloco, inclusive o da parte que não existe.",
+                  "A rota nula faz esses pacotes morrerem de forma controlada na filial, em vez de voltarem pela rota padrão e circularem em loop até expirar."],
+                others: "resumos podem cobrir 2, 4, 8, 16 redes — o /22 está correto; anunciar rota para rede inexistente só pioraria o problema; e broadcast não se configura numa rede que nem existe.",
+                hint: "Para onde vai um pacote cuja rede está no resumo, mas não existe?",
+                why: "Resumo com buraco pede rota nula." },
+              { text: "Um engenheiro tentou resumir 192.168.1.0/24 e 192.168.2.0/24 num único " +
+                  "anúncio e o tráfego da rede 192.168.0.0/24, de outra filial, começou a " +
+                  "chegar no roteador dele.",
+                q: "O que aconteceu?",
+                choices: ["O par 1–2 é desalinhado: o resumo que o cobre também inclui as redes 0 e 3, atraindo tráfego alheio",
+                  "As redes /24 não podem ser resumidas em hipótese alguma",
+                  "O roteador da outra filial está com a máscara errada",
+                  "Faltou uma rota padrão no roteador"],
+                answer: "O par 1–2 é desalinhado: o resumo que o cobre também inclui as redes 0 e 3, atraindo tráfego alheio",
+                steps: ["Pares que resumem em /23 começam em octeto par: 0–1, 2–3, 4–5. O par 1–2 não forma um /23 exato.",
+                  "O prefixo comum de 1 e 2 é /22, que cobre 0–3: ao anunciar 192.168.0.0/22, o engenheiro passou a atrair também o tráfego das redes 0 e 3."],
+                others: "redes /24 resumem normalmente quando estão alinhadas; o problema nasceu do anúncio dele, não da outra filial; e rota padrão não corrige um resumo que inclui redes alheias.",
+                hint: "Confira o alinhamento do par 1–2 em binário.",
+                why: "Resumo desalinhado inclui redes de terceiros." },
+              { text: "A tabela tem a rota resumida 192.168.0.0/22 e, por causa de uma " +
+                  "manutenção, foi criada também a rota 192.168.2.0/24 apontando para outro " +
+                  "roteador. Um pacote para 192.168.2.50 chegou.",
+                q: "Para qual rota ele será encaminhado?",
+                choices: ["Para a rota /24, porque o prefixo mais longo vence",
+                  "Para a rota /22, porque ela foi criada primeiro",
+                  "Para as duas, em duplicidade",
+                  "Para a rota padrão, porque há conflito"],
+                answer: "Para a rota /24, porque o prefixo mais longo vence",
+                steps: ["As duas rotas combinam com o destino, mas a /24 descreve a rede dele com mais precisão.",
+                  "É o longest prefix match: o resumo continua valendo para o restante do bloco, e a rota específica funciona como exceção pontual — sem precisar desfazer o resumo."],
+                others: "ordem de criação não decide roteamento; pacote não é duplicado por haver duas rotas; e a rota padrão só entra quando nenhuma outra combina.",
+                hint: "Entre /22 e /24 combinando com o destino, qual é mais específica?",
+                why: "Prefixo mais longo vence: a exceção /24." },
+              { text: "Uma empresa cresceu sem planejamento: cada filial recebeu redes " +
+                  "espalhadas (10.5.0.0/24, 192.168.7.0/24, 172.16.3.0/24…). A tabela de " +
+                  "roteamento da matriz tem centenas de linhas e vive instável.",
+                q: "Qual é a causa raiz e a direção da solução?",
+                choices: ["Falta endereçamento hierárquico alinhado: sem blocos contíguos por filial, não há como resumir",
+                  "Faltam roteadores mais potentes na matriz",
+                  "As filiais deveriam usar apenas endereços públicos",
+                  "O problema é o uso de máscaras diferentes nas filiais"],
+                answer: "Falta endereçamento hierárquico alinhado: sem blocos contíguos por filial, não há como resumir",
+                steps: ["Sumarizar exige redes contíguas e alinhadas. Com endereços espalhados, cada rede precisa ser anunciada separadamente, para sempre.",
+                  "Com planejamento hierárquico (filial A com 10.1.0.0/16, filial B com 10.2.0.0/16…), cada filial anuncia uma rota só e a tabela fica pequena e estável."],
+                others: "roteador mais potente trata o sintoma, não a causa; endereço público não cria contiguidade; e máscaras diferentes são normais — o problema é a falta de blocos alinhados.",
+                hint: "O que a sumarização exige das redes para funcionar?",
+                why: "Sem hierarquia alinhada, não há resumo possível." }
+            ];
+            var cenario4Entry = bankPick(cenario4Bank, variant, seed);
+            return bankEx(cenario4Entry, "Sumarização na prática",
+              scenarioDisplay(cenario4Entry.text));
+          }
+          if (kind === "bitsDevolvidos" || kind === "redesParaPrefixo" ||
+              kind === "mascaraParaRedes" || kind === "coberta" ||
+              kind === "pertenceRota" || kind === "faixaResumo" ||
+              kind === "ultimoEnderecoResumo" || kind === "proximaRedeAposResumo" ||
+              kind === "alinhamentoInicio" || kind === "buraco" ||
+              kind === "duasRotas" || kind === "longestMatchExcecao" ||
+              kind === "prefixoComumBinario") {
+            var summaryCalc = calcSubnet(base, summaryPrefix);
+            if (kind === "bitsDevolvidos") {
+              var returned = subnetPrefix - summaryPrefix;
+              return {
+                chip: "Bits devolvidos", display: display, bitsPrefix: null,
+                question: "Ao resumir essas redes /" + subnetPrefix + " numa rota /" +
+                  summaryPrefix + ", quantos bits foram devolvidos da parte de rede para a de host?",
+                format: "(só o número)", parseKind: "number", answer: String(returned),
+                steps: stepsBase.concat([
+                  "Bits devolvidos = prefixo das redes − prefixo do resumo = " + subnetPrefix +
+                    " − " + summaryPrefix + " = <strong>" + returned + "</strong>.",
+                  "Cada bit devolvido dobra o alcance: 2<sup>" + returned + "</sup> = " +
+                    count + " redes cobertas.",
+                  '<span class="answer-line">Bits devolvidos: <code>' + returned + "</code></span>"
+                ]),
+                hint: "Compare o prefixo de cada rede com o prefixo da rota resumida.",
+                diagnose: function (user) {
+                  if (parseInt(user, 10) === count) return "Esse é o número de redes cobertas. A pergunta pede quantos bits foram devolvidos para cobri-las.";
+                  return "Bits devolvidos = " + subnetPrefix + " − " + summaryPrefix + ".";
+                }
+              };
+            }
+            if (kind === "redesParaPrefixo") {
+              var manyNets = tier === "basico" ? pick([2, 4])
+                : tier === "intermediario" ? pick([4, 8]) : pick([8, 16, 32]);
+              var manyPrefix = 24 - Math.round(Math.log2(manyNets));
+              return {
+                chip: "Prefixo do resumo",
+                display: conceptDisplay("Um roteador conhece <strong>" + manyNets +
+                  " redes /24 contíguas e alinhadas</strong> e vai anunciá-las como uma rota só."),
+                bitsPrefix: null,
+                question: "Qual será o prefixo da rota resumida?",
+                format: "(só o número, ex.: 22)", parseKind: "number",
+                answer: String(manyPrefix),
+                steps: [
+                  manyNets + " redes = 2<sup>" + Math.round(Math.log2(manyNets)) +
+                    "</sup>: é preciso devolver " + Math.round(Math.log2(manyNets)) + " bits.",
+                  "Prefixo do resumo: 24 − " + Math.round(Math.log2(manyNets)) +
+                    " = <strong>/" + manyPrefix + "</strong> (máscara " +
+                    dotted(maskOctets(manyPrefix)) + ").",
+                  '<span class="answer-line">Prefixo: <code>/' + manyPrefix + "</code></span>"
+                ],
+                hint: "Cada bit devolvido dobra as redes cobertas: quantos bits geram " + manyNets + " redes?",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n > manyPrefix) return "Prefixo longo demais: um /" + n + " cobre só " +
+                    Math.pow(2, 24 - n) + " redes /24, menos que as " + manyNets + ".";
+                  if (n < manyPrefix) return "Prefixo curto demais: um /" + n + " cobre " +
+                    Math.pow(2, 24 - n) + " redes /24, incluindo redes além das " + manyNets + ".";
+                  return "Cadeia: " + manyNets + " redes → devolver " +
+                    Math.round(Math.log2(manyNets)) + " bits → 24 − esse número.";
+                }
+              };
+            }
+            if (kind === "mascaraParaRedes") {
+              return {
+                chip: "Redes cobertas pela máscara", display: bigDisplay(summaryMask),
+                bitsPrefix: null,
+                question: "Essa é a máscara de uma rota resumida. Quantas redes /" +
+                  subnetPrefix + " ela cobre?",
+                format: "(só o número)", parseKind: "number", answer: String(count),
+                steps: [
+                  "Contando os bits <code>1</code> da máscara, o prefixo do resumo é /" +
+                    summaryPrefix + ".",
+                  "Em relação às redes /" + subnetPrefix + ", foram devolvidos " +
+                    (subnetPrefix - summaryPrefix) + " bit(s): 2<sup>" +
+                    (subnetPrefix - summaryPrefix) + "</sup> = <strong>" + count + "</strong> redes.",
+                  '<span class="answer-line">Redes cobertas: <code>' + count + "</code></span>"
+                ],
+                hint: "Máscara → prefixo do resumo → bits devolvidos em relação ao /" + subnetPrefix + ".",
+                diagnose: function (user) {
+                  if (parseInt(user, 10) === summaryPrefix) return "Esse é o prefixo do resumo. A pergunta pede quantas redes /" + subnetPrefix + " cabem nele.";
+                  return "Prefixo do resumo /" + summaryPrefix + "; redes = 2<sup>" +
+                    subnetPrefix + " − " + summaryPrefix + "</sup> = " + count + ".";
+                }
+              };
+            }
+            if (kind === "coberta") {
+              var insideNet = pick(subnets);
+              var outsideNets = [1, 2, 3].map(function (k) {
+                return dotted(intToOctets((baseInt + (count + k - 1) * subnetSize) >>> 0)) +
+                  "/" + subnetPrefix;
+              });
+              return {
+                chip: "Qual está coberta?",
+                display: '<div class="scenario"><p class="scenario-title">Rota resumida anunciada: ' +
+                  '<span class="mono">' + summaryCidr + "</span></p></div>",
+                bitsPrefix: null,
+                question: "Qual destas redes ESTÁ coberta por essa rota resumida?",
+                mode: "choice", choices: shuffle([insideNet].concat(outsideNets)),
+                answer: insideNet,
+                steps: stepsBase.concat([
+                  "A rota <code>" + summaryCidr + "</code> cobre exatamente: " +
+                    subnets.join(", ") + ".",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                    outsideNets.map(function (s) { return "<code>" + s + "</code>"; }).join(", ") +
+                    " começam depois do fim do bloco resumido — pacotes para elas não seguem esta rota.",
+                  '<span class="answer-line">Coberta: <code>' + insideNet + "</code></span>"
+                ]),
+                hint: "Expanda o resumo nas " + count + " redes /" + subnetPrefix +
+                  " a partir de " + dotted(base) + " e compare.",
+                diagnose: function (user) {
+                  return "A rede " + user + " está fora do bloco " + summaryCidr +
+                    " (que cobre " + subnets.join(", ") + ").";
+                }
+              };
+            }
+            if (kind === "pertenceRota") {
+              var destInside = Math.random() < 0.5;
+              var coveredTotal = Math.pow(2, 32 - summaryPrefix);
+              var destInt = destInside
+                ? (baseInt + randInt(1, coveredTotal - 2)) >>> 0
+                : (baseInt + coveredTotal + randInt(1, subnetSize)) >>> 0;
+              var destIp = dotted(intToOctets(destInt));
+              return {
+                chip: "Destino na rota?",
+                display: '<div class="scenario"><p class="scenario-title">Tabela de roteamento</p><ul>' +
+                  '<li><span>Rota resumida</span><span class="mono">' + summaryCidr + "</span></li>" +
+                  '<li><span>Destino do pacote</span><span class="mono">' + destIp + "</span></li>" +
+                  "</ul></div>",
+                bitsPrefix: null,
+                question: "Esse destino é alcançado pela rota resumida?",
+                mode: "choice", choices: ["Sim", "Não"], answer: destInside ? "Sim" : "Não",
+                steps: stepsBase.concat([
+                  "A rota <code>" + summaryCidr + "</code> cobre os endereços de <code>" +
+                    dotted(summaryCalc.network) + "</code> até <code>" +
+                    dotted(summaryCalc.broadcast) + "</code>.",
+                  destInside
+                    ? "O destino <code>" + destIp + "</code> está dentro dessa faixa: segue a rota resumida."
+                    : "O destino <code>" + destIp + "</code> está fora dessa faixa: ele precisa de outra rota (ou da rota padrão).",
+                  '<span class="answer-line">' + (destInside ? "Sim, está coberto." : "Não está coberto.") + "</span>"
+                ]),
+                hint: "Monte a faixa completa do resumo (início até o último endereço) e localize o destino.",
+                diagnose: function () {
+                  return "A faixa do resumo é " + dotted(summaryCalc.network) + " a " +
+                    dotted(summaryCalc.broadcast) + ". Compare o destino " + destIp +
+                    " com esses extremos — a aparência do endereço engana.";
+                }
+              };
+            }
+            if (kind === "faixaResumo" || kind === "ultimoEnderecoResumo" ||
+                kind === "proximaRedeAposResumo") {
+              if (kind === "faixaResumo") {
+                var faixaResumoAnswer = dotted(summaryCalc.network) + " – " +
+                  dotted(summaryCalc.broadcast);
+                var firstSubnetCalc = calcSubnet(base, subnetPrefix);
+                var faixaResumoOptions = shuffle([faixaResumoAnswer,
+                  dotted(summaryCalc.network) + " – " + dotted(firstSubnetCalc.broadcast),
+                  dotted(intToOctets((baseInt + Math.pow(2, 32 - summaryPrefix)) >>> 0)) +
+                    " – " + dotted(intToOctets((baseInt + 2 * Math.pow(2, 32 - summaryPrefix) - 1) >>> 0)),
+                  dotted(summaryCalc.network) + " – " + dotted(summaryCalc.lastHost)]);
+                return {
+                  chip: "Faixa do resumo",
+                  display: '<div class="scenario"><p class="scenario-title">Rota resumida anunciada: ' +
+                    '<span class="mono">' + summaryCidr + "</span></p></div>",
+                  bitsPrefix: null,
+                  question: "Qual é a faixa completa de endereços coberta por essa rota?",
+                  mode: "choice", choices: faixaResumoOptions, answer: faixaResumoAnswer,
+                  steps: stepsBase.concat([
+                    "O bloco do resumo tem " + fmt(Math.pow(2, 32 - summaryPrefix)) +
+                      " endereços a partir de <code>" + dotted(base) + "</code>.",
+                    "<strong>Por que as demais alternativas estão erradas:</strong> uma cobre só " +
+                      "a primeira rede /" + subnetPrefix + "; outra é o bloco seguinte, já fora " +
+                      "do resumo; e a última para um endereço antes do fim do bloco.",
+                    '<span class="answer-line">Faixa: <code>' + faixaResumoAnswer + "</code></span>"
+                  ]),
+                  hint: "Endereços cobertos = 2 elevado aos bits depois do prefixo do resumo.",
+                  diagnose: function () {
+                    return "O bloco /" + summaryPrefix + " a partir de " + dotted(base) +
+                      " tem " + fmt(Math.pow(2, 32 - summaryPrefix)) + " endereços e termina em " +
+                      dotted(summaryCalc.broadcast) + ".";
+                  }
+                };
+              }
+              if (kind === "ultimoEnderecoResumo") {
+                return {
+                  chip: "Último endereço do resumo",
+                  display: '<div class="scenario"><p class="scenario-title">Rota resumida anunciada: ' +
+                    '<span class="mono">' + summaryCidr + "</span></p></div>",
+                  bitsPrefix: null,
+                  question: "Qual é o último endereço coberto por essa rota resumida?",
+                  format: "(formato 192.168.3.255)", parseKind: "ip",
+                  answer: dotted(summaryCalc.broadcast),
+                  steps: stepsBase.concat([
+                    "O bloco do resumo tem " + fmt(Math.pow(2, 32 - summaryPrefix)) +
+                      " endereços (" + count + " redes /" + subnetPrefix + ") a partir de <code>" +
+                      dotted(base) + "</code>.",
+                    "O último endereço é o fim desse bloco — o broadcast da última rede resumida.",
+                    '<span class="answer-line">Último endereço: <code>' +
+                      dotted(summaryCalc.broadcast) + "</code></span>"
+                  ]),
+                  hint: "Some o tamanho do bloco resumido ao início e volte um endereço.",
+                  diagnose: function (user) {
+                    if (user === dotted(summaryCalc.lastHost)) {
+                      return "Esse é o penúltimo endereço. A rota cobre até o fim do bloco, incluindo o broadcast da última rede.";
+                    }
+                    return "Bloco de " + fmt(Math.pow(2, 32 - summaryPrefix)) +
+                      " endereços a partir de " + dotted(base) + ": o fim é " +
+                      dotted(summaryCalc.broadcast) + ".";
+                  }
+                };
+              }
+              var nextAfter = dotted(intToOctets(
+                (baseInt + Math.pow(2, 32 - summaryPrefix)) >>> 0)) + "/" + subnetPrefix;
+              return {
+                chip: "Rede após o resumo",
+                display: '<div class="scenario"><p class="scenario-title">Rota resumida anunciada: ' +
+                  '<span class="mono">' + summaryCidr + "</span></p></div>",
+                bitsPrefix: null,
+                question: "Qual é a primeira rede /" + subnetPrefix +
+                  " logo depois do bloco coberto por esse resumo (a primeira NÃO coberta)?",
+                format: "(formato 192.168.4.0/24)", parseKind: "cidr", answer: nextAfter,
+                steps: stepsBase.concat([
+                  "O resumo cobre " + subnets.join(", ") + ", terminando em <code>" +
+                    dotted(summaryCalc.broadcast) + "</code>.",
+                  "A rede seguinte começa no endereço logo depois do fim do bloco.",
+                  '<span class="answer-line">Primeira não coberta: <code>' + nextAfter + "</code></span>"
+                ]),
+                hint: "Expanda o resumo e veja onde o bloco termina; a próxima rede começa em seguida.",
+                diagnose: function (user) {
+                  if (subnets.indexOf(user) !== -1) {
+                    return "Essa rede está dentro do resumo. A primeira fora dele começa depois de " +
+                      dotted(summaryCalc.broadcast) + ".";
+                  }
+                  return "O bloco resumido termina em " + dotted(summaryCalc.broadcast) +
+                    "; a rede /" + subnetPrefix + " seguinte é " + nextAfter + ".";
+                }
+              };
+            }
+            if (kind === "alinhamentoInicio") {
+              var alignCount = tier === "basico" ? pick([2, 4])
+                : tier === "intermediario" ? pick([4, 8]) : pick([8, 16]);
+              var alignGood = randInt(0, (64 / alignCount) - 1) * alignCount;
+              var alignBadStarts = [alignGood + alignCount / 2, alignGood + 1,
+                alignGood + alignCount - 1].filter(function (v, i, arr) {
+                  return v % alignCount !== 0 && arr.indexOf(v) === i && v <= 255;
+                });
+              var alignNet = function (third) { return "192.168." + third + ".0/24"; };
+              return {
+                chip: "Alinhamento do resumo",
+                display: conceptDisplay("Serão resumidas <strong>" + alignCount +
+                  " redes /24</strong> numa única rota /" + (24 - Math.round(Math.log2(alignCount))) + "."),
+                bitsPrefix: null,
+                question: "Qual rede pode ser a primeira do bloco resumido?",
+                mode: "choice",
+                choices: shuffle([alignNet(alignGood)].concat(alignBadStarts.map(alignNet))),
+                answer: alignNet(alignGood),
+                steps: [
+                  "Um bloco de " + alignCount + " redes /24 só começa em 3º octeto múltiplo de " +
+                    alignCount + ": " + [0, 1, 2, 3].map(function (i) {
+                      return i * alignCount;
+                    }).join(", ") + "…",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                    alignBadStarts.map(function (third) {
+                      return "<code>" + alignNet(third) + "</code> não é múltiplo de " + alignCount;
+                    }).join("; ") + " — começar ali faria o resumo incluir redes vizinhas.",
+                  '<span class="answer-line">Início válido: <code>' + alignNet(alignGood) + "</code></span>"
+                ],
+                hint: "Bloco de " + alignCount + " redes começa em múltiplo de " + alignCount + ".",
+                diagnose: function () {
+                  return "Confira o 3º octeto: para resumir " + alignCount +
+                    " redes, o início precisa ser múltiplo de " + alignCount + ".";
+                }
+              };
+            }
+            if (kind === "buraco") {
+              var holeIndex = randInt(0, count - 1);
+              var usedNets = subnets.filter(function (s, i) { return i !== holeIndex; });
+              return {
+                chip: "Buraco no resumo",
+                display: '<div class="scenario"><p class="scenario-title">Anúncio: ' +
+                  '<span class="mono">' + summaryCidr + "</span> · redes realmente usadas:</p><ul>" +
+                  usedNets.map(function (s) {
+                    return '<li><span class="mono">' + s + "</span></li>";
+                  }).join("") + "</ul></div>",
+                bitsPrefix: null,
+                question: "Qual rede está dentro do resumo, mas não é usada (o “buraco” do bloco)?",
+                mode: "choice", choices: shuffle(subnets.slice()),
+                answer: subnets[holeIndex],
+                steps: stepsBase.concat([
+                  "O resumo <code>" + summaryCidr + "</code> cobre " + subnets.join(", ") + ".",
+                  "Comparando com a lista de redes usadas, falta <code>" + subnets[holeIndex] +
+                    "</code>: pacotes para ela chegam a este roteador e devem ser descartados " +
+                    "por uma rota nula, sem circular em loop.",
+                  '<span class="answer-line">Buraco: <code>' + subnets[holeIndex] + "</code></span>"
+                ]),
+                hint: "Expanda o resumo em todas as redes /" + subnetPrefix + " e compare com a lista.",
+                diagnose: function (user) {
+                  return "A rede " + user + " está na lista das usadas. Expanda o resumo (" +
+                    subnets.join(", ") + ") e ache a que não aparece na lista.";
+                }
+              };
+            }
+            if (kind === "duasRotas") {
+              var seqStart = pick([1, 5, 9, 13, 17]);
+              var seqNets = [0, 1, 2, 3].map(function (i) {
+                return "192.168." + (seqStart + i) + ".0/24";
+              });
+              var correctSet = "192.168." + seqStart + ".0/24 + 192.168." +
+                (seqStart + 1) + ".0/23 + 192.168." + (seqStart + 3) + ".0/24";
+              var wrongSets = [
+                "192.168." + seqStart + ".0/22",
+                "192.168." + seqStart + ".0/23 + 192.168." + (seqStart + 2) + ".0/23",
+                seqNets.join(" + ")
+              ];
+              return {
+                chip: "Menor conjunto de rotas",
+                display: '<div class="scenario"><p class="scenario-title">Redes conhecidas pelo roteador</p><ul>' +
+                  seqNets.map(function (s) {
+                    return '<li><span class="mono">' + s + "</span></li>";
+                  }).join("") + "</ul></div>",
+                bitsPrefix: null,
+                question: "Qual conjunto anuncia exatamente essas redes com o menor número de rotas, sem incluir nenhuma outra?",
+                mode: "choice", choices: shuffle([correctSet].concat(wrongSets)),
+                answer: correctSet,
+                steps: [
+                  "As quatro redes começam em " + seqStart + " (ímpar): um /22 exato começaria " +
+                    "em múltiplo de 4, então uma rota só incluiria redes vizinhas.",
+                  "O par do meio, " + (seqStart + 1) + "–" + (seqStart + 2) +
+                    ", começa em número par e resume num /23. As pontas (" + seqStart + " e " +
+                    (seqStart + 3) + ") vão anunciadas individualmente: 3 rotas no total.",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> o /22 a partir " +
+                    "de " + seqStart + " nem é um bloco válido (início desalinhado) e cobriria " +
+                    "redes alheias; dois /23 exigiriam pares começando em par, o que " + seqStart +
+                    "–" + (seqStart + 1) + " não é; e anunciar as quatro /24 funciona, mas usa " +
+                    "mais rotas que o necessário.",
+                  '<span class="answer-line">' + correctSet + "</span>"
+                ],
+                hint: "Procure o par alinhado no meio da sequência; as pontas podem ir sozinhas.",
+                diagnose: function () {
+                  return "Confira o alinhamento: pares /23 começam em octeto par. Aqui o par " +
+                    "alinhado é " + (seqStart + 1) + "–" + (seqStart + 2) +
+                    "; as redes das pontas vão em rotas próprias.";
+                }
+              };
+            }
+            if (kind === "longestMatchExcecao") {
+              var excThird = randInt(0, 15) * 4;
+              var excSummary = "192.168." + excThird + ".0/22";
+              var excSpecific = "192.168." + (excThird + 1) + ".0/24";
+              var excDest = "192.168." + (excThird + 2) + "." + randInt(2, 250);
+              return {
+                chip: "Exceção e resumo",
+                display: '<div class="scenario"><p class="scenario-title">Tabela de roteamento</p><ul>' +
+                  '<li><span class="mono">' + excSummary + "</span></li>" +
+                  '<li><span class="mono">' + excSpecific + "</span></li>" +
+                  '<li><span class="mono">0.0.0.0/0</span><span>rota padrão</span></li>' +
+                  '<li><span>Destino do pacote</span><span class="mono">' + excDest + "</span></li>" +
+                  "</ul></div>",
+                bitsPrefix: null,
+                question: "Para qual rota esse pacote será encaminhado?",
+                mode: "choice",
+                choices: shuffle([excSummary, excSpecific, "0.0.0.0/0"]),
+                answer: excSummary,
+                steps: [
+                  "A rota específica <code>" + excSpecific + "</code> cobre só a rede de 3º " +
+                    "octeto " + (excThird + 1) + "; o destino está na rede " + (excThird + 2) +
+                    ", então ela <strong>não</strong> combina.",
+                  "O resumo <code>" + excSummary + "</code> cobre os octetos " + excThird + "–" +
+                    (excThird + 3) + " e combina. A rota padrão também combina, mas é a menos específica.",
+                  "Entre as rotas que combinam, vence o prefixo mais longo: /22 contra /0.",
+                  '<span class="answer-line">Rota escolhida: <code>' + excSummary + "</code></span>"
+                ],
+                hint: "Primeiro elimine as rotas que não combinam com o destino; depois compare os prefixos.",
+                diagnose: function (user) {
+                  if (user === excSpecific) {
+                    return "A rota específica cobre a rede " + (excThird + 1) +
+                      ", mas o destino está na rede " + (excThird + 2) +
+                      ". Prefixo mais longo só vence entre rotas que combinam.";
+                  }
+                  return "A rota padrão só é usada quando nenhuma outra combina. O resumo " +
+                    excSummary + " cobre o destino e é mais específico que o /0.";
+                }
+              };
+            }
+            /* prefixoComumBinario */
+            var firstOctetVal = base[varyingIdx];
+            var lastOctetVal = intToOctets((baseInt + (count - 1) * subnetSize) >>> 0)[varyingIdx];
+            return {
+              chip: "Bits comuns em binário", display: display, bitsPrefix: null,
+              question: "No " + (varyingIdx + 1) + "º octeto dessas redes, quantos bits " +
+                "iniciais são iguais em todas elas?",
+              format: "(só o número)", parseKind: "number", answer: String(commonBits),
+              steps: [
+                "Escreva o " + (varyingIdx + 1) + "º octeto da primeira e da última rede: " +
+                  firstOctetVal + " = <code>" + bin8(firstOctetVal) + "</code> e " +
+                  lastOctetVal + " = <code>" + bin8(lastOctetVal) + "</code>.",
+                "Comparando da esquerda para a direita, " +
+                  (commonBits === 0 ? "nenhum bit inicial coincide"
+                    : commonBits === 1 ? "só o primeiro bit coincide"
+                    : "os " + commonBits + " primeiros bits coincidem") +
+                  "; daí em diante eles variam entre as redes.",
+                "É esse número que, somado aos " + varyingIdx * 8 +
+                  " bits dos octetos anteriores, forma o prefixo do resumo /" + summaryPrefix + ".",
+                '<span class="answer-line">Bits comuns: <code>' + commonBits + "</code></span>"
+              ],
+              hint: "Escreva o octeto que muda em binário e conte os bits iguais a partir da esquerda.",
+              diagnose: function (user) {
+                var n = parseInt(user, 10);
+                if (n === summaryPrefix) {
+                  return "Esse é o prefixo completo do resumo. A pergunta pede só os bits comuns " +
+                    "dentro do " + (varyingIdx + 1) + "º octeto.";
+                }
+                return "Compare " + bin8(firstOctetVal) + " com " + bin8(lastOctetVal) +
+                  " bit a bit, da esquerda para a direita, até o primeiro bit diferente.";
+              }
+            };
+          }
+
           if (kind === "validPair") {
-            var oddStart = pick([1, 3, 5, 9, 13, 17, 21]);
-            var a = [192, 168, oddStart, 0], bOct = [192, 168, oddStart + 1, 0];
+            var pairAligned = Math.random() < 0.5;
+            var pairStart = pairAligned ? pick([0, 2, 4, 8, 10, 16, 20])
+              : pick([1, 3, 5, 9, 13, 17, 21]);
+            var a = [192, 168, pairStart, 0], bOct = [192, 168, pairStart + 1, 0];
             return {
               chip: "Dá para resumir?",
               display: '<div class="scenario"><p class="scenario-title">Redes conhecidas pelo roteador</p><ul>' +
@@ -2712,23 +4580,36 @@
               question: "Essas duas redes podem ser anunciadas como uma única rota resumida, sem incluir nenhuma outra rede?",
               mode: "choice",
               choices: ["Sim", "Não"],
-              answer: "Não",
-              steps: [
+              answer: pairAligned ? "Sim" : "Não",
+              steps: pairAligned ? [
                 "Duas redes /24 resumem num /23, e um /23 só começa em 3º octeto <strong>par</strong> " +
                   "(pares 0–1, 2–3, 4–5…).",
-                "Aqui o par é " + oddStart + "–" + (oddStart + 1) + ": um /23 a partir de " +
-                  (oddStart - 1) + " incluiria a rede " + (oddStart - 1) + ", e um /22 incluiria " +
-                  (oddStart - 1) + " e " + (oddStart + 2) + " — redes que não são suas.",
-                "Em binário: " + oddStart + " = <code>" + bin8(oddStart) + "</code> e " +
-                  (oddStart + 1) + " = <code>" + bin8(oddStart + 1) + "</code> diferem já no " +
+                "Aqui o par é " + pairStart + "–" + (pairStart + 1) + ", começando em número par: " +
+                  "está alinhado. Em binário, " + pairStart + " = <code>" + bin8(pairStart) +
+                  "</code> e " + (pairStart + 1) + " = <code>" + bin8(pairStart + 1) +
+                  "</code> diferem só no último bit.",
+                "A rota resumida é <code>192.168." + pairStart + ".0/23</code>, cobrindo " +
+                  "exatamente as duas redes, nada além.",
+                '<span class="answer-line">Sim: 192.168.' + pairStart + ".0/23.</span>"
+              ] : [
+                "Duas redes /24 resumem num /23, e um /23 só começa em 3º octeto <strong>par</strong> " +
+                  "(pares 0–1, 2–3, 4–5…).",
+                "Aqui o par é " + pairStart + "–" + (pairStart + 1) + ": um /23 a partir de " +
+                  (pairStart - 1) + " incluiria a rede " + (pairStart - 1) + ", e um /22 incluiria " +
+                  (pairStart - 1) + " e " + (pairStart + 2) + " — redes que não são suas.",
+                "Em binário: " + pairStart + " = <code>" + bin8(pairStart) + "</code> e " +
+                  (pairStart + 1) + " = <code>" + bin8(pairStart + 1) + "</code> diferem já no " +
                   "7º bit, então o prefixo comum é /22, que cobre 4 redes.",
                 '<span class="answer-line">Não dá: falta alinhamento.</span>'
               ],
               hint: "Pares que resumem em /23 começam em número par no 3º octeto. Confira o início do par.",
               diagnose: function () {
-                return "O tropeço é o <strong>alinhamento</strong>: resumir 2 redes /24 pede um /23 " +
-                  "começando em octeto par. Começando em " + oddStart + " (ímpar), qualquer resumo " +
-                  "incluiria redes vizinhas que o roteador não conhece.";
+                return pairAligned
+                  ? "O par começa em " + pairStart + " (par), então está alinhado: " +
+                    "192.168." + pairStart + ".0/23 cobre exatamente as duas redes."
+                  : "O tropeço é o <strong>alinhamento</strong>: resumir 2 redes /24 pede um /23 " +
+                    "começando em octeto par. Começando em " + pairStart + " (ímpar), qualquer resumo " +
+                    "incluiria redes vizinhas que o roteador não conhece.";
               }
             };
           }
@@ -2892,9 +4773,73 @@
                 ],
                 hint: "Um fatiar, o outro juntar: o que acontece com o prefixo em cada um?",
                 why: "Subnetting aumenta o prefixo; supernetting diminui."
+              },
+              {
+                question: "Por que empresas entregam blocos alinhados para cada filial (filial A com 10.1.0.0/16, filial B com 10.2.0.0/16)?",
+                choices: ["Para cada filial anunciar uma rota resumida só, mantendo a tabela da matriz pequena",
+                  "Para as filiais usarem endereços públicos",
+                  "Porque roteadores só aceitam endereços começando com 10",
+                  "Para dispensar o gateway nas filiais"],
+                answer: "Para cada filial anunciar uma rota resumida só, mantendo a tabela da matriz pequena",
+                steps: [
+                  "Com um bloco contíguo e alinhado, tudo que a filial tem por dentro cabe num anúncio só: 10.1.0.0/16.",
+                  "A matriz enxerga o mapa inteiro em poucas linhas, e mudanças internas da filial não vazam para o resto da rede.",
+                  "É o planejamento hierárquico: endereçar pensando no resumo desde o início."
+                ],
+                others: "blocos 10.x são privados, não públicos; roteadores aceitam qualquer faixa válida; e gateway continua necessário dentro de cada sub-rede da filial.",
+                hint: "O que um bloco alinhado permite anunciar?",
+                why: "Hierarquia alinhada permite resumir por filial."
+              },
+              {
+                question: "Ao anunciar uma rota resumida, o que acontece com as rotas específicas das sub-redes internas?",
+                choices: ["Continuam existindo internamente e vencem pelo prefixo mais longo quando combinam",
+                  "São apagadas automaticamente pelo resumo",
+                  "Viram rotas padrão",
+                  "Passam a valer só para broadcast"],
+                answer: "Continuam existindo internamente e vencem pelo prefixo mais longo quando combinam",
+                steps: [
+                  "O resumo é o que se anuncia para fora; por dentro, o roteador mantém o detalhe de cada sub-rede.",
+                  "Se um destino combina com o resumo e com uma rota específica, a específica (prefixo mais longo) decide o encaminhamento.",
+                  "É esse mecanismo que permite ter o resumo geral e exceções pontuais ao mesmo tempo."
+                ],
+                others: "o resumo não apaga rotas internas; rota padrão é só o 0.0.0.0/0; e rotas específicas valem para qualquer pacote destinado àquela rede, não só broadcast.",
+                hint: "Resumo é anúncio para fora; o detalhe interno continua lá.",
+                why: "Rotas específicas coexistem com o resumo e vencem pelo prefixo."
+              },
+              {
+                question: "Onde a sumarização aparece nos protocolos de roteamento reais?",
+                choices: ["Nas bordas de áreas/domínios (OSPF, EIGRP) e na agregação de blocos de clientes (BGP)",
+                  "Apenas dentro de switches de acesso",
+                  "Somente em redes domésticas com um roteador",
+                  "Em nenhum: é só um exercício teórico"],
+                answer: "Nas bordas de áreas/domínios (OSPF, EIGRP) e na agregação de blocos de clientes (BGP)",
+                steps: [
+                  "Protocolos internos como OSPF e EIGRP resumem nas bordas de áreas para esconder o detalhe interno.",
+                  "Na internet, provedores agregam os blocos dos clientes no BGP — sem isso, as tabelas globais seriam inviáveis.",
+                  "Em todos os casos, a conta é a mesma: prefixo comum mais longo, com alinhamento."
+                ],
+                others: "switch de acesso não roteia entre redes; rede doméstica com um roteador nem precisa resumir; e a sumarização é justamente o que mantém a internet viável.",
+                hint: "Pense em quem precisa esconder detalhe interno: áreas, domínios e provedores.",
+                why: "OSPF/EIGRP resumem nas bordas; BGP agrega blocos."
+              },
+              {
+                question: "Um roteador anuncia um resumo com prefixo curto demais para as redes que ele realmente tem. Qual é o risco?",
+                choices: ["Atrair tráfego de redes vizinhas que não são dele, causando buracos negros de tráfego",
+                  "Nenhum: prefixo curto é sempre mais eficiente",
+                  "Os pacotes passam a viajar em broadcast",
+                  "A tabela de roteamento fica maior"],
+                answer: "Atrair tráfego de redes vizinhas que não são dele, causando buracos negros de tráfego",
+                steps: [
+                  "Cada bit devolvido a mais dobra o alcance do anúncio. Prefixo curto demais inclui redes de terceiros.",
+                  "O tráfego dessas redes passa a chegar neste roteador, que não sabe entregá-lo: é o buraco negro.",
+                  "O prefixo certo é o comum mais longo que cobre exatamente as suas redes."
+                ],
+                others: "prefixo curto demais não é eficiência, é anúncio indevido; broadcast não tem relação com tamanho de prefixo; e o resumo encurta a tabela — o problema aqui é atrair tráfego alheio.",
+                hint: "O que acontece com redes vizinhas incluídas por engano no anúncio?",
+                why: "Resumo curto demais atrai tráfego alheio."
               }
             ];
-            var routeConcept = pick(routeConcepts);
+            var routeConcept = bankPick(routeConcepts, variant, seed);
             return {
               chip: "Conceito de roteamento",
               display: '<div class="scenario"><p class="scenario-title">Conceito</p><p>' +
@@ -2904,7 +4849,9 @@
               mode: "choice",
               choices: shuffle(routeConcept.choices),
               answer: routeConcept.answer,
-              steps: routeConcept.steps.concat([
+              steps: routeConcept.steps.concat(routeConcept.others
+                ? ["<strong>Por que as demais alternativas estão erradas:</strong> " + routeConcept.others]
+                : []).concat([
                 '<span class="answer-line">' + routeConcept.answer + "</span>"
               ]),
               hint: routeConcept.hint,
@@ -2972,7 +4919,399 @@
         }
 
         /* ---------- módulo 5: IPv6 ---------- */
-        function genIPv6(kind, tier) {
+        function genIPv6(kind, tier, variant, seed) {
+
+          if (kind === "cenario5") {
+            var cenario5Bank = [
+              { text: "Um computador só tem o endereço fe80::1a2b:3c4d e o usuário reclama " +
+                  "que não acessa a internet, embora enxergue o roteador da sala.",
+                q: "Qual é a explicação?",
+                choices: ["fe80:: é link-local: válido só no enlace local, nunca atravessa o roteador; falta o endereço global",
+                  "O endereço fe80:: é multicast e por isso não navega",
+                  "Falta converter o endereço para decimal pontuado",
+                  "O roteador está bloqueando endereços com letras"],
+                answer: "fe80:: é link-local: válido só no enlace local, nunca atravessa o roteador; falta o endereço global",
+                steps: ["Toda interface IPv6 gera um link-local fe80:: automaticamente, para conversar com os vizinhos do enlace.",
+                  "Para sair da rede local é preciso um endereço global, normalmente montado via SLAAC a partir do prefixo anunciado pelo roteador. Se ele não existe, algo falhou no anúncio ou na autoconfiguração."],
+                others: "multicast começa com ff, não fe80; IPv6 não usa decimal pontuado; e letras são dígitos hexadecimais normais do IPv6.",
+                hint: "Reconheça o tipo pelo começo: fe80.",
+                why: "Link-local não atravessa roteador." },
+              { text: "Ao configurar um servidor, o técnico digitou o endereço " +
+                  "2001:db8::1::5 e o sistema recusou a configuração.",
+                q: "Por que o endereço é inválido?",
+                choices: ["O :: só pode aparecer uma vez; com dois, ninguém sabe quantos grupos zero cada um representa",
+                  "Endereços IPv6 não podem terminar em número ímpar",
+                  "O grupo db8 deveria ser escrito em decimal",
+                  "Falta a máscara decimal no fim do endereço"],
+                answer: "O :: só pode aparecer uma vez; com dois, ninguém sabe quantos grupos zero cada um representa",
+                steps: ["O :: comprime uma sequência de grupos zero. Se ele aparecesse duas vezes, a expansão teria várias respostas possíveis — e endereço precisa ser inequívoco.",
+                  "O correto seria escolher a maior sequência de zeros para comprimir e escrever os demais grupos normalmente."],
+                others: "não há regra de par/ímpar no IPv6; db8 é hexadecimal válido; e IPv6 não usa máscara decimal, usa prefixo /número.",
+                hint: "Conte quantas vezes o :: aparece.",
+                why: ":: duas vezes torna o endereço ambíguo." },
+              { text: "A sub-rede número 26 do site 2001:db8:abcd::/48 foi configurada como " +
+                  "2001:db8:abcd:26::/64. Os equipamentos dessa rede ficaram isolados das demais.",
+                q: "Qual foi o erro?",
+                choices: ["O hexteto é hexadecimal: a sub-rede 26 se escreve 1a; 26 em hex vale 38 em decimal",
+                  "Sub-redes IPv6 não podem passar do número 25",
+                  "O prefixo deveria ser /48 também na rede local",
+                  "Falta o broadcast no fim do endereço"],
+                answer: "O hexteto é hexadecimal: a sub-rede 26 se escreve 1a; 26 em hex vale 38 em decimal",
+                steps: ["26 em decimal = 1 × 16 + 10 = 1a em hexadecimal. Ao escrever 26 no hexteto, o técnico criou a sub-rede de número 38 (2 × 16 + 6).",
+                  "É a pegadinha clássica da numeração de sub-redes IPv6: o 4º hexteto é sempre hexadecimal."],
+                others: "um /48 comporta 65.536 sub-redes /64, muito além de 26; a rede local é /64, não /48; e IPv6 não tem broadcast.",
+                hint: "Como o número 26 se escreve em hexadecimal?",
+                why: "26 decimal é 1a em hex; 26 hex é outra sub-rede." },
+              { text: "Para “economizar endereços”, um administrador configurou a rede local " +
+                  "IPv6 com prefixo /80. Os computadores pararam de se autoconfigurar.",
+                q: "O que aconteceu?",
+                choices: ["O SLAAC espera 64 bits para o identificador de interface; prefixos mais longos que /64 numa LAN quebram a autoconfiguração",
+                  "Endereços IPv6 acabaram naquela rede",
+                  "O prefixo /80 é reservado para multicast",
+                  "Computadores só aceitam prefixos múltiplos de 8"],
+                answer: "O SLAAC espera 64 bits para o identificador de interface; prefixos mais longos que /64 numa LAN quebram a autoconfiguração",
+                steps: ["Endereço IPv6 é abundante: economizar não é a preocupação. O padrão reserva 64 bits para a interface, e o SLAAC depende disso.",
+                  "Rede local IPv6 é /64, tenha ela 5 ou 5.000 equipamentos. Prefixo mais longo só em casos muito específicos, fora da LAN comum."],
+                others: "com 128 bits, endereço não acaba numa LAN; multicast é definido pelo começo ff, não pelo prefixo da LAN; e prefixos IPv6 não precisam ser múltiplos de 8.",
+                hint: "Quantos bits o SLAAC espera para a interface?",
+                why: "LAN IPv6 é /64 por causa do SLAAC." }
+            ];
+            var cenario5Entry = bankPick(cenario5Bank, variant, seed);
+            return bankEx(cenario5Entry, "IPv6 na prática", scenarioDisplay(cenario5Entry.text));
+          }
+          if (kind === "estrutura" || kind === "validoIPv6" || kind === "expandirParcial" ||
+              kind === "tipoFaixa6" || kind === "mesmaRede6" || kind === "interfaceId" ||
+              kind === "prefixoParaSubredes" || kind === "somaHex" ||
+              kind === "eui64Completo" || kind === "eui64Inverso") {
+            if (kind === "estrutura") {
+              var estruturaBank = [
+                ["Quantos bits tem um endereço IPv6 no total?", "128",
+                  "O IPv6 tem 128 bits — é esse tamanho que resolve a escassez do IPv4 (32 bits)."],
+                ["Em quantos grupos (hextetos) um endereço IPv6 é dividido?", "8",
+                  "São 8 hextetos separados por dois-pontos, cada um com 4 dígitos hexadecimais."],
+                ["Quantos bits representa cada hexteto de um endereço IPv6?", "16",
+                  "Cada hexteto tem 16 bits: 8 grupos × 16 bits = 128 bits no total."],
+                ["Quantos bits representa cada dígito hexadecimal?", "4",
+                  "Um dígito hexadecimal (0–f) representa 4 bits; por isso 4 dígitos formam um hexteto de 16 bits."]
+              ];
+              var estruturaQ = bankPick(estruturaBank, variant, seed);
+              return {
+                chip: "Estrutura do IPv6", display: bigDisplay("IPv6"), bitsPrefix: null,
+                question: estruturaQ[0], format: "(só o número)", parseKind: "number",
+                answer: estruturaQ[1],
+                steps: [estruturaQ[2],
+                  '<span class="answer-line">Resposta: <code>' + estruturaQ[1] + "</code></span>"],
+                hint: "128 bits, 8 hextetos de 16 bits, 4 dígitos hexadecimais por hexteto.",
+                diagnose: function () {
+                  return "Confira a estrutura: 128 bits no total, 8 hextetos de 16 bits, " +
+                    "cada dígito hexadecimal valendo 4 bits.";
+                }
+              };
+            }
+            if (kind === "validoIPv6") {
+              var goodV6 = pick(["2001:db8:abcd:1::50", "fe80::1a2b:3c4d", "fd00:1234::1",
+                "2001:db8::ff00:42:8329"]);
+              var badV6 = [
+                ["2001:db8::1::5", "usa <code>::</code> duas vezes"],
+                ["2001:db8:12345::1", "tem um grupo com cinco dígitos (o máximo é quatro)"],
+                ["2001:db8:abcd:1::g1", "tem a letra <code>g</code>, que não é dígito hexadecimal"],
+                ["2001:db8:1:2:3:4:5:6:7", "tem nove grupos (o endereço tem oito)"]
+              ];
+              var badChosen = shuffle(badV6).slice(0, 3);
+              return {
+                chip: "Endereço válido", display: conceptDisplay(
+                  "Quatro endereços foram anotados durante uma configuração de rede IPv6."),
+                bitsPrefix: null,
+                question: "Qual destes é um endereço IPv6 válido?",
+                mode: "choice",
+                choices: shuffle([goodV6].concat(badChosen.map(function (b) { return b[0]; }))),
+                answer: goodV6,
+                steps: [
+                  "Um endereço IPv6 tem 8 hextetos de até 4 dígitos hexadecimais, com no " +
+                    "máximo um <code>::</code> comprimindo a maior sequência de zeros.",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                    badChosen.map(function (b) {
+                      return "<code>" + b[0] + "</code> " + b[1];
+                    }).join("; ") + ".",
+                  '<span class="answer-line">Válido: <code>' + goodV6 + "</code></span>"
+                ],
+                hint: "Confira: 8 grupos, até 4 dígitos hex por grupo, :: no máximo uma vez.",
+                diagnose: function (user) {
+                  var found = badChosen.filter(function (b) { return b[0] === user; })[0];
+                  return found ? "Esse endereço " + found[1] + "."
+                    : "Confira grupos, dígitos hexadecimais e o uso do ::.";
+                }
+              };
+            }
+            if (kind === "expandirParcial") {
+              var parcialTemplates = [
+                [0x2001, 0x0db8, 0, 0, 0, 0, 0, 1],
+                [0xfe80, 0, 0, 0, 0x0202, 0xb3ff, 0xfe1e, 0x8329],
+                [0x2001, 0x0db8, 0xabcd, 0x0012, 0, 0, 0, 1],
+                [0xfd00, 0, 0, 1, 0, 0, 0, 0x10]
+              ];
+              var parcialGroups = pick(parcialTemplates);
+              var parcialCanon = canonicalIPv6(parcialGroups);
+              var visibleGroups = parcialCanon.split(":").filter(function (g) {
+                return g !== "";
+              }).length;
+              /* o :: esconde só a sequência comprimida: grupos zero escritos
+                 como "0" fora dela continuam visíveis e não entram na conta */
+              var parcialZeros = 8 - visibleGroups;
+              return {
+                chip: "Grupos escondidos", display: bigDisplay(parcialCanon), bitsPrefix: null,
+                question: "Quantos grupos 0000 o :: desse endereço representa?",
+                format: "(só o número)", parseKind: "number", answer: String(parcialZeros),
+                steps: [
+                  "A forma completa tem sempre 8 grupos. Aqui aparecem " + visibleGroups +
+                    " grupos visíveis.",
+                  "Faltam 8 − " + visibleGroups + " = <strong>" + parcialZeros +
+                    "</strong> grupos, e são exatamente os zeros que o <code>::</code> esconde: " +
+                    "<code>" + fullIPv6(parcialGroups) + "</code>.",
+                  '<span class="answer-line">Grupos escondidos: <code>' + parcialZeros + "</code></span>"
+                ],
+                hint: "Conte os grupos visíveis e subtraia de 8.",
+                diagnose: function () {
+                  return "São " + visibleGroups + " grupos visíveis; o total é 8. " +
+                    "O :: representa 8 − " + visibleGroups + " = " + parcialZeros + " grupos zero.";
+                }
+              };
+            }
+            if (kind === "tipoFaixa6") {
+              var faixa6Pools = [
+                { label: "global unicast", addr: "2001:4860:4860::8888",
+                  why: "começa com 2 (2000::/3), roteável na internet" },
+                { label: "link-local", addr: "fe80::1a2b:3c4d:5e6f",
+                  why: "começa com fe80, válido só no enlace local" },
+                { label: "unique local", addr: "fd12:3456:1::1",
+                  why: "começa com fd (fc00::/7), o “privado” do IPv6" },
+                { label: "multicast", addr: "ff02::1",
+                  why: "começa com ff, um para muitos (todos os nós do enlace)" },
+                { label: "loopback", addr: "::1",
+                  why: "é o ::1, o próprio equipamento" },
+                { label: "de documentação", addr: "2001:db8:abcd::1",
+                  why: "começa com 2001:db8, reservado para exemplos" }
+              ];
+              var faixa6Target = faixa6Pools[((variant || 0) + (seed || 0)) % faixa6Pools.length];
+              var faixa6Others = shuffle(faixa6Pools.filter(function (p) {
+                return p !== faixa6Target;
+              })).slice(0, 3);
+              var faixa6Entries = shuffle([faixa6Target].concat(faixa6Others));
+              return {
+                chip: "Reconhecer o tipo", display: conceptDisplay(
+                  "Quatro endereços IPv6 apareceram num relatório de inventário."),
+                bitsPrefix: null,
+                question: "Qual destes é um endereço " + faixa6Target.label + "?",
+                mode: "choice",
+                choices: faixa6Entries.map(function (e) { return e.addr; }),
+                answer: faixa6Target.addr,
+                steps: [
+                  "O endereço <code>" + faixa6Target.addr + "</code> é " + faixa6Target.label +
+                    ": " + faixa6Target.why + ".",
+                  "<strong>Por que as demais alternativas estão erradas:</strong> " +
+                    faixa6Others.map(function (e) {
+                      return "<code>" + e.addr + "</code> é " + e.label + " (" + e.why + ")";
+                    }).join("; ") + ".",
+                  '<span class="answer-line">' + faixa6Target.label + ": <code>" +
+                    faixa6Target.addr + "</code></span>"
+                ],
+                hint: "2/3 = global; fe80 = link-local; fc/fd = unique local; ff = multicast; ::1 = loopback; 2001:db8 = documentação.",
+                diagnose: function (user) {
+                  var chosen6 = faixa6Entries.filter(function (e) { return e.addr === user; })[0];
+                  return chosen6
+                    ? "Esse endereço é " + chosen6.label + " (" + chosen6.why +
+                      "). Procure o que se encaixa em: " + faixa6Target.why + "."
+                    : "Confira o começo de cada endereço.";
+                }
+              };
+            }
+            if (kind === "mesmaRede6") {
+              var site6 = pick([0xabcd, 0x1234, 0x0010]);
+              var subnet6 = pick([1, 2, 5, 0x1a]);
+              var same6 = Math.random() < 0.5;
+              var hostA6 = [0x2001, 0x0db8, site6, subnet6, 0, 0, 0, 0x50];
+              var hostB6 = [0x2001, 0x0db8, site6, same6 ? subnet6 : subnet6 + 1,
+                0, 0, 0, 0x60];
+              return {
+                chip: "Mesma rede /64?",
+                display: '<div class="scenario"><p class="scenario-title">Dois equipamentos com prefixo /64</p><ul>' +
+                  '<li><span>Equipamento 1</span><span class="mono">' + canonicalIPv6(hostA6) + "</span></li>" +
+                  '<li><span>Equipamento 2</span><span class="mono">' + canonicalIPv6(hostB6) + "</span></li>" +
+                  "</ul></div>",
+                bitsPrefix: null,
+                question: "Os dois estão na mesma sub-rede /64 (falam direto, sem roteador)?",
+                mode: "choice", choices: ["Sim", "Não"], answer: same6 ? "Sim" : "Não",
+                steps: [
+                  "Num /64, a rede são os 4 primeiros hextetos. O equipamento 1 está em <code>" +
+                    canonicalIPv6(hostA6.slice(0, 4).concat([0, 0, 0, 0])) + "/64</code> e o " +
+                    "equipamento 2, em <code>" +
+                    canonicalIPv6(hostB6.slice(0, 4).concat([0, 0, 0, 0])) + "/64</code>.",
+                  same6
+                    ? "Os 4 primeiros hextetos coincidem: mesma sub-rede, comunicação direta no enlace."
+                    : "O 4º hexteto muda (" + subnet6.toString(16) + " contra " +
+                      (subnet6 + 1).toString(16) + "): são sub-redes /64 diferentes e o " +
+                      "tráfego precisa passar pelo roteador.",
+                  '<span class="answer-line">' + (same6 ? "Sim, mesma sub-rede." : "Não, sub-redes diferentes.") + "</span>"
+                ],
+                hint: "Compare os 4 primeiros hextetos dos dois endereços.",
+                diagnose: function () {
+                  return "Num /64 quem define a rede são os 4 primeiros hextetos — em especial o " +
+                    "4º, que numera a sub-rede. Compare os dois endereços hexteto a hexteto.";
+                }
+              };
+            }
+            if (kind === "interfaceId") {
+              var iidSite = pick([0xabcd, 0x1234, 0xcafe]);
+              var iidSubnet = pick([1, 5, 0x1a, 0xff]);
+              var iidGroupsQ = [0x021a, 0x2bff, 0xfe3c, pick([0x4d5e, 0x0010, 0xabcd])];
+              var hostFull6 = [0x2001, 0x0db8, iidSite, iidSubnet].concat(iidGroupsQ);
+              var iidAnswer = iidGroupsQ.map(function (g) { return g.toString(16); }).join(":");
+              return {
+                chip: "Identificador de interface",
+                display: bigDisplay(canonicalIPv6(hostFull6) + '<span class="prefix">/64</span>'),
+                bitsPrefix: null,
+                question: "Qual é o identificador de interface (os 64 bits finais) desse equipamento?",
+                format: "(4 hextetos, ex.: 21a:2bff:fe3c:4d5e)", parseKind: "hextets4",
+                answer: iidAnswer,
+                steps: [
+                  "Num /64, os 4 primeiros hextetos são a rede (prefixo global + sub-rede) e " +
+                    "os 4 últimos são o identificador de interface.",
+                  "Separando o endereço no meio, a metade final é <code>" + iidAnswer + "</code>.",
+                  '<span class="answer-line">Identificador: <code>' + iidAnswer + "</code></span>"
+                ],
+                hint: "Pegue os 4 últimos hextetos do endereço expandido.",
+                diagnose: function () {
+                  return "Expanda o endereço para 8 hextetos e fique com os 4 últimos: " +
+                    "os 4 primeiros são a rede /64, não a interface.";
+                }
+              };
+            }
+            if (kind === "prefixoParaSubredes") {
+              var needNets6 = tier === "basico" ? pick([16, 256])
+                : tier === "intermediario" ? pick([256, 4096]) : pick([4096, 65536]);
+              var needBits6 = Math.round(Math.log2(needNets6));
+              var needPrefix6 = 64 - needBits6;
+              return {
+                chip: "Prefixo para as sub-redes",
+                display: conceptDisplay("Um site precisa criar <strong>" + fmt(needNets6) +
+                  " sub-redes /64</strong> a partir do bloco que receber do provedor."),
+                bitsPrefix: null,
+                question: "Qual é o maior prefixo (bloco menor) que o provedor pode entregar atendendo a essa necessidade?",
+                format: "(só o número, ex.: 56)", parseKind: "number",
+                answer: String(needPrefix6),
+                steps: [
+                  fmt(needNets6) + " sub-redes = 2<sup>" + needBits6 + "</sup>: são necessários " +
+                    needBits6 + " bits de sub-rede entre o bloco recebido e o /64.",
+                  "Prefixo recebido = 64 − " + needBits6 + " = <strong>/" + needPrefix6 + "</strong>.",
+                  "Um prefixo maior entregaria bits de sub-rede de menos; um menor daria " +
+                    "sub-redes além do necessário.",
+                  '<span class="answer-line">Prefixo: <code>/' + needPrefix6 + "</code></span>"
+                ],
+                hint: "Sub-redes = 2<sup>64 − prefixo</sup>. Inverta a conta.",
+                diagnose: function (user) {
+                  var n = parseInt(user, 10);
+                  if (n > needPrefix6) return "Com /" + n + " saem só " +
+                    fmt(Math.pow(2, 64 - n)) + " sub-redes /64 — menos que as " + fmt(needNets6) + ".";
+                  if (n < needPrefix6) return "Um /" + n + " atende, mas é um bloco maior que " +
+                    "o necessário: /" + needPrefix6 + " já entrega as " + fmt(needNets6) + " sub-redes.";
+                  return "Cadeia: " + fmt(needNets6) + " = 2<sup>" + needBits6 +
+                    "</sup> bits de sub-rede; prefixo = 64 − " + needBits6 + ".";
+                }
+              };
+            }
+            if (kind === "somaHex") {
+              var hexBase = pick([0x1a, 0x2f, 0x9c, 0xfe, 0x5b, 0xc8]);
+              var hexAdd = pick([1, 2, 5, 9]);
+              var hexSum = hexBase + hexAdd;
+              return {
+                chip: "Soma em hexadecimal",
+                display: bigDisplay(hexBase.toString(16) + " + " + hexAdd +
+                  ' <span class="prefix">(hex)</span>'),
+                bitsPrefix: null,
+                question: "Quanto vale essa soma, em hexadecimal? (É a conta de avançar " +
+                  hexAdd + " sub-rede(s) a partir da de número " + hexBase.toString(16) + ".)",
+                format: "(ex.: 1f)", parseKind: "hex", answer: hexSum.toString(16),
+                steps: [
+                  "Converta para decimal: " + hexBase.toString(16) + " em hex vale " + hexBase +
+                    " em decimal. Somando " + hexAdd + ": " + hexBase + " + " + hexAdd +
+                    " = " + hexSum + ".",
+                  "De volta ao hexadecimal: " + hexSum + " = " + Math.floor(hexSum / 16) +
+                    " × 16 + " + (hexSum % 16) + " = <code>" + hexSum.toString(16) + "</code>.",
+                  '<span class="answer-line">Resultado: <code>' + hexSum.toString(16) + "</code></span>"
+                ],
+                hint: "Converta para decimal, some e converta de volta — ou some direto lembrando que depois do 9 vem a, b, c…",
+                diagnose: function (user) {
+                  return "Confira a conversão: " + hexBase.toString(16) + " hex = " + hexBase +
+                    " decimal; +" + hexAdd + " = " + hexSum + " decimal = " +
+                    hexSum.toString(16) + " hex. Somar como se fosse decimal é a armadilha aqui.";
+                }
+              };
+            }
+            /* EUI-64 completo e inverso */
+            var macQ = [pick([0x00, 0x02, 0x3c, 0x8c]), randInt(0, 255), randInt(0, 255),
+              randInt(0, 255), randInt(0, 255), randInt(0, 255)];
+            function hex2q(n) { var s = n.toString(16); return s.length < 2 ? "0" + s : s; }
+            var macQText = macQ.map(hex2q).join(":");
+            var flippedQ = macQ[0] ^ 0x02;
+            var iidQ = [(flippedQ << 8) | macQ[1], (macQ[2] << 8) | 0xff,
+              (0xfe << 8) | macQ[3], (macQ[4] << 8) | macQ[5]];
+            var iidQText = iidQ.map(function (g) { return g.toString(16); }).join(":");
+            if (kind === "eui64Completo") {
+              var linkLocal = canonicalIPv6([0xfe80, 0, 0, 0].concat(iidQ));
+              return {
+                chip: "Endereço link-local (EUI-64)",
+                display: bigDisplay("MAC " + macQText), bitsPrefix: null,
+                question: "Qual é o endereço link-local completo gerado por EUI-64 a partir desse MAC?",
+                format: "(ex.: fe80::21a:2bff:fe3c:4d5e)", parseKind: "ipv6any",
+                answer: linkLocal,
+                steps: [
+                  "Monte o identificador EUI-64: insira <code>ff:fe</code> no meio do MAC e " +
+                    "inverta o 7º bit do primeiro byte (" + hex2q(macQ[0]) + " → " +
+                    hex2q(flippedQ) + "): <code>" + iidQText + "</code>.",
+                  "O endereço link-local é o prefixo <code>fe80::/64</code> com esse " +
+                    "identificador nos 64 bits finais.",
+                  '<span class="answer-line">Link-local: <code>' + linkLocal + "</code></span>"
+                ],
+                hint: "Primeiro o EUI-64 (ff:fe no meio + inverter o 7º bit), depois cole no fe80::.",
+                diagnose: function (user) {
+                  var expandedQ = expandIPv6(String(user).trim());
+                  if (expandedQ && expandedQ[0] !== 0xfe80) {
+                    return "O endereço precisa começar com fe80 (link-local). Confira também o identificador EUI-64.";
+                  }
+                  return "Confira as etapas: ff:fe no meio do MAC, inverter o 7º bit do " +
+                    "primeiro byte e colar o resultado depois de fe80::.";
+                }
+              };
+            }
+            var macNoFlip = [flippedQ, macQ[1], macQ[2], macQ[3], macQ[4], macQ[5]]
+              .map(hex2q).join(":");
+            var macWrongFlip = [(macQ[0] ^ 0x01), macQ[1], macQ[2], macQ[3], macQ[4], macQ[5]]
+              .map(hex2q).join(":");
+            var macSwapped = [macQ[0], macQ[1], macQ[2], macQ[5], macQ[4], macQ[3]]
+              .map(hex2q).join(":");
+            return {
+              chip: "Do EUI-64 ao MAC",
+              display: bigDisplay(iidQText), bitsPrefix: null,
+              question: "Esse identificador de interface foi gerado por EUI-64. Qual é o endereço MAC original?",
+              mode: "choice",
+              choices: shuffle([macQText, macNoFlip, macWrongFlip, macSwapped]
+                .filter(function (t, i, arr) { return arr.indexOf(t) === i; })),
+              answer: macQText,
+              steps: [
+                "Desfaça o EUI-64: retire o <code>ff:fe</code> do meio e inverta de novo o " +
+                  "7º bit do primeiro byte (" + hex2q(flippedQ) + " → " + hex2q(macQ[0]) + ").",
+                "<strong>Por que as demais alternativas estão erradas:</strong> uma esquece de " +
+                  "desinverter o 7º bit; outra inverte o bit errado; e a última embaralha a " +
+                  "ordem dos bytes finais do MAC.",
+                '<span class="answer-line">MAC: <code>' + macQText + "</code></span>"
+              ],
+              hint: "Retire o ff:fe do meio e desinverta o 7º bit do primeiro byte.",
+              diagnose: function (user) {
+                if (user === macNoFlip) return "Você retirou o ff:fe, mas esqueceu de desinverter o 7º bit do primeiro byte.";
+                return "Desfaça na ordem inversa: primeiro retire o ff:fe central, depois inverta o 7º bit do primeiro byte.";
+              }
+            };
+          }
 
           if (kind === "abbreviate" || kind === "expand") {
             var templates = [
@@ -3389,7 +5728,7 @@
                 why: "O link-local fe80:: é gerado automaticamente em toda interface."
               }
             ];
-            var v6Concept = pick(v6Concepts);
+            var v6Concept = bankPick(v6Concepts, variant, seed);
             return {
               chip: "Conceito IPv6",
               display: '<div class="scenario"><p class="scenario-title">Conceito</p><p>' +
@@ -3399,7 +5738,9 @@
               mode: "choice",
               choices: shuffle(v6Concept.choices),
               answer: v6Concept.answer,
-              steps: v6Concept.steps.concat([
+              steps: v6Concept.steps.concat(v6Concept.others
+                ? ["<strong>Por que as demais alternativas estão erradas:</strong> " + v6Concept.others]
+                : []).concat([
                 '<span class="answer-line">' + v6Concept.answer + "</span>"
               ]),
               hint: v6Concept.hint,
@@ -3456,7 +5797,8 @@
 
         /* ================= estado e interface ================= */
         function freshProgress() {
-          return { index: 0, results: [], finished: false, currentEx: null, recorded: false, tries: 0 };
+          return { index: 0, results: [], finished: false, currentEx: null, recorded: false, tries: 0,
+            seed: Math.floor(Math.random() * 997), seen: [] };
         }
         var state = {
           moduleIndex: 0,
@@ -3602,8 +5944,8 @@
         function renderPath() {
           els.path.innerHTML = MODULES.map(function (m, i) {
             var prog = state.progress[m.id];
-            var suffix = prog.finished ? " · 20/20 concluído"
-              : prog.results.length ? " · " + prog.results.length + "/20 feitos" : "";
+            var suffix = prog.finished ? " · 50/50 concluído"
+              : prog.results.length ? " · " + prog.results.length + "/50 feitas" : "";
             return '<button type="button" class="module-btn" data-index="' + i +
               '" aria-pressed="' + String(i === state.moduleIndex) + '">' +
               '<span class="num">' + (i + 1) + '</span>' +
@@ -3622,7 +5964,7 @@
           var m = currentModule();
           renderPath();
           els.moduleKicker.textContent = "Módulo " + (state.moduleIndex + 1) + " de " + MODULES.length +
-            " · teoria, exemplos e 20 exercícios (básico → avançado)";
+            " · teoria, exemplos e 50 questões comentadas (1–15 básicas, 16–35 intermediárias, 36–50 avançadas)";
           els.moduleTitle.textContent = m.title;
           els.moduleGoal.textContent = m.goal;
           els.lesson.innerHTML = m.lesson;
@@ -3674,7 +6016,9 @@
         function recordResult(status) {
           var prog = currentProgress();
           if (prog.recorded || !state.current) return;
-          prog.results.push({ chip: state.current.chip, answer: state.current.answer, status: status });
+          prog.results.push({ chip: state.current.chip, answer: state.current.answer, status: status,
+            tier: TIERS[PLANS[currentModule().id][prog.index].tier],
+            question: state.current.question, steps: state.current.steps });
           prog.recorded = true;
           renderPath();
         }
@@ -3713,7 +6057,7 @@
             }
           }
           var slot = PLANS[m.id][prog.index];
-          if (!prog.currentEx) prog.currentEx = generateFor(m.id, slot, state.level);
+          if (!prog.currentEx) prog.currentEx = generateUnique(m.id, slot, state.level, prog.seed, prog.seen);
           var ex = prog.currentEx;
           state.current = ex;
           state.tries = prog.tries;
@@ -3725,7 +6069,7 @@
           els.typeChip.textContent = ex.chip;
           els.tierChip.textContent = TIERS[slot.tier];
           els.tierChip.className = "chip tier tier-" + slot.tier;
-          els.exCount.textContent = "Exercício " + (prog.index + 1) + " de " + PLANS[m.id].length;
+          els.exCount.textContent = "Questão " + (prog.index + 1) + " de " + PLANS[m.id].length;
           els.display.innerHTML = ex.display +
             (ex.bitsPrefix != null ? bitsHtml(ex.bitsPrefix) : "");
           els.question.textContent = ex.question;
@@ -3779,13 +6123,13 @@
           if (state.tries === 1) {
             els.primaryBtn.textContent = "Tentar de novo";
             els.secondaryBtn.textContent = "Ver explicação";
-            showFeedback("warn", "Você já tentou uma vez neste exercício.",
+            showFeedback("warn", "Você já tentou uma vez nesta questão.",
               "<p><strong>Dica:</strong> " + ex.hint + "</p>" +
               "<p>Você tem mais uma tentativa — ou toque em “Ver explicação” para a correção comentada completa.</p>",
               false);
           } else {
             els.primaryBtn.textContent = "Conferir";
-            els.secondaryBtn.textContent = "Pular";
+            els.secondaryBtn.textContent = "Ver explicação";
             hideFeedback();
           }
           els.secondaryBtn.style.display = "";
@@ -3803,25 +6147,25 @@
           state.locked = true;
 
           els.typeChip.textContent = "Módulo concluído";
-          els.tierChip.textContent = total + " exercícios";
+          els.tierChip.textContent = total + " questões";
           els.tierChip.className = "chip tier";
           els.exCount.textContent = total + " de " + total;
           els.display.innerHTML =
             '<div class="scenario"><p class="scenario-title">' + m.name + " — resultado</p><ul>" +
             "<li><span>Acertos</span><span class=\"mono\">" + certos + " de " + total + "</span></li>" +
             "<li><span>Erros (após as tentativas)</span><span class=\"mono\">" + errados + "</span></li>" +
-            "<li><span>Pulados</span><span class=\"mono\">" + pulados + "</span></li>" +
+            "<li><span>Sem tentar (viu a explicação)</span><span class=\"mono\">" + pulados + "</span></li>" +
             "</ul></div>";
           els.question.textContent = certos === total
-            ? "Perfeito: você acertou todos os " + total + " exercícios deste módulo."
-            : "Você concluiu os " + total + " exercícios deste módulo. Confira o gabarito abaixo " +
+            ? "Perfeito: você acertou todas as " + total + " questões deste módulo."
+            : "Você concluiu as " + total + " questões deste módulo. Confira o gabarito comentado abaixo " +
               "e, se quiser, refaça com valores novos para fixar.";
           els.textAnswer.hidden = true;
           els.choiceAnswer.hidden = true;
 
-          var statusLabel = { certo: "✓ certo", errado: "✗ errado", pulado: "– pulado" };
-          var gabarito = '<p><strong>Gabarito dos ' + total + ' exercícios</strong> ' +
-            "(a resolução passo a passo de cada um apareceu na correção comentada):</p>" +
+          var statusLabel = { certo: "✓ certo", errado: "✗ errado", pulado: "– sem tentar" };
+          var gabarito = '<p><strong>Gabarito comentado das ' + total + ' questões</strong> ' +
+            "(toque em “ver comentário” para rever a resolução passo a passo de cada uma):</p>" +
             '<ol class="gabarito">' +
             prog.results.map(function (r, i) {
               /* valor (IP, máscara, binário) inteiro numa linha só;
@@ -3830,13 +6174,18 @@
                 ? "<code>" + r.answer + "</code>"
                 : '<span class="gab-text">' + r.answer + "</span>";
               return '<li><span class="gab-num">' + (i + 1) + '.</span>' +
-                '<span class="gab-chip">' + r.chip + "</span>" +
+                '<span class="gab-chip">' + r.chip + " · " + r.tier + "</span>" +
                 answerHtml +
-                '<span class="gab-status ' + r.status + '">' + statusLabel[r.status] + "</span></li>";
+                '<span class="gab-status ' + r.status + '">' + statusLabel[r.status] + "</span>" +
+                '<details class="gab-details"><summary>Ver comentário</summary>' +
+                "<p><strong>Questão:</strong> " + r.question + "</p>" +
+                '<ol class="steps">' + r.steps.map(function (step) {
+                  return "<li>" + step + "</li>";
+                }).join("") + "</ol></details></li>";
             }).join("") + "</ol>";
           showFeedback(certos >= total * 0.7 ? "ok" : "warn",
-            "Gabarito do módulo", gabarito, scroll);
-          els.primaryBtn.textContent = "Refazer os " + total + " (novos valores)";
+            "Gabarito comentado do módulo", gabarito, scroll);
+          els.primaryBtn.textContent = "Refazer as " + total + " (novos valores)";
           if (state.moduleIndex < MODULES.length - 1) {
             els.secondaryBtn.textContent = "Próximo módulo →";
             els.secondaryBtn.style.display = "";
@@ -3861,7 +6210,7 @@
             if (btn.getAttribute("data-choice") === ex.answer) btn.classList.add("is-ok");
           });
           els.primaryBtn.textContent = prog.index >= PLANS[currentModule().id].length - 1
-            ? "Ver gabarito do módulo" : "Próximo exercício";
+            ? "Ver gabarito comentado" : "Próxima questão";
           els.secondaryBtn.style.display = "none";
           els.feedback.focus({ preventScroll: true });
         }
@@ -4046,8 +6395,9 @@
                 ? "<p><strong>Onde você errou:</strong> " + state.lastDiagnosis + "</p>"
                 : "", "errado");
           } else {
-            recordResult("pulado");
-            advance();
+            /* sem tentar: a questão entra no gabarito como "sem tentar",
+               mas a correção comentada aparece do mesmo jeito */
+            lockWithExplanation("Vamos pelo passo a passo.", "warn", "", "pulado");
           }
         });
         function setLevel(level) {
@@ -4056,8 +6406,8 @@
           els.levelEssencial.setAttribute("aria-pressed", String(level === "essencial"));
           els.levelDesafio.setAttribute("aria-pressed", String(level === "desafio"));
           els.levelNote.textContent = level === "essencial"
-            ? "Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia os 20 exercícios do módulo."
-            : "Mistura prefixos de /16 a /23 (fronteira nos octetos do meio) com /24 a /30. Trocar o nível reinicia os 20 exercícios do módulo.";
+            ? "Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo."
+            : "Mistura prefixos de /16 a /23 (fronteira nos octetos do meio) com /24 a /30. Trocar o nível reinicia as 50 questões do módulo.";
           state.progress.cidr = freshProgress();
           renderPath();
           renderCurrent(false, false);
