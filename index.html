@@ -4,8 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>Treino de IPv4</title>
+    <meta name="description" content="Treino de IPv4 — Fundamentos de Redes em 5 módulos na ordem didática (IPv4, CIDR, VLSM, sumarização de rotas e IPv6), com teoria passo a passo e 250 questões comentadas, 50 por módulo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Treino de IPv4 — Fundamentos de Redes" />
+    <meta property="og:description" content="5 módulos em ordem didática, teoria passo a passo e 250 questões comentadas (50 por módulo), do básico ao avançado, com gabarito comentado." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Treino de IPv4 — Fundamentos de Redes" />
+    <meta name="twitter:description" content="Teoria passo a passo e 250 questões comentadas de IPv4, CIDR, VLSM, sumarização de rotas e IPv6." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#edf1f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1520" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a5fa8'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='5' y='12' width='4' height='8' rx='1'/%3E%3Crect x='11' y='12' width='4' height='8' rx='1'/%3E%3Crect x='17' y='12' width='4' height='8' rx='1' opacity='.55'/%3E%3Crect x='23' y='12' width='4' height='8' rx='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>Treino de IPv4 — Fundamentos de Redes</title>
+    <script>
+      /* tema manual salvo, aplicado antes da pintura para não piscar */
+      try {
+        var savedTheme = window.localStorage.getItem("treino-ipv4-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) { /* sem armazenamento: segue o tema do sistema */ }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -34,8 +53,29 @@
         --streak: #9a6206;
         --shadow: 0 1px 2px rgba(18, 36, 51, 0.06), 0 10px 28px rgba(18, 36, 51, 0.07);
       }
+      :root { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark;
+          --bg: #0b1520;
+          --surface: #12212f;
+          --surface-2: #0e1b28;
+          --ink: #e9f1f7;
+          --muted: #9db1c2;
+          --line: #26394c;
+          --accent: #3d94dd;
+          --accent-ink: #08131e;
+          --accent-soft: #17334c;
+          --host-bit: #38506a;
+          --ok: #4cc79a;
+          --ok-bg: #12352b;
+          --bad: #ff9a8f;
+          --bad-bg: #3d1d1a;
+          --warn: #f0c264;
+          --warn-bg: #3a2f14;
+          --streak: #f0c264;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme="light"]) { color-scheme: dark;
           --bg: #0b1520;
           --surface: #12212f;
           --surface-2: #0e1b28;
@@ -322,87 +362,457 @@
         * { transition: none !important; }
         .btn-primary:active { transform: none; }
       }
+
+      /* ================= estrutura do produto ================= */
+      body { transition: background-color 0.2s ease, color 0.2s ease; }
+      .shell { max-width: 1280px; margin: 0 auto; padding: 0 16px 48px; }
+      .topbar {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        padding: 14px 2px 12px;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; }
+      .brand-mark { width: 38px; height: 38px; flex: none; color: var(--accent-ink); }
+      .brand-mark rect.bg { fill: var(--accent); }
+      .brand h1 { font-size: 1.28rem; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+      .brand .subtitle { margin: 1px 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.3; }
+      .topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+      .score-summary {
+        display: flex; align-items: center; gap: 8px; white-space: nowrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 14px; font-size: 0.9rem; color: var(--muted);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .score-summary strong { color: var(--ink); font-weight: 700; }
+      .score-summary .sep { opacity: 0.45; }
+      .theme-btn {
+        display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        color: var(--ink); font-weight: 600; font-size: 0.9rem; padding: 8px 14px;
+      }
+      .theme-btn svg { width: 18px; height: 18px; flex: none; }
+      .theme-btn:hover, .module-btn:hover, .choice-btn:hover:not(:disabled),
+      .segmented button:hover, .tab-btn:hover, .filter-btn:hover { border-color: var(--accent); }
+      .layout { display: block; }
+      .content { min-width: 0; }
+      .intro { margin: 0 2px 14px; font-size: 0.98rem; }
+      section[id], .lesson h3[id], .module-head { scroll-margin-top: 72px; }
+
+      /* trilha com ícone e progresso por módulo */
+      .module-btn { display: flex; flex-direction: column; gap: 3px; min-height: 44px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+      .module-btn .mod-top { display: flex; align-items: center; gap: 8px; }
+      .module-btn .mod-icon {
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+        width: 30px; height: 30px; border-radius: 9px;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .module-btn .mod-icon svg { width: 18px; height: 18px; }
+      .module-btn .num { margin: 0; }
+      .module-btn[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .module-btn[aria-current="true"] .num { background: var(--accent); color: var(--accent-ink); }
+      .module-btn[aria-current="true"] .mod-icon { background: var(--accent); color: var(--accent-ink); }
+      .module-btn .mod-status { font-size: 0.8rem; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .module-btn .mod-status.done { color: var(--ok); font-weight: 700; }
+      .progress { height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+      .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+      .progress-fill.done { background: var(--ok); }
+
+      /* placar e progresso geral (lateral) */
+      .side-block { margin-bottom: 16px; }
+      .score { margin-bottom: 0; }
+      .overall { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; }
+      .overall-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+      .overall-head .overall-label { font-weight: 700; font-size: 0.95rem; }
+      .overall-head .overall-count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; color: var(--accent); white-space: nowrap; }
+      .overall .overall-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+      .side-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: -4px 0 16px; }
+      .link-btn { min-height: 44px; }
+      .link-btn.danger { color: var(--bad); }
+
+      /* navegação interna do módulo, fixa ao rolar */
+      .module-tabs {
+        position: sticky; top: 0; z-index: 30;
+        display: flex; align-items: center; gap: 6px;
+        background: var(--bg); padding: 8px 0; margin-bottom: 14px;
+      }
+      .tab-btn {
+        min-height: 44px; padding: 9px 16px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--surface);
+        color: var(--muted); font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+        transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      }
+      .tab-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .module-tabs .go-questions { margin-left: auto; }
+
+      /* índice da teoria */
+      .theory-index {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); padding: 12px 16px; margin-bottom: 16px;
+      }
+      .theory-index summary {
+        font-weight: 700; font-size: 0.95rem; cursor: pointer;
+        min-height: 44px; display: flex; align-items: center; padding: 2px 0;
+      }
+      .theory-index summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+      .theory-index ol { margin: 0; padding: 0; list-style: none; counter-reset: sec; }
+      .theory-index li { counter-increment: sec; }
+      .theory-index a {
+        display: flex; align-items: center; gap: 10px; min-height: 44px;
+        color: var(--ink); text-decoration: none; font-size: 0.95rem;
+        padding: 6px 4px; border-radius: 8px;
+      }
+      .theory-index a::before {
+        content: counter(sec); flex: none;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.8rem; font-weight: 700;
+        color: var(--accent); background: var(--accent-soft);
+        width: 24px; height: 24px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .theory-index a:hover { background: var(--surface-2); }
+      .theory-index a:focus-visible, .tab-btn:focus-visible, .filter-btn:focus-visible,
+      .theme-btn:focus-visible, .module-btn:focus-visible, .choice-btn:focus-visible,
+      .segmented button:focus-visible, .link-btn:focus-visible {
+        outline: 3px solid var(--accent); outline-offset: 2px;
+      }
+      .lesson-foot { display: flex; justify-content: flex-end; margin: -6px 0 20px; }
+      .btn-secondary {
+        min-height: 48px; padding: 11px 18px; border-radius: 12px;
+        border: 1px solid var(--accent); background: var(--accent-soft);
+        color: var(--accent); font-weight: 700; font-size: 0.98rem;
+      }
+
+      /* progresso da questão */
+      .q-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .q-progress .progress { flex: 1; height: 8px; }
+      .q-progress .q-progress-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+      @keyframes q-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .q-enter { animation: q-enter 0.22s ease; }
+      .question:focus { outline: none; }
+      .choice-btn { transition: border-color 0.15s ease, background-color 0.15s ease; }
+      .choice-btn[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .segmented button { min-height: 44px; }
+
+      /* gabarito fora do contêiner de feedback */
+      .gabarito-card { margin-top: 0; }
+      .gabarito-card h3 { margin: 0 0 4px; font-size: 1.15rem; }
+      .gabarito-card h3:focus { outline: none; }
+      .gabarito-intro { color: var(--muted); margin: 0 0 12px; font-size: 0.95rem; }
+      .tier-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+      .tier-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center; }
+      .tier-box span { display: block; }
+      .tier-box .tier-name { font-weight: 700; font-size: 0.88rem; }
+      .tier-box .tier-score { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+      .tier-box .tier-detail { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+      .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+      .filter-btn {
+        min-height: 44px; padding: 8px 14px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--surface);
+        color: var(--muted); font-weight: 600; font-size: 0.92rem;
+        transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      }
+      .filter-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .gabarito-empty { color: var(--muted); margin: 12px 0 4px; }
+      .gab-details summary { min-height: 44px; display: flex; align-items: center; }
+      caption {
+        caption-side: top; text-align: left; font-weight: 600; font-size: 0.9rem;
+        color: var(--muted); padding: 10px 12px 8px; background: var(--surface-2);
+        border-bottom: 1px solid var(--line);
+      }
+
+      /* referência rápida como cartão (lateral no desktop) */
+      .ref { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 20px; }
+      .ref h2 { margin-top: 0; }
+      .ref .ref-table-wrap { box-shadow: none; }
+      .ref.flash { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+
+      /* confirmação em página */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 60; display: flex;
+        align-items: center; justify-content: center; padding: 18px;
+        background: rgba(8, 19, 30, 0.55);
+      }
+      .modal {
+        background: var(--surface); color: var(--ink); border-radius: 18px;
+        border: 1px solid var(--line); box-shadow: var(--shadow);
+        max-width: 420px; width: 100%; padding: 22px;
+      }
+      .modal h2 { margin: 0 0 8px; font-size: 1.18rem; }
+      .modal p { margin: 0 0 18px; color: var(--muted); }
+      .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+      .modal-actions button { min-height: 48px; padding: 11px 18px; border-radius: 12px; font-weight: 700; }
+      .btn-danger { border: 0; background: var(--bad); color: #ffffff; }
+      :root[data-theme="dark"] .btn-danger { color: #2a0f0c; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .btn-danger { color: #2a0f0c; }
+      }
+
+      /* celular: trilha compacta 3 + 2, placar resumido no cabeçalho */
+      @media (max-width: 639px) {
+        .shell { padding: 0 12px 40px; }
+        .brand .subtitle { display: none; }
+        .brand-mark { width: 34px; height: 34px; }
+        .brand h1 { font-size: 1.14rem; }
+        .theme-btn { padding: 8px 11px; }
+        .theme-btn span { display: none; }
+        .score-summary { padding: 6px 11px; font-size: 0.85rem; }
+        .score-summary .hide-sm { display: none; }
+        .path { grid-template-columns: repeat(6, 1fr); }
+        .path .module-btn:nth-child(-n+3) { grid-column: span 2; }
+        .path .module-btn:nth-child(n+4) { grid-column: span 3; }
+        .module-btn .sub { display: none; }
+        .module-btn .name { font-size: 0.88rem; }
+        .score-card { display: none; }
+        .module-tabs .go-questions { display: none; }
+        .tab-btn { padding: 9px 13px; }
+        .tier-summary { grid-template-columns: 1fr; }
+        .tier-box { display: flex; align-items: baseline; gap: 10px; text-align: left; }
+        .tier-box .tier-score { margin: 0 0 0 auto; }
+      }
+      @media (min-width: 640px) and (max-width: 1023px) {
+        .shell { max-width: 820px; }
+        .path { grid-template-columns: repeat(5, 1fr); }
+        .module-btn .sub { display: none; }
+        .score { grid-template-columns: repeat(4, 1fr); }
+      }
+      /* desktop: conteúdo + lateral fixa */
+      @media (min-width: 1024px) {
+        .shell { padding: 0 24px 56px; }
+        .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: start; }
+        .sidebar { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 2px; }
+        .path { grid-template-columns: 1fr; }
+        .score { grid-template-columns: repeat(2, 1fr); }
+        .stat:nth-child(3) { border-left: 0; }
+        .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+        .content { max-width: 840px; }
+        .module-tabs { top: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .q-enter { animation: none; }
+        body, .progress-fill, .module-btn, .tab-btn, .filter-btn, .choice-btn { transition: none; }
+      }
+
+      /* ajustes da auditoria: primeira tela no celular e lateral acessível */
+      @media (max-width: 639px) {
+        .layout { display: flex; flex-direction: column; }
+        .sidebar { display: contents; }
+        .path-label { order: 1; }
+        .path { order: 2; margin-bottom: 12px; }
+        .content { order: 3; }
+        .overall { order: 4; }
+        .side-actions { order: 5; }
+        #ref-slot { order: 6; }
+        .intro-extra { display: none; }
+        .intro { margin-bottom: 10px; }
+        .module-btn { padding: 9px 10px; gap: 2px; }
+        .module-btn .mod-icon { width: 26px; height: 26px; border-radius: 8px; }
+        .module-btn .mod-icon svg { width: 15px; height: 15px; }
+        .module-btn .num { width: 20px; height: 20px; font-size: 0.78rem; }
+        .module-btn .name { font-size: 0.8rem; letter-spacing: -0.01em; overflow-wrap: normal; word-break: normal; hyphens: none; }
+        .module-btn .mod-status { font-size: 0.74rem; }
+        .module-head h2 { font-size: 1.35rem; }
+        .module-goal { font-size: 0.95rem; }
+      }
+      @media (min-width: 1024px) {
+        .sidebar { scrollbar-width: thin; overscroll-behavior: contain; }
+        .path { gap: 6px; margin-bottom: 12px; }
+        .module-btn {
+          display: grid; grid-template-columns: 36px minmax(0, 1fr) auto;
+          grid-template-areas: "icon name status" "icon sub sub" "bar bar bar";
+          column-gap: 10px; row-gap: 1px; align-items: center; padding: 9px 12px;
+        }
+        .module-btn .mod-top { grid-area: icon; }
+        .module-btn .num { display: none; }
+        .module-btn .name { grid-area: name; font-size: 0.94rem; }
+        .module-btn .sub { grid-area: sub; margin: 0; }
+        .module-btn .progress { grid-area: bar; margin-top: 6px; }
+        .module-btn .mod-status { grid-area: status; white-space: nowrap; }
+        .score { grid-template-columns: repeat(4, 1fr); }
+        .stat { padding: 9px 4px 8px; }
+        .stat + .stat { border-left: 1px solid var(--line); }
+        .stat:nth-child(n+3) { border-top: 0; }
+        .stat .value { font-size: 1.12rem; }
+        .stat .label { font-size: 0.62rem; }
+        .side-block { margin-bottom: 12px; }
+        .overall { padding: 11px 14px; }
+        .overall .overall-note { margin-top: 6px; font-size: 0.8rem; }
+        .side-actions { margin-bottom: 12px; }
+        .ref { padding: 14px 16px; }
+      }
     </style>
   </head>
   <body>
-    <main class="wrap" aria-label="Treino de IPv4 — Fundamentos de Redes">
-      <p class="intro">
-        <strong>Treino de IPv4</strong> — trilha de Fundamentos de Redes em 5 módulos, na ordem
-        didática: leia a teoria, acompanhe os exemplos resolvidos e resolva o
-        <strong>banco de 250 questões comentadas</strong>: <strong>50 questões por módulo</strong>
-        (questões 1–15 básicas, 16–35 intermediárias e 36–50 avançadas), uma de cada vez,
-        com correção comentada passo a passo e gabarito comentado ao final de cada módulo.
-      </p>
-
-      <p class="path-label" id="path-label">Ordem de estudo</p>
-      <nav class="path" aria-labelledby="path-label" id="path"></nav>
-
-      <section class="score" aria-label="Placar da sessão">
-        <div class="stat"><div class="value" id="score-correct">0</div><div class="label">Acertos</div></div>
-        <div class="stat"><div class="value" id="score-attempts">0</div><div class="label">Tentativas</div></div>
-        <div class="stat" id="stat-streak"><div class="value" id="score-streak">0</div><div class="label">Sequência</div></div>
-        <div class="stat"><div class="value" id="score-accuracy">—</div><div class="label">Precisão</div></div>
-      </section>
-      <div class="score-foot">
-        <span>Placar só desta sessão, somando todos os módulos.</span>
-        <button type="button" class="link-btn" id="reset-score">Zerar placar</button>
-      </div>
-
-      <div class="module-head">
-        <p class="module-kicker" id="module-kicker"></p>
-        <h2 id="module-title"></h2>
-        <p class="module-goal" id="module-goal"></p>
-      </div>
-
-      <section class="card lesson" aria-label="Explicação do módulo" id="lesson"></section>
-
-      <div class="level-row" id="level-row" hidden>
-        <span class="level-label" id="level-label">Nível</span>
-        <div class="segmented" role="group" aria-labelledby="level-label">
-          <button type="button" id="level-essencial" aria-pressed="true">Essencial <span class="range">/24–/30</span></button>
-          <button type="button" id="level-desafio" aria-pressed="false">Desafio <span class="range">/16–/30</span></button>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect class="bg" width="32" height="32" rx="8"></rect>
+            <g fill="currentColor">
+              <rect x="5" y="12" width="4" height="8" rx="1"></rect>
+              <rect x="11" y="12" width="4" height="8" rx="1"></rect>
+              <rect x="17" y="12" width="4" height="8" rx="1" opacity="0.55"></rect>
+              <rect x="23" y="12" width="4" height="8" rx="1" opacity="0.3"></rect>
+            </g>
+          </svg>
+          <div>
+            <h1>Treino de IPv4</h1>
+            <p class="subtitle">Fundamentos de Redes · 5 módulos em ordem didática · 250 questões comentadas</p>
+          </div>
         </div>
-        <span class="level-note" id="level-note">Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo.</span>
-      </div>
-
-      <section class="card" aria-label="Exercício atual">
-        <div class="card-top">
-          <div class="chip-row"><span class="chip" id="type-chip"></span><span class="chip tier" id="tier-chip"></span></div>
-          <span class="ex-count" id="ex-count"></span>
+        <div class="topbar-actions">
+          <p class="score-summary" id="score-summary"></p>
+          <button type="button" class="theme-btn" id="theme-btn" aria-label="Tema: automático. Toque para alternar entre automático, claro e escuro.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg>
+            <span id="theme-label">Automático</span>
+          </button>
         </div>
-        <div class="ip-display" id="display"></div>
-        <p class="question" id="question"></p>
-        <form id="answer-form" novalidate>
-          <div id="text-answer">
-            <label class="answer-label" for="answer-input">
-              Sua resposta <span class="format" id="answer-format"></span>
-            </label>
-            <input class="answer-input" id="answer-input" type="text" autocomplete="off"
-              autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-          </div>
-          <div id="choice-answer" hidden>
-            <span class="answer-label">Sua resposta</span>
-            <div class="choices" id="choices" role="group" aria-label="Alternativas"></div>
-          </div>
-          <div class="feedback" id="feedback" aria-live="polite" tabindex="-1"></div>
-          <div class="actions">
-            <button type="submit" class="btn-primary" id="primary-btn">Conferir</button>
-            <button type="button" class="btn-ghost" id="secondary-btn">Ver explicação</button>
-          </div>
-        </form>
-      </section>
+      </header>
 
-      <div class="module-nav">
-        <button type="button" class="btn-ghost" id="prev-module">← Módulo anterior</button>
-        <button type="button" class="btn-ghost" id="next-module">Próximo módulo →</button>
+      <div class="layout">
+        <aside class="sidebar" aria-label="Trilha, placar e referência">
+          <p class="path-label" id="path-label">Ordem de estudo</p>
+          <nav class="path" aria-labelledby="path-label" id="path"></nav>
+
+          <section class="score score-card side-block" aria-label="Placar">
+            <div class="stat"><div class="value" id="score-correct">0</div><div class="label">Acertos</div></div>
+            <div class="stat"><div class="value" id="score-attempts">0</div><div class="label">Tentativas</div></div>
+            <div class="stat" id="stat-streak"><div class="value" id="score-streak">0</div><div class="label">Sequência</div></div>
+            <div class="stat"><div class="value" id="score-accuracy">—</div><div class="label">Precisão</div></div>
+          </section>
+
+          <section class="overall side-block" aria-label="Progresso geral">
+            <div class="overall-head">
+              <span class="overall-label">Progresso geral</span>
+              <span class="overall-count" id="overall-count">0/250</span>
+            </div>
+            <div class="progress" role="progressbar" id="overall-bar" aria-label="Questões concluídas nos 5 módulos" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0">
+              <div class="progress-fill" id="overall-fill"></div>
+            </div>
+            <p class="overall-note">Progresso, resultados e placar ficam salvos neste navegador.</p>
+          </section>
+
+          <div class="side-actions">
+            <button type="button" class="link-btn" id="reset-score">Zerar placar</button>
+            <button type="button" class="link-btn danger" id="reset-progress">Reiniciar progresso</button>
+          </div>
+
+          <div id="ref-slot"></div>
+        </aside>
+
+        <main class="content" aria-label="Treino de IPv4 — Fundamentos de Redes">
+          <p class="intro">
+            Teoria, exemplos resolvidos e <strong>50 questões comentadas por módulo</strong>
+            <span class="intro-extra">(1–15 básicas, 16–35 intermediárias, 36–50 avançadas),
+            com diagnóstico do erro, dica, segunda chance e gabarito comentado.</span>
+          </p>
+
+          <div class="module-head">
+            <p class="module-kicker" id="module-kicker"></p>
+            <h2 id="module-title"></h2>
+            <p class="module-goal" id="module-goal"></p>
+          </div>
+
+          <nav class="module-tabs" aria-label="Seções do módulo">
+            <button type="button" class="tab-btn" id="tab-teoria" data-target="teoria" aria-current="true">Teoria</button>
+            <button type="button" class="tab-btn" id="tab-questoes" data-target="questoes" aria-current="false">Questões</button>
+            <button type="button" class="tab-btn" id="tab-referencia" data-target="referencia" aria-current="false">Referência</button>
+            <button type="button" class="btn-secondary go-questions" data-go-questions>Ir para as questões ↓</button>
+          </nav>
+
+          <section id="teoria" aria-label="Teoria do módulo">
+            <details class="theory-index" id="theory-index">
+              <summary>Nesta teoria</summary>
+              <nav aria-label="Índice da teoria">
+                <ol id="theory-index-list"></ol>
+              </nav>
+            </details>
+            <div class="card lesson" id="lesson"></div>
+            <div class="lesson-foot">
+              <button type="button" class="btn-secondary" data-go-questions>Ir para as questões ↓</button>
+            </div>
+          </section>
+
+          <section id="questoes" aria-label="Questões do módulo">
+            <div class="level-row" id="level-row" hidden>
+              <span class="level-label" id="level-label">Nível</span>
+              <div class="segmented" role="group" aria-labelledby="level-label">
+                <button type="button" id="level-essencial" aria-pressed="true">Essencial <span class="range">/24–/30</span></button>
+                <button type="button" id="level-desafio" aria-pressed="false">Desafio <span class="range">/16–/30</span></button>
+              </div>
+              <span class="level-note" id="level-note">Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo.</span>
+            </div>
+
+            <div class="card" id="exercise-card" aria-label="Questão atual">
+              <div class="card-top">
+                <div class="chip-row"><span class="chip" id="type-chip"></span><span class="chip tier" id="tier-chip"></span></div>
+                <span class="ex-count" id="ex-count"></span>
+              </div>
+              <div class="q-progress">
+                <div class="progress" role="progressbar" id="q-bar" aria-label="Progresso no módulo" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+                  <div class="progress-fill" id="q-fill"></div>
+                </div>
+                <span class="q-progress-label" id="q-progress-label"></span>
+              </div>
+              <div class="ip-display" id="display"></div>
+              <p class="question" id="question" tabindex="-1"></p>
+              <form id="answer-form" novalidate>
+                <div id="text-answer">
+                  <label class="answer-label" for="answer-input">
+                    Sua resposta <span class="format" id="answer-format"></span>
+                  </label>
+                  <input class="answer-input" id="answer-input" type="text" autocomplete="off"
+                    autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+                </div>
+                <div id="choice-answer" hidden>
+                  <span class="answer-label" id="choices-label">Sua resposta</span>
+                  <div class="choices" id="choices" role="radiogroup" aria-labelledby="choices-label"></div>
+                </div>
+                <div class="feedback" id="feedback" aria-live="polite" tabindex="-1"></div>
+                <div class="actions">
+                  <button type="submit" class="btn-primary" id="primary-btn">Conferir</button>
+                  <button type="button" class="btn-ghost" id="secondary-btn">Ver explicação</button>
+                </div>
+              </form>
+            </div>
+
+            <section class="card gabarito-card" id="gabarito" aria-label="Gabarito comentado do módulo" hidden>
+              <h3 id="gabarito-title" tabindex="-1">Gabarito comentado do módulo</h3>
+              <p class="gabarito-intro" id="gabarito-intro"></p>
+              <div class="tier-summary" id="tier-summary"></div>
+              <div class="filter-row" role="group" aria-label="Filtrar o gabarito">
+                <button type="button" class="filter-btn" data-filter="todas" aria-pressed="true">Todas</button>
+                <button type="button" class="filter-btn" data-filter="errado" aria-pressed="false">Erros</button>
+                <button type="button" class="filter-btn" data-filter="pulado" aria-pressed="false">Sem tentar</button>
+              </div>
+              <ol class="gabarito" id="gabarito-list"></ol>
+              <p class="gabarito-empty" id="gabarito-empty" hidden></p>
+            </section>
+
+            <div class="module-nav">
+              <button type="button" class="btn-ghost" id="prev-module">← Módulo anterior</button>
+              <button type="button" class="btn-ghost" id="next-module">Próximo módulo →</button>
+            </div>
+          </section>
+
+          <div id="ref-home">
+            <section class="ref" id="referencia" aria-label="Referência rápida do módulo">
+              <h2 id="ref-title">Referência rápida</h2>
+              <p class="ref-note" id="ref-note"></p>
+              <div id="ref-body"></div>
+            </section>
+          </div>
+        </main>
       </div>
+    </div>
 
-      <section class="ref" aria-label="Referência rápida do módulo">
-        <h2 id="ref-title">Referência rápida</h2>
-        <p class="ref-note" id="ref-note"></p>
-        <div id="ref-body"></div>
-      </section>
-    </main>
+    <div class="modal-backdrop" id="confirm-modal" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="confirm-cancel">Cancelar</button>
+          <button type="button" class="btn-danger" id="confirm-ok">Confirmar</button>
+        </div>
+      </div>
+    </div>
     <script>
       (function () {
         "use strict";
@@ -619,7 +1029,7 @@
 
         /* ================= conteúdo das lições ================= */
         var PREFIX_TABLE =
-          '<div class="ref-table-wrap"><table><thead><tr><th scope="col">Prefixo</th>' +
+          '<div class="ref-table-wrap"><table><caption>Prefixos de /24 a /30: máscara, tamanho do bloco e hosts utilizáveis</caption><thead><tr><th scope="col">Prefixo</th>' +
           '<th scope="col">Máscara</th><th scope="col">Bloco</th><th scope="col">Hosts</th></tr></thead><tbody>' +
           [24, 25, 26, 27, 28, 29, 30].map(function (p) {
             var total = Math.pow(2, 32 - p);
@@ -711,7 +1121,7 @@
               recebe a soma dos valores dos bits <code>1</code> dele, e os octetos seguintes são
               <code>0</code>. Como os bits são ligados da esquerda para a direita, o octeto de
               fronteira só pode assumir estes valores:</p>
-              <div class="ref-table-wrap"><table><thead><tr><th scope="col">Bits 1 no octeto</th>
+              <div class="ref-table-wrap"><table><caption>Valor decimal do octeto de fronteira conforme os bits 1</caption><thead><tr><th scope="col">Bits 1 no octeto</th>
               <th scope="col">Binário</th><th scope="col">Valor decimal</th></tr></thead><tbody>
               <tr><td>1</td><td>10000000</td><td>128</td></tr>
               <tr><td>2</td><td>11000000</td><td>192</td></tr>
@@ -767,7 +1177,7 @@
               <strong>CIDR</strong> (próximo módulo), que permite prefixos de qualquer tamanho.
               As classes não são mais usadas para projetar redes, mas você ainda precisa
               reconhecê-las, porque muita documentação antiga e muitas questões as mencionam:</p>
-              <div class="ref-table-wrap"><table><thead><tr><th scope="col">Classe</th>
+              <div class="ref-table-wrap"><table><caption>Classes históricas do IPv4 e suas máscaras padrão</caption><thead><tr><th scope="col">Classe</th>
               <th scope="col">1º octeto</th><th scope="col">Máscara padrão</th><th scope="col">Uso</th></tr></thead><tbody>
               <tr><td>A</td><td>1–126</td><td>255.0.0.0 (/8)</td><td>Redes unicast enormes</td></tr>
               <tr><td>B</td><td>128–191</td><td>255.255.0.0 (/16)</td><td>Redes unicast médias</td></tr>
@@ -1034,7 +1444,7 @@
                 <li>Confira no fim: some os blocos e veja quanto sobrou. O próximo endereço livre
                 é onde a próxima demanda futura vai começar.</li>
               </ol>
-              <div class="ref-table-wrap"><table><thead><tr><th scope="col">Hosts necessários</th>
+              <div class="ref-table-wrap"><table><caption>Bloco e prefixo certos para cada demanda de hosts</caption><thead><tr><th scope="col">Hosts necessários</th>
               <th scope="col">Bloco</th><th scope="col">Prefixo</th><th scope="col">Hosts que cabem</th></tr></thead><tbody>
               <tr><td>2</td><td>4</td><td>/30</td><td>2</td></tr>
               <tr><td>3–6</td><td>8</td><td>/29</td><td>6</td></tr>
@@ -1119,7 +1529,7 @@
                 </ul>
               </div>`,
             refNote: "Bloco certo para cada tamanho de demanda — o coração do VLSM.",
-            ref: '<div class="ref-table-wrap"><table><thead><tr><th scope="col">Hosts necessários</th>' +
+            ref: '<div class="ref-table-wrap"><table><caption>Bloco e prefixo certos para cada demanda de hosts</caption><thead><tr><th scope="col">Hosts necessários</th>' +
               '<th scope="col">Bloco</th><th scope="col">Prefixo</th><th scope="col">Hosts que cabem</th></tr></thead><tbody>' +
               [[2, 4], [3, 8], [7, 16], [15, 32], [31, 64], [63, 128], [127, 256]].map(function (r) {
                 var hi = r[1] - 2;
@@ -1192,7 +1602,7 @@
                   funciona dentro do último octeto.</li>
                 </ol>
               </div>
-              <div class="ref-table-wrap"><table><thead><tr><th scope="col">Redes /24 resumidas</th>
+              <div class="ref-table-wrap"><table><caption>Redes /24 resumidas, bits devolvidos, rota e máscara</caption><thead><tr><th scope="col">Redes /24 resumidas</th>
               <th scope="col">Bits devolvidos</th><th scope="col">Rota resumida</th><th scope="col">Máscara</th></tr></thead><tbody>
               <tr><td>2</td><td>1</td><td>/23</td><td>255.255.254.0</td></tr>
               <tr><td>4</td><td>2</td><td>/22</td><td>255.255.252.0</td></tr>
@@ -1250,7 +1660,7 @@
                 </ul>
               </div>`,
             refNote: "Cada bit devolvido dobra o número de redes cobertas.",
-            ref: '<div class="ref-table-wrap"><table><thead><tr><th scope="col">Redes /24</th>' +
+            ref: '<div class="ref-table-wrap"><table><caption>Redes /24 resumidas, rota resultante e máscara</caption><thead><tr><th scope="col">Redes /24</th>' +
               '<th scope="col">Rota resumida</th><th scope="col">Máscara</th></tr></thead><tbody>' +
               [2, 4, 8, 16].map(function (n) {
                 var p = 24 - Math.round(Math.log2(n));
@@ -1418,7 +1828,7 @@
                 </ul>
               </div>`,
             refNote: "Reconheça o tipo pelo começo do endereço.",
-            ref: '<div class="ref-table-wrap"><table><thead><tr><th scope="col">Tipo</th>' +
+            ref: '<div class="ref-table-wrap"><table><caption>Tipos de endereço IPv6 pelo começo do endereço</caption><thead><tr><th scope="col">Tipo</th>' +
               '<th scope="col">Começa com</th><th scope="col">Prefixo</th></tr></thead><tbody>' +
               "<tr><td>Global unicast</td><td>2 ou 3</td><td>2000::/3</td></tr>" +
               "<tr><td>Link-local</td><td>fe80</td><td>fe80::/10</td></tr>" +
@@ -5819,11 +6229,255 @@
          "answer-input", "answer-format", "choice-answer", "choices", "feedback",
          "primary-btn", "secondary-btn", "score-correct", "score-attempts", "score-streak",
          "score-accuracy", "stat-streak", "reset-score", "level-essencial", "level-desafio",
-         "level-note", "prev-module", "next-module", "ref-note", "ref-body"
+         "level-note", "prev-module", "next-module", "ref-note", "ref-body",
+         "theme-btn", "theme-label", "score-summary", "overall-count", "overall-bar",
+         "overall-fill", "reset-progress", "theory-index", "theory-index-list", "exercise-card",
+         "q-bar", "q-fill", "q-progress-label", "gabarito", "gabarito-title",
+         "gabarito-intro", "tier-summary", "gabarito-list", "gabarito-empty",
+         "ref-slot", "ref-home", "referencia", "confirm-modal", "confirm-title",
+         "confirm-text", "confirm-cancel", "confirm-ok"
         ].forEach(function (id) {
           els[id.replace(/-([a-z])/g, function (m, ch) { return ch.toUpperCase(); })] =
             document.getElementById(id);
         });
+
+
+        /* ================= identidade, persistência e navegação ================= */
+        var MODULE_ICONS = [
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"></path></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"></circle><circle cx="6" cy="19" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M12 7.5V12"></path><path d="M12 12c0 3-6 2-6 4.5"></path><path d="M12 12c0 3 6 2 6 4.5"></path></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"></path><path d="M3 13l9 5 9-5"></path></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"></circle><circle cx="18" cy="5" r="2.5"></circle><circle cx="12" cy="19" r="2.5"></circle><path d="M6 7.5V11c0 3 6 2.5 6 5.5"></path><path d="M18 7.5V11c0 3-6 2.5-6 5.5"></path></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6"></path><path d="M16 6l5 6-5 6"></path><path d="M13.5 4l-3 16"></path></svg>'
+        ];
+        function moduleDoneCount(prog) { return prog.finished ? 50 : prog.results.length; }
+        function overallDone() {
+          return MODULES.reduce(function (sum, m) {
+            return sum + moduleDoneCount(state.progress[m.id]);
+          }, 0);
+        }
+        function reducedMotion() {
+          return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        }
+
+        /* Persistência local: progresso, resultados e placar sobrevivem ao
+           recarregar a página. A questão atual é salva sem a função de
+           diagnóstico (funções não serializam); ao voltar, ela é a mesma,
+           e um eventual erro usa o diagnóstico genérico + dica. */
+        var STORAGE_KEY = "treino-ipv4-progress-v1";
+        var THEME_KEY = "treino-ipv4-theme";
+        function serializeEx(ex) {
+          if (!ex) return null;
+          return { chip: ex.chip, display: ex.display, bitsPrefix: ex.bitsPrefix,
+            question: ex.question, mode: ex.mode, choices: ex.choices || null,
+            answer: ex.answer, steps: ex.steps, hint: ex.hint,
+            format: ex.format || null, parseKind: ex.parseKind || null };
+        }
+        function saveState() {
+          try {
+            var data = { v: 1, moduleIndex: state.moduleIndex, level: state.level,
+              correct: state.correct, attempts: state.attempts, streak: state.streak,
+              progress: {} };
+            MODULES.forEach(function (m) {
+              var prog = state.progress[m.id];
+              data.progress[m.id] = { index: prog.index, results: prog.results,
+                finished: prog.finished, tries: prog.tries, seed: prog.seed,
+                seen: prog.seen, recorded: prog.recorded,
+                currentEx: serializeEx(prog.currentEx) };
+            });
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          } catch (e) { /* armazenamento indisponível: o treino segue na sessão */ }
+        }
+        function loadState() {
+          var data;
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            data = JSON.parse(raw);
+          } catch (e) { return; }
+          if (!data || data.v !== 1) return;
+          if (typeof data.moduleIndex === "number") {
+            state.moduleIndex = Math.max(0, Math.min(MODULES.length - 1,
+              Math.floor(data.moduleIndex)));
+          }
+          if (data.level === "essencial" || data.level === "desafio") state.level = data.level;
+          ["correct", "attempts", "streak"].forEach(function (key) {
+            if (typeof data[key] === "number" && isFinite(data[key]) && data[key] >= 0) {
+              state[key] = Math.floor(data[key]);
+            }
+          });
+          if (!data.progress) return;
+          MODULES.forEach(function (m) {
+            var saved = data.progress[m.id];
+            if (!saved || typeof saved !== "object") return;
+            var prog = state.progress[m.id];
+            if (typeof saved.index === "number") {
+              prog.index = Math.max(0, Math.min(50, Math.floor(saved.index)));
+            }
+            if (Array.isArray(saved.results)) {
+              prog.results = saved.results.filter(function (r) {
+                return r && (r.status === "certo" || r.status === "errado" ||
+                  r.status === "pulado") && Array.isArray(r.steps);
+              }).slice(0, 50);
+            }
+            prog.finished = saved.finished === true || prog.index >= 50;
+            if (typeof saved.tries === "number") {
+              prog.tries = Math.max(0, Math.min(2, Math.floor(saved.tries)));
+            }
+            if (typeof saved.seed === "number") prog.seed = saved.seed;
+            if (Array.isArray(saved.seen)) {
+              prog.seen = saved.seen.filter(function (x) {
+                return typeof x === "string";
+              }).slice(0, 60);
+            }
+            prog.recorded = saved.recorded === true;
+            var ex = saved.currentEx;
+            prog.currentEx = (ex && typeof ex.question === "string" &&
+              typeof ex.answer === "string" &&
+              (ex.mode === "choice" || ex.mode === "text")) ? ex : null;
+          });
+        }
+
+        /* tema manual (automático / claro / escuro) */
+        function themeMode() {
+          var t = document.documentElement.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function applyThemeUI() {
+          var mode = themeMode();
+          var label = mode === "dark" ? "Escuro" : mode === "light" ? "Claro" : "Automático";
+          els.themeLabel.textContent = label;
+          els.themeBtn.setAttribute("aria-label",
+            "Tema: " + label.toLowerCase() +
+            ". Toque para alternar entre automático, claro e escuro.");
+        }
+        els.themeBtn.addEventListener("click", function () {
+          var next = themeMode() === "auto" ? "dark"
+            : themeMode() === "dark" ? "light" : "auto";
+          try {
+            if (next === "auto") {
+              document.documentElement.removeAttribute("data-theme");
+              window.localStorage.removeItem(THEME_KEY);
+            } else {
+              document.documentElement.setAttribute("data-theme", next);
+              window.localStorage.setItem(THEME_KEY, next);
+            }
+          } catch (e) {
+            if (next === "auto") document.documentElement.removeAttribute("data-theme");
+            else document.documentElement.setAttribute("data-theme", next);
+          }
+          applyThemeUI();
+        });
+
+        /* confirmação em página para ações que apagam progresso */
+        var confirmCallback = null;
+        var confirmReturnFocus = null;
+        function closeConfirm(returnFocus) {
+          els.confirmModal.hidden = true;
+          confirmCallback = null;
+          if (returnFocus !== false && confirmReturnFocus) confirmReturnFocus.focus();
+          confirmReturnFocus = null;
+        }
+        function askConfirm(title, text, okLabel, onOk) {
+          confirmCallback = onOk;
+          confirmReturnFocus = document.activeElement;
+          els.confirmTitle.textContent = title;
+          els.confirmText.textContent = text;
+          els.confirmOk.textContent = okLabel;
+          els.confirmModal.hidden = false;
+          els.confirmCancel.focus();
+        }
+        els.confirmCancel.addEventListener("click", function () { closeConfirm(true); });
+        els.confirmOk.addEventListener("click", function () {
+          var cb = confirmCallback;
+          closeConfirm(false);
+          if (cb) cb();
+        });
+        els.confirmModal.addEventListener("click", function (event) {
+          if (event.target === els.confirmModal) closeConfirm(true);
+        });
+        els.confirmModal.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") { closeConfirm(true); return; }
+          if (event.key !== "Tab") return;
+          var first = els.confirmCancel, last = els.confirmOk;
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault(); last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault(); first.focus();
+          }
+        });
+
+        /* navegação interna: Teoria · Questões · Referência */
+        function setActiveTab(id) {
+          document.querySelectorAll(".tab-btn").forEach(function (btn) {
+            btn.setAttribute("aria-current",
+              String(btn.getAttribute("data-target") === id));
+          });
+        }
+        function scrollToSection(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          setActiveTab(id);
+          if (id === "referencia" &&
+              window.matchMedia("(min-width: 1024px)").matches) {
+            el.classList.add("flash");
+            window.setTimeout(function () { el.classList.remove("flash"); }, 1400);
+            el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
+              block: "nearest" });
+            return;
+          }
+          el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
+            block: "start" });
+        }
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            scrollToSection(btn.getAttribute("data-target"));
+          });
+        });
+        document.querySelectorAll("[data-go-questions]").forEach(function (btn) {
+          btn.addEventListener("click", function () { scrollToSection("questoes"); });
+        });
+        if (window.IntersectionObserver) {
+          var tabObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) setActiveTab(entry.target.id);
+            });
+          }, { rootMargin: "-25% 0px -65% 0px" });
+          ["teoria", "questoes"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) tabObserver.observe(el);
+          });
+        }
+        /* índice das seções da teoria, gerado dos títulos do módulo */
+        function buildTheoryIndex() {
+          var headings = els.lesson.querySelectorAll("h3");
+          els.theoryIndexList.innerHTML = "";
+          headings.forEach(function (h, i) {
+            h.id = "teoria-" + currentModule().id + "-" + (i + 1);
+            var li = document.createElement("li");
+            var a = document.createElement("a");
+            a.href = "#" + h.id;
+            a.textContent = h.textContent;
+            a.addEventListener("click", function (event) {
+              event.preventDefault();
+              setActiveTab("teoria");
+              h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
+                block: "start" });
+            });
+            li.appendChild(a);
+            els.theoryIndexList.appendChild(li);
+          });
+        }
+        /* referência rápida: lateral fixa no desktop, no fluxo no celular */
+        var desktopQuery = window.matchMedia("(min-width: 1024px)");
+        function placeRef() {
+          var target = desktopQuery.matches ? els.refSlot : els.refHome;
+          if (els.referencia.parentNode !== target) target.appendChild(els.referencia);
+          /* índice da teoria aberto no desktop, recolhido no celular */
+          els.theoryIndex.open = desktopQuery.matches;
+        }
+        if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", placeRef);
+        else if (desktopQuery.addListener) desktopQuery.addListener(placeRef);
 
         /* ---------- valores sempre inteiros, numa linha só ----------
            IP, máscara e binário têm white-space: nowrap no CSS. Quando o
@@ -5864,7 +6518,7 @@
             var available = wrap.clientWidth;
             if (needed > available) {
               var base = parseFloat(window.getComputedStyle(table).fontSize);
-              table.style.fontSize = (Math.floor(base * available / needed * 10) / 10) + "px";
+              table.style.fontSize = Math.max(10, Math.floor(base * available / needed * 10) / 10) + "px";
             }
           });
         }
@@ -5891,7 +6545,7 @@
           jobs.forEach(function (job) {
             if (job.width > job.available + 0.5 && job.available > 0) {
               job.el.style.fontSize =
-                (Math.floor(job.base * job.available / job.width * 10) / 10) + "px";
+                Math.max(10.5, Math.floor(job.base * job.available / job.width * 10) / 10) + "px";
             }
           });
           fitAnswerInput();
@@ -5908,7 +6562,7 @@
           var available = contentWidth(input);
           if (needed > available) {
             input.style.fontSize =
-              (Math.max(9, Math.floor(base * available / needed * 10) / 10)) + "px";
+              (Math.max(10.5, Math.floor(base * available / needed * 10) / 10)) + "px";
           }
         }
         var fitScheduled = false;
@@ -5932,6 +6586,21 @@
         }
         els.answerInput.addEventListener("input", fitAnswerInput);
 
+        function renderOverall() {
+          var done = overallDone();
+          els.overallCount.textContent = done + "/250";
+          els.overallFill.style.width = (done / 250 * 100) + "%";
+          els.overallFill.classList.toggle("done", done === 250);
+          els.overallBar.setAttribute("aria-valuenow", String(done));
+          var acc = state.attempts
+            ? Math.round((state.correct / state.attempts) * 100) + "%" : "—";
+          els.scoreSummary.innerHTML =
+            '<span class="hide-sm">Acertos</span> <strong>' + state.correct + "</strong>" +
+            '<span class="sep" aria-hidden="true">·</span>' +
+            '<span class="hide-sm">Precisão</span> <strong>' + acc + "</strong>" +
+            '<span class="sep" aria-hidden="true">·</span>' +
+            "<strong>" + done + "/250</strong>";
+        }
         function renderScore() {
           els.scoreCorrect.textContent = state.correct;
           els.scoreAttempts.textContent = state.attempts;
@@ -5939,24 +6608,37 @@
           els.scoreAccuracy.textContent = state.attempts
             ? Math.round((state.correct / state.attempts) * 100) + "%" : "—";
           els.statStreak.classList.toggle("streak-hot", state.streak >= 3);
+          renderOverall();
+          saveState();
         }
 
         function renderPath() {
           els.path.innerHTML = MODULES.map(function (m, i) {
             var prog = state.progress[m.id];
-            var suffix = prog.finished ? " · 50/50 concluído"
-              : prog.results.length ? " · " + prog.results.length + "/50 feitas" : "";
+            var done = moduleDoneCount(prog);
+            var status = prog.finished ? "✓ 50/50"
+              : done ? done + "/50" : "Não iniciado";
             return '<button type="button" class="module-btn" data-index="' + i +
-              '" aria-pressed="' + String(i === state.moduleIndex) + '">' +
-              '<span class="num">' + (i + 1) + '</span>' +
-              '<span class="name">' + m.name + '</span>' +
-              '<span class="sub">' + m.sub + suffix + "</span></button>";
+              '" aria-current="' + String(i === state.moduleIndex) + '"' +
+              ' aria-label="Módulo ' + (i + 1) + ": " + m.name + " — " + m.sub +
+              ". " + done + ' de 50 questões concluídas">' +
+              '<span class="mod-top"><span class="mod-icon">' + MODULE_ICONS[i] + "</span>" +
+              '<span class="num">' + (i + 1) + "</span></span>" +
+              '<span class="name">' + m.name + "</span>" +
+              '<span class="sub">' + m.sub + "</span>" +
+              '<span class="progress" aria-hidden="true"><span class="progress-fill' +
+              (prog.finished ? " done" : "") + '" style="display:block;width:' +
+              (done / 50 * 100) + '%"></span></span>' +
+              '<span class="mod-status' + (prog.finished ? " done" : "") + '">' +
+              status + "</span></button>";
           }).join("");
           els.path.querySelectorAll(".module-btn").forEach(function (btn) {
             btn.addEventListener("click", function () {
               setModule(Number(btn.getAttribute("data-index")), true);
             });
           });
+          renderOverall();
+          saveState();
         }
 
         function setModule(index, scroll) {
@@ -5964,10 +6646,11 @@
           var m = currentModule();
           renderPath();
           els.moduleKicker.textContent = "Módulo " + (state.moduleIndex + 1) + " de " + MODULES.length +
-            " · teoria, exemplos e 50 questões comentadas (1–15 básicas, 16–35 intermediárias, 36–50 avançadas)";
+            " · teoria, exemplos e 50 questões comentadas";
           els.moduleTitle.textContent = m.title;
           els.moduleGoal.textContent = m.goal;
           els.lesson.innerHTML = m.lesson;
+          buildTheoryIndex();
           els.refNote.textContent = m.refNote;
           els.refBody.innerHTML = m.ref;
           els.levelRow.hidden = m.id !== "cidr";
@@ -5980,9 +6663,10 @@
           els.prevModule.textContent = state.moduleIndex === 0
             ? "Primeiro módulo" : "← " + MODULES[state.moduleIndex - 1].name;
           renderCurrent(false, true);
+          saveState();
           if (scroll) {
-            var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            els.moduleKicker.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+            els.moduleKicker.parentElement.scrollIntoView({
+              behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
           }
         }
 
@@ -6039,6 +6723,23 @@
           }
         }
 
+        function renderQuestionProgress(done, total) {
+          els.qFill.style.width = (total ? done / total * 100 : 0) + "%";
+          els.qFill.classList.toggle("done", done >= total);
+          els.qBar.setAttribute("aria-valuemax", String(total));
+          els.qBar.setAttribute("aria-valuenow", String(done));
+          els.qProgressLabel.textContent = done + "/" + total + " concluídas";
+        }
+        function selectChoice(btn) {
+          if (state.locked || !btn) return;
+          state.selectedChoice = btn.getAttribute("data-choice");
+          els.choices.querySelectorAll(".choice-btn").forEach(function (b) {
+            var selected = b === btn;
+            b.setAttribute("aria-checked", String(selected));
+            b.tabIndex = selected ? 0 : -1;
+            b.classList.remove("is-bad");
+          });
+        }
         function renderCurrent(focusInput, fromSetModule) {
           var m = currentModule();
           var prog = currentProgress();
@@ -6066,10 +6767,15 @@
           state.lastDiagnosis = null;
           state.lastUserAnswer = null;
 
+          els.gabarito.hidden = true;
+          els.exerciseCard.classList.remove("q-enter");
+          void els.exerciseCard.offsetWidth;
+          els.exerciseCard.classList.add("q-enter");
           els.typeChip.textContent = ex.chip;
           els.tierChip.textContent = TIERS[slot.tier];
           els.tierChip.className = "chip tier tier-" + slot.tier;
           els.exCount.textContent = "Questão " + (prog.index + 1) + " de " + PLANS[m.id].length;
+          renderQuestionProgress(prog.results.length, PLANS[m.id].length);
           els.display.innerHTML = ex.display +
             (ex.bitsPrefix != null ? bitsHtml(ex.bitsPrefix) : "");
           els.question.textContent = ex.question;
@@ -6087,21 +6793,15 @@
             els.choices.classList.toggle("wide", ex.choices.some(function (choice) {
               return isValueText(choice) && choice.length > 16;
             }));
-            els.choices.innerHTML = ex.choices.map(function (choice) {
-              return '<button type="button" class="choice-btn' +
+            els.choices.innerHTML = ex.choices.map(function (choice, choiceIndex) {
+              return '<button type="button" role="radio" class="choice-btn' +
                 (isValueText(choice) ? " val" : "") +
-                '" aria-pressed="false" data-choice="' +
+                '" aria-checked="false" tabindex="' + (choiceIndex === 0 ? "0" : "-1") +
+                '" data-choice="' +
                 choice.replace(/"/g, "&quot;") + '">' + choice + "</button>";
             }).join("");
             els.choices.querySelectorAll(".choice-btn").forEach(function (btn) {
-              btn.addEventListener("click", function () {
-                if (state.locked) return;
-                state.selectedChoice = btn.getAttribute("data-choice");
-                els.choices.querySelectorAll(".choice-btn").forEach(function (b) {
-                  b.setAttribute("aria-pressed", String(b === btn));
-                  b.classList.remove("is-bad");
-                });
-              });
+              btn.addEventListener("click", function () { selectChoice(btn); });
             });
           } else {
             els.textAnswer.hidden = false;
@@ -6133,7 +6833,11 @@
             hideFeedback();
           }
           els.secondaryBtn.style.display = "";
-          if (focusInput && ex.mode !== "choice") els.answerInput.focus();
+          if (focusInput) {
+            if (ex.mode === "choice") els.question.focus();
+            else els.answerInput.focus();
+          }
+          saveState();
         }
 
         function showCompletion(scroll) {
@@ -6150,6 +6854,10 @@
           els.tierChip.textContent = total + " questões";
           els.tierChip.className = "chip tier";
           els.exCount.textContent = total + " de " + total;
+          renderQuestionProgress(total, total);
+          els.exerciseCard.classList.remove("q-enter");
+          void els.exerciseCard.offsetWidth;
+          els.exerciseCard.classList.add("q-enter");
           els.display.innerHTML =
             '<div class="scenario"><p class="scenario-title">' + m.name + " — resultado</p><ul>" +
             "<li><span>Acertos</span><span class=\"mono\">" + certos + " de " + total + "</span></li>" +
@@ -6164,27 +6872,51 @@
           els.choiceAnswer.hidden = true;
 
           var statusLabel = { certo: "✓ certo", errado: "✗ errado", pulado: "– sem tentar" };
-          var gabarito = '<p><strong>Gabarito comentado das ' + total + ' questões</strong> ' +
-            "(toque em “ver comentário” para rever a resolução passo a passo de cada uma):</p>" +
-            '<ol class="gabarito">' +
-            prog.results.map(function (r, i) {
-              /* valor (IP, máscara, binário) inteiro numa linha só;
-                 resposta conceitual é texto corrido e quebra normalmente */
-              var answerHtml = isValueText(r.answer)
-                ? "<code>" + r.answer + "</code>"
-                : '<span class="gab-text">' + r.answer + "</span>";
-              return '<li><span class="gab-num">' + (i + 1) + '.</span>' +
-                '<span class="gab-chip">' + r.chip + " · " + r.tier + "</span>" +
-                answerHtml +
-                '<span class="gab-status ' + r.status + '">' + statusLabel[r.status] + "</span>" +
-                '<details class="gab-details"><summary>Ver comentário</summary>' +
-                "<p><strong>Questão:</strong> " + r.question + "</p>" +
-                '<ol class="steps">' + r.steps.map(function (step) {
-                  return "<li>" + step + "</li>";
-                }).join("") + "</ol></details></li>";
-            }).join("") + "</ol>";
-          showFeedback(certos >= total * 0.7 ? "ok" : "warn",
-            "Gabarito comentado do módulo", gabarito, scroll);
+          /* gabarito em cartão próprio, fora do contêiner tingido de feedback */
+          hideFeedback();
+          els.gabaritoIntro.textContent = certos + (certos === 1 ? " acerto, " : " acertos, ") +
+            errados + (errados === 1 ? " erro e " : " erros e ") +
+            pulados + " sem tentar, de " + total +
+            " questões. Toque em “Ver comentário” para rever a resolução passo a passo de cada uma.";
+          var tierOrder = [["Básico", 15], ["Intermediário", 20], ["Avançado", 15]];
+          els.tierSummary.innerHTML = tierOrder.map(function (tier) {
+            var inTier = prog.results.filter(function (r) { return r.tier === tier[0]; });
+            var tierCertos = inTier.filter(function (r) { return r.status === "certo"; }).length;
+            var tierErrados = inTier.filter(function (r) { return r.status === "errado"; }).length;
+            var tierPulados = inTier.filter(function (r) { return r.status === "pulado"; }).length;
+            return '<div class="tier-box"><span class="tier-name">' + tier[0] + "</span>" +
+              '<span class="tier-score">' + tierCertos + "/" + tier[1] + "</span>" +
+              '<span class="tier-detail">' + tierErrados +
+              (tierErrados === 1 ? " erro" : " erros") + " · " + tierPulados +
+              " sem tentar</span></div>";
+          }).join("");
+          document.querySelectorAll(".filter-btn").forEach(function (btn) {
+            var filter = btn.getAttribute("data-filter");
+            var count = filter === "todas" ? total
+              : prog.results.filter(function (r) { return r.status === filter; }).length;
+            var label = filter === "todas" ? "Todas"
+              : filter === "errado" ? "Erros" : "Sem tentar";
+            btn.textContent = label + " (" + count + ")";
+            btn.setAttribute("aria-pressed", String(filter === "todas"));
+          });
+          els.gabaritoList.innerHTML = prog.results.map(function (r, i) {
+            /* valor (IP, máscara, binário) inteiro numa linha só;
+               resposta conceitual é texto corrido e quebra normalmente */
+            var answerHtml = isValueText(r.answer)
+              ? "<code>" + r.answer + "</code>"
+              : '<span class="gab-text">' + r.answer + "</span>";
+            return '<li data-status="' + r.status + '"><span class="gab-num">' + (i + 1) + ".</span>" +
+              '<span class="gab-chip">' + r.chip + " · " + r.tier + "</span>" +
+              answerHtml +
+              '<span class="gab-status ' + r.status + '">' + statusLabel[r.status] + "</span>" +
+              '<details class="gab-details"><summary>Ver comentário</summary>' +
+              "<p><strong>Questão:</strong> " + r.question + "</p>" +
+              '<ol class="steps">' + r.steps.map(function (step) {
+                return "<li>" + step + "</li>";
+              }).join("") + "</ol></details></li>";
+          }).join("");
+          els.gabaritoEmpty.hidden = true;
+          els.gabarito.hidden = false;
           els.primaryBtn.textContent = "Refazer as " + total + " (novos valores)";
           if (state.moduleIndex < MODULES.length - 1) {
             els.secondaryBtn.textContent = "Próximo módulo →";
@@ -6192,7 +6924,12 @@
           } else {
             els.secondaryBtn.style.display = "none";
           }
-          if (scroll) els.feedback.focus({ preventScroll: true });
+          saveState();
+          if (scroll) {
+            els.gabarito.scrollIntoView({
+              behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+            els.gabaritoTitle.focus({ preventScroll: true });
+          }
         }
 
         function lockWithExplanation(verdict, kind, introHtml, status) {
@@ -6302,6 +7039,8 @@
             if (!state.selectedChoice) {
               showFeedback("warn", "Escolha uma alternativa primeiro.",
                 "<p>Toque numa das opções e depois em “Conferir”. Isso não contou como tentativa.</p>");
+              var firstChoice = els.choices.querySelector(".choice-btn");
+              if (firstChoice) firstChoice.focus({ preventScroll: true });
               return;
             }
             parsed = { ok: true, value: state.selectedChoice, display: state.selectedChoice };
@@ -6362,6 +7101,8 @@
             if (ex.mode !== "choice") {
               els.answerInput.focus({ preventScroll: true });
               els.answerInput.select();
+            } else {
+              els.feedback.focus({ preventScroll: true });
             }
           } else {
             lockWithExplanation("Não foi dessa vez.", "bad",
@@ -6374,9 +7115,15 @@
         els.answerForm.addEventListener("submit", function (event) {
           event.preventDefault();
           if (currentProgress().finished) {
-            state.progress[currentModule().id] = freshProgress();
-            renderPath();
-            renderCurrent(true, false);
+            askConfirm("Refazer o módulo?",
+              "As 50 questões de " + currentModule().name +
+              " serão geradas com valores novos e o gabarito atual deste módulo será apagado.",
+              "Refazer as 50", function () {
+                state.progress[currentModule().id] = freshProgress();
+                renderPath();
+                renderCurrent(true, false);
+                scrollToSection("questoes");
+              });
           } else if (state.locked) {
             advance();
           } else {
@@ -6400,29 +7147,114 @@
             lockWithExplanation("Vamos pelo passo a passo.", "warn", "", "pulado");
           }
         });
-        function setLevel(level) {
-          if (state.level === level) return;
-          state.level = level;
+        function applyLevelUI(level) {
           els.levelEssencial.setAttribute("aria-pressed", String(level === "essencial"));
           els.levelDesafio.setAttribute("aria-pressed", String(level === "desafio"));
           els.levelNote.textContent = level === "essencial"
             ? "Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo."
             : "Mistura prefixos de /16 a /23 (fronteira nos octetos do meio) com /24 a /30. Trocar o nível reinicia as 50 questões do módulo.";
-          state.progress.cidr = freshProgress();
-          renderPath();
-          renderCurrent(false, false);
+        }
+        function setLevel(level) {
+          if (state.level === level) return;
+          var apply = function () {
+            state.level = level;
+            applyLevelUI(level);
+            state.progress.cidr = freshProgress();
+            renderPath();
+            renderCurrent(false, false);
+            saveState();
+          };
+          var cidrProg = state.progress.cidr;
+          if (cidrProg.results.length || cidrProg.index > 0 || cidrProg.finished) {
+            askConfirm("Trocar o nível?",
+              "Trocar para o nível " + (level === "desafio" ? "Desafio" : "Essencial") +
+              " reinicia as 50 questões do módulo CIDR e apaga o progresso atual dele.",
+              "Trocar e reiniciar", apply);
+          } else {
+            apply();
+          }
         }
         els.levelEssencial.addEventListener("click", function () { setLevel("essencial"); });
         els.levelDesafio.addEventListener("click", function () { setLevel("desafio"); });
         els.prevModule.addEventListener("click", function () { setModule(state.moduleIndex - 1, true); });
         els.nextModule.addEventListener("click", function () { setModule(state.moduleIndex + 1, true); });
         els.resetScore.addEventListener("click", function () {
-          state.correct = 0; state.attempts = 0; state.streak = 0;
-          renderScore();
+          askConfirm("Zerar o placar?",
+            "Acertos, tentativas, sequência e precisão voltam a zero. " +
+            "O progresso das questões nos módulos é mantido.",
+            "Zerar placar", function () {
+              state.correct = 0; state.attempts = 0; state.streak = 0;
+              renderScore();
+            });
+        });
+        els.resetProgress.addEventListener("click", function () {
+          askConfirm("Reiniciar todo o progresso?",
+            "As questões respondidas, os gabaritos e o placar dos 5 módulos " +
+            "serão apagados deste navegador e o treino volta ao início.",
+            "Reiniciar tudo", function () {
+              MODULES.forEach(function (m) {
+                state.progress[m.id] = freshProgress();
+              });
+              state.correct = 0; state.attempts = 0; state.streak = 0;
+              state.level = "essencial";
+              applyLevelUI(state.level);
+              renderScore();
+              renderPath();
+              renderCurrent(false, false);
+              saveState();
+            });
+        });
+        /* filtros do gabarito */
+        document.querySelectorAll(".filter-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var filter = btn.getAttribute("data-filter");
+            document.querySelectorAll(".filter-btn").forEach(function (b) {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+            var visible = 0;
+            els.gabaritoList.querySelectorAll("li[data-status]").forEach(function (li) {
+              var show = filter === "todas" ||
+                li.getAttribute("data-status") === filter;
+              li.hidden = !show;
+              if (show) visible += 1;
+            });
+            els.gabaritoEmpty.hidden = visible > 0;
+            if (!visible) {
+              els.gabaritoEmpty.textContent = filter === "errado"
+                ? "Nenhum erro neste módulo — todas as questões tentadas foram acertadas."
+                : "Nenhuma questão sem tentar neste módulo.";
+            }
+          });
+        });
+        /* setas do teclado no radiogroup de alternativas */
+        els.choices.addEventListener("keydown", function (event) {
+          if (state.locked) return;
+          var keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          var btns = Array.prototype.slice.call(
+            els.choices.querySelectorAll(".choice-btn"));
+          if (!btns.length) return;
+          var current = btns.indexOf(document.activeElement);
+          var next;
+          if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = btns.length - 1;
+          else if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+            next = current < 0 ? 0 : (current + 1) % btns.length;
+          } else {
+            next = current < 0 ? btns.length - 1
+              : (current - 1 + btns.length) % btns.length;
+          }
+          event.preventDefault();
+          selectChoice(btns[next]);
+          btns[next].focus();
         });
 
+        loadState();
+        applyThemeUI();
+        applyLevelUI(state.level);
+        placeRef();
         renderScore();
-        setModule(0, false);
+        setModule(state.moduleIndex, false);
         fitValues();
 
       })();
