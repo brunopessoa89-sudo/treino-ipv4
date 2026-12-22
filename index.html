@@ -38,7 +38,7 @@
         --surface: #ffffff;
         --surface-2: #f4f7fa;
         --ink: #122433;
-        --muted: #576b7c;
+        --muted: #43596b;
         --line: #d5dee7;
         --accent: #0a5fa8;
         --accent-ink: #ffffff;
@@ -59,9 +59,9 @@
           --surface: #12212f;
           --surface-2: #0e1b28;
           --ink: #e9f1f7;
-          --muted: #9db1c2;
+          --muted: #b9cbda;
           --line: #26394c;
-          --accent: #3d94dd;
+          --accent: #74b8ec;
           --accent-ink: #08131e;
           --accent-soft: #17334c;
           --host-bit: #38506a;
@@ -80,9 +80,9 @@
           --surface: #12212f;
           --surface-2: #0e1b28;
           --ink: #e9f1f7;
-          --muted: #9db1c2;
+          --muted: #b9cbda;
           --line: #26394c;
-          --accent: #3d94dd;
+          --accent: #74b8ec;
           --accent-ink: #08131e;
           --accent-soft: #17334c;
           --host-bit: #38506a;
@@ -173,7 +173,7 @@
       .stat.streak-hot .value { color: var(--streak); }
       .score-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px 2px 18px; }
       .score-foot span { font-size: 0.85rem; color: var(--muted); }
-      .link-btn { border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 0.9rem; padding: 8px 6px; min-height: 36px; }
+      .link-btn { border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 0.9rem; padding: 8px 6px; min-height: 44px; }
 
       /* ---------- lição ---------- */
       .module-head { margin-bottom: 12px; }
@@ -227,7 +227,7 @@
       .level-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
       .level-label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
       .segmented { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
-      .segmented button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.95rem; padding: 8px 16px; min-height: 40px; border-radius: 999px; white-space: nowrap; }
+      .segmented button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.95rem; padding: 8px 16px; min-height: 44px; border-radius: 999px; white-space: nowrap; }
       .segmented button .range { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: 0.85em; opacity: 0.85; }
       .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
       .level-note { font-size: 0.88rem; color: var(--muted); flex-basis: 100%; }
@@ -549,9 +549,9 @@
         .brand { gap: 8px; min-width: 0; }
         .brand-mark { width: 32px; height: 32px; }
         .brand h1 { font-size: 1.08rem; white-space: nowrap; }
-        .brand .subtitle { font-size: 0.7rem; line-height: 1.3; }
+        .brand .subtitle { font-size: 0.78rem; line-height: 1.3; }
         .topbar-actions { gap: 6px; flex: none; }
-        .score-summary { padding: 6px 8px; font-size: 0.74rem; gap: 5px; }
+        .score-summary { padding: 6px 8px; font-size: 0.8rem; gap: 5px; }
         .score-summary .hide-sm { display: none; }
         .theme-btn { min-width: 44px; min-height: 44px; padding: 8px; justify-content: center; }
         .theme-btn span { display: none; }
@@ -569,7 +569,7 @@
         section[id], .lesson h3[id], .module-head { scroll-margin-top: 116px; }
 
         /* lateral: ordem de estudo */
-        .path-label { font-size: 0.66rem; letter-spacing: 0.03em; margin-bottom: 6px; }
+        .path-label { font-size: 0.75rem; letter-spacing: 0.03em; margin-bottom: 6px; }
         .path { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 10px; }
         .module-btn {
           display: grid; align-items: center; column-gap: 7px; row-gap: 1px;
@@ -581,10 +581,10 @@
         .module-btn .num { display: none; }
         .module-btn .mod-icon { width: 24px; height: 24px; border-radius: 7px; }
         .module-btn .mod-icon svg { width: 14px; height: 14px; }
-        .module-btn .name { grid-area: name; font-size: 0.8rem; line-height: 1.2; overflow-wrap: break-word; }
-        .module-btn .sub { display: block; grid-area: sub; font-size: 0.67rem; line-height: 1.25; margin: 0; overflow-wrap: break-word; }
+        .module-btn .name { grid-area: name; font-size: 0.87rem; line-height: 1.2; overflow-wrap: break-word; }
+        .module-btn .sub { display: block; grid-area: sub; font-size: 0.76rem; line-height: 1.25; margin: 0; overflow-wrap: break-word; }
         .module-btn .progress { grid-area: bar; height: 5px; margin-top: 5px; min-width: 0; }
-        .module-btn .mod-status { grid-area: status; font-size: 0.64rem; white-space: nowrap; margin-top: 5px; }
+        .module-btn .mod-status { grid-area: status; font-size: 0.73rem; white-space: nowrap; margin-top: 5px; }
 
         /* lateral: placar, progresso geral e ações */
         .side-block { margin-bottom: 10px; }
@@ -594,21 +594,21 @@
         .stat:nth-child(3) { border-left: 0; }
         .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
         .stat .value { font-size: 1rem; }
-        .stat .label { font-size: 0.56rem; letter-spacing: 0.01em; }
+        .stat .label { font-size: 0.69rem; letter-spacing: 0.01em; }
         .overall { padding: 10px; border-radius: 12px; }
         .overall-head { margin-bottom: 6px; gap: 6px; }
         .overall-head .overall-label { font-size: 0.8rem; }
         .overall-head .overall-count { font-size: 0.8rem; }
-        .overall .overall-note { font-size: 0.7rem; line-height: 1.35; margin-top: 6px; }
+        .overall .overall-note { font-size: 0.79rem; line-height: 1.35; margin-top: 6px; }
         .side-actions { flex-direction: column; align-items: stretch; gap: 0; margin: 0 0 10px; }
         .side-actions .link-btn { text-align: left; font-size: 0.8rem; min-height: 44px; padding: 6px 2px; }
 
         /* lateral: referência rápida */
         .ref { padding: 10px 8px; border-radius: 14px; margin-bottom: 10px; }
         .ref h2 { font-size: 0.95rem; margin-bottom: 4px; }
-        .ref .ref-note { font-size: 0.74rem; line-height: 1.4; margin-bottom: 8px; }
-        .ref .method { font-size: 0.76rem; line-height: 1.4; }
-        caption { font-size: 0.7rem; line-height: 1.35; padding: 6px 7px; }
+        .ref .ref-note { font-size: 0.83rem; line-height: 1.4; margin-bottom: 8px; }
+        .ref .method { font-size: 0.85rem; line-height: 1.4; }
+        caption { font-size: 0.79rem; line-height: 1.35; padding: 6px 7px; }
         table { font-size: 0.82rem; }
         th, td { padding: 0.45em 0.32em; }
         thead th { letter-spacing: 0; overflow-wrap: break-word; }
@@ -616,11 +616,11 @@
         /* coluna principal: cabeçalho do módulo e navegação */
         .intro { font-size: 0.85rem; line-height: 1.45; margin: 0 0 10px; }
         .module-head { margin-bottom: 10px; }
-        .module-kicker { font-size: 0.7rem; line-height: 1.35; }
+        .module-kicker { font-size: 0.79rem; line-height: 1.35; }
         .module-head h2 { font-size: 1.16rem; }
         .module-goal { font-size: 0.86rem; line-height: 1.45; }
         .module-tabs { flex-wrap: wrap; gap: 5px; padding: 6px 0; margin-bottom: 10px; }
-        .tab-btn { min-height: 44px; padding: 8px 6px; font-size: 0.72rem; }
+        .tab-btn { min-height: 44px; padding: 8px 6px; font-size: 0.81rem; }
         .module-tabs .go-questions {
           display: inline-flex; align-items: center; margin-left: auto;
           min-height: 44px; padding: 8px 10px; font-size: 0.8rem;
@@ -628,7 +628,7 @@
         .theory-index { padding: 6px 10px; border-radius: 14px; margin-bottom: 12px; }
         .theory-index summary { font-size: 0.9rem; }
         .theory-index a { font-size: 0.83rem; line-height: 1.3; gap: 8px; padding: 6px 2px; }
-        .theory-index a::before { width: 20px; height: 20px; font-size: 0.72rem; }
+        .theory-index a::before { width: 20px; height: 20px; font-size: 0.78rem; }
 
         /* coluna principal: teoria */
         .card { padding: 12px; border-radius: 14px; margin-bottom: 14px; }
@@ -653,17 +653,17 @@
         }
         .level-note { font-size: 0.8rem; }
         .card-top { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .chip { font-size: 0.76rem; padding: 4px 9px; }
-        .ex-count { font-size: 0.78rem; }
+        .chip { font-size: 0.83rem; padding: 4px 9px; }
+        .ex-count { font-size: 0.85rem; }
         .q-progress { gap: 8px; margin-bottom: 12px; }
-        .q-progress .q-progress-label { font-size: 0.74rem; }
+        .q-progress .q-progress-label { font-size: 0.83rem; }
         .ip-display { padding: 12px 7px 10px; border-radius: 12px; margin-bottom: 12px; }
         .ip-addr { font-size: 1.3rem; }
         .scenario { font-size: 0.9rem; }
         .bits { gap: 6px; margin-top: 10px; }
         .bits .octet { gap: 2px; }
         .bits .bit { height: 11px; }
-        .bits-legend { font-size: 0.76rem; }
+        .bits-legend { font-size: 0.84rem; }
         .question { font-size: 1.02rem; margin-bottom: 12px; overflow-wrap: break-word; }
         .answer-label { font-size: 0.9rem; }
         .answer-input { font-size: 1.05rem; min-height: 52px; padding: 11px; }
@@ -677,8 +677,9 @@
 
         /* coluna principal: gabarito e navegação entre módulos */
         .tier-summary { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-        .tier-box { display: flex; align-items: baseline; gap: 10px; text-align: left; padding: 9px 11px; }
+        .tier-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; text-align: left; padding: 9px 11px; min-width: 0; }
         .tier-box .tier-score { margin: 0 0 0 auto; }
+        .tier-box .tier-detail { flex: 1 1 100%; min-width: 0; overflow-wrap: break-word; }
         .filter-btn { min-height: 44px; padding: 8px 11px; font-size: 0.86rem; }
         .gabarito .gab-text { flex-basis: 130px; }
         .module-nav { flex-wrap: wrap; gap: 8px; }
@@ -719,7 +720,7 @@
         .stat:nth-child(3) { border-left: 0; }
         .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
         .stat .value { font-size: 1.25rem; }
-        .stat .label { font-size: 0.66rem; }
+        .stat .label { font-size: 0.72rem; }
         .overall { padding: 12px 14px; }
         .side-actions { margin-bottom: 12px; }
         .ref { padding: 14px 16px; }
@@ -764,7 +765,7 @@
         .stat + .stat { border-left: 1px solid var(--line); }
         .stat:nth-child(n+3) { border-top: 0; }
         .stat .value { font-size: 1.12rem; }
-        .stat .label { font-size: 0.62rem; }
+        .stat .label { font-size: 0.7rem; }
         .side-block { margin-bottom: 12px; }
         .overall { padding: 11px 14px; }
         .overall .overall-note { margin-top: 6px; font-size: 0.8rem; }
@@ -805,7 +806,7 @@
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
       }
       .bit-toggle .bv { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; line-height: 1; }
-      .bit-toggle .bw { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.72rem; }
+      .bit-toggle .bw { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.78rem; }
       .bit-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
       .bit-lab-out { font-size: 1rem; }
       .bit-lab-out .sum { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
@@ -980,7 +981,7 @@
       /* aula visual em tela cheia */
       .aula-backdrop {
         position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink);
-        display: flex; flex-direction: column;
+        display: flex; flex-direction: column; max-width: 100vw; overflow-x: hidden;
       }
       .aula-head {
         display: flex; align-items: center; gap: 12px;
@@ -1036,9 +1037,9 @@
       }
       .aula-foot .btn-ghost, .aula-foot .btn-primary { min-height: 52px; }
       .aula-foot .btn-primary { flex: 1; }
-      .aula-dots { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding: 0 16px 4px; }
+      .aula-dots { display: flex; gap: 0; justify-content: center; flex-wrap: wrap; padding: 0 8px; }
       .aula-dot {
-        width: 26px; height: 26px; min-height: 26px; border-radius: 50%; border: 0;
+        width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 0;
         background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center;
       }
       .aula-dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--host-bit); }
@@ -1109,7 +1110,7 @@
       .abbrev-row .abbrev-step { font-weight: 700; font-size: 0.85rem; color: var(--muted); min-width: 8.5em; }
       .abbrev-row code { font-size: 0.98rem; }
       @media (max-width: 639px) {
-        .alloc-seg { font-size: 0.6rem; min-height: 32px; padding: 2px 1px; letter-spacing: -0.02em; }
+        .alloc-seg { font-size: 0.68rem; min-height: 32px; padding: 2px 1px; letter-spacing: -0.02em; }
         .agg-grid { grid-template-columns: minmax(0, 1fr); }
         .agg-arrow { transform: rotate(90deg); }
         .hextet-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1119,7 +1120,7 @@
       /* celular: coluna principal estreita, componentes em escala menor */
       @media (max-width: 639px) {
         .visual-entry { padding: 11px 12px; gap: 9px; border-radius: 14px; margin-bottom: 12px; }
-        .visual-entry .ve-note { font-size: 0.82rem; line-height: 1.4; }
+        .visual-entry .ve-note { font-size: 0.88rem; line-height: 1.4; }
         .visual-entry .btn-primary { flex: 1 1 100%; min-height: 50px; }
         .figure { padding: 11px; border-radius: 12px; margin: 11px 0; }
         .figure .fig-note { font-size: 0.84rem; }
@@ -1127,9 +1128,9 @@
         .bit-toggle { min-height: 52px; }
         .prefix-explorer .pe-value { font-size: 1.4rem; }
         .pe-grid { grid-template-columns: minmax(0, 1fr); }
-        .range-bar .seg { font-size: 0.68rem; min-height: 30px; }
-        .range-bar .seg.hosts { font-size: 0.74rem; }
-        .range-legend { font-size: 0.8rem; }
+        .range-bar .seg { font-size: 0.76rem; min-height: 30px; }
+        .range-bar .seg.hosts { font-size: 0.82rem; }
+        .range-legend { font-size: 0.86rem; }
         .flow-branches { grid-template-columns: minmax(0, 1fr); }
         .type-grid, .mind-branches, .summary-grid { grid-template-columns: minmax(0, 1fr); }
         .summary-chain .sc-step { flex-basis: 100%; }
@@ -1148,6 +1149,26 @@
       @media (prefers-reduced-motion: reduce) {
         .aula-enter { animation: none; }
         .aula-progress-fill { transition: none; }
+      }
+      button.mind-branch { font: inherit; text-align: left; cursor: pointer; min-height: 44px; width: 100%; }
+      .aula-dot:focus-visible, .mind-branch:focus-visible, .flash-card:focus-visible,
+      .flash-mark:focus-visible, .lab-done:focus-visible, input[type="range"]:focus-visible,
+      .btn-secondary:focus-visible, .btn-primary:focus-visible, .btn-ghost:focus-visible {
+        outline: 3px solid var(--accent); outline-offset: 2px;
+      }
+      .progress-io-note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 10px; }
+      .aula-quiz-score { font-weight: 700; color: var(--accent); }
+      @media print {
+        :root { --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --ink: #000000;
+          --muted: #333333; --line: #999999; --accent: #064a7a; --accent-soft: #ffffff; }
+        body { background: #ffffff; }
+        .topbar-actions, .sidebar, .module-tabs, .lesson-foot, .module-nav,
+        .aula-backdrop, .modal-backdrop, .visual-entry, .actions, .filter-row,
+        .flash-controls, .flash-mark-row, .lab-done, .btn-secondary, .go-questions { display: none !important; }
+        .layout { display: block !important; }
+        .shell { max-width: none; padding: 0; }
+        .card, .figure, .example, .pitfalls { box-shadow: none; break-inside: avoid; }
+        a { color: #000000; text-decoration: none; }
       }
     </style>
   </head>
@@ -1204,7 +1225,12 @@
           <div class="side-actions">
             <button type="button" class="link-btn" id="reset-score">Zerar placar</button>
             <button type="button" class="link-btn danger" id="reset-progress">Reiniciar progresso</button>
+            <button type="button" class="link-btn" id="export-progress">Exportar progresso</button>
+            <button type="button" class="link-btn" id="import-progress">Importar progresso</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden
+              aria-label="Arquivo de progresso exportado do Treino de IPv4" />
           </div>
+          <p class="progress-io-note" id="progress-io-note" aria-live="polite">Exporte para levar o progresso a outro navegador ou aparelho; importe para restaurar aqui.</p>
 
           <div id="ref-slot"></div>
         </aside>
@@ -1323,7 +1349,7 @@
       aria-label="Aula visual do módulo" hidden>
       <div class="aula-head">
         <p class="aula-kicker" id="aula-kicker"></p>
-        <span class="aula-count" id="aula-count"></span>
+        <span class="aula-count" id="aula-count" aria-live="polite"></span>
         <button type="button" class="aula-close" id="aula-close">Fechar ✕</button>
       </div>
       <div class="aula-progress" aria-hidden="true">
@@ -1778,9 +1804,16 @@
                 <li><strong>Broadcast limitado</strong>: <code>255.255.255.255</code> — “todos
                 desta rede”, sem atravessar roteadores. E <code>0.0.0.0</code> significa “ainda
                 não tenho endereço” (é o que um equipamento usa ao pedir um IP ao DHCP).</li>
-                <li><strong>Público</strong>: todo o resto. É roteável na internet e precisa ser
-                único no mundo inteiro — por isso provedores e empresas os recebem de registros
-                oficiais e os tratam como recurso escasso.</li>
+                <li><strong>CGNAT</strong> (<em>Carrier-Grade NAT</em>): <code>100.64.0.0/10</code>
+                (<code>100.64</code> a <code>100.127</code> no 2º octeto). É a faixa que provedores
+                usam entre a casa do cliente e a internet quando faltam endereços públicos —
+                parece público no roteador, mas não é roteável na internet.</li>
+                <li><strong>Documentação</strong>: <code>192.0.2.0/24</code>,
+                <code>198.51.100.0/24</code> e <code>203.0.113.0/24</code> são reservados para
+                exemplos em textos e treinamentos — nunca aparecem numa rede real.</li>
+                <li><strong>Público</strong>: o que sobra fora de todas as faixas especiais acima.
+                É roteável na internet e precisa ser único no mundo inteiro — por isso provedores
+                e empresas os recebem de registros oficiais e os tratam como recurso escasso.</li>
               </ul>
 
               <div class="example">
@@ -1970,7 +2003,7 @@
           {
             id: "vlsm", name: "VLSM", sub: "sub-redes de tamanhos variados",
             title: "VLSM — máscaras de tamanho variável",
-            goal: "Atender demandas diferentes (uma LAN de 50 hosts, outra de 10, um link de 2) a partir de um único bloco, sem desperdiçar endereços.",
+            goal: "Atender demandas diferentes (uma rede local — LAN, de Local Area Network — de 50 hosts, outra de 10, um link de 2) a partir de um único bloco, sem desperdiçar endereços.",
             lesson: `
               <h3>O desperdício das sub-redes iguais</h3>
               <p>No módulo anterior, todas as sub-redes tinham o mesmo tamanho. Isso funciona
@@ -2035,7 +2068,7 @@
 
               <div class="example">
                 <h4>Exemplo resolvido completo: fatiar 192.168.1.0/24</h4>
-                <p>Demandas: Vendas 50 hosts, Suporte 25, Financeiro 10 e um link WAN de 2.</p>
+                <p>Demandas: Vendas 50 hosts, Suporte 25, Financeiro 10 e um link WAN (<em>Wide Area Network</em>, rede de longa distância entre sites) de 2.</p>
                 <ol class="steps">
                   <li>Ordenando da maior para a menor: 50, 25, 10, 2. Blocos: 64 (/26), 32 (/27), 16 (/28) e 4 (/30).</li>
                   <li>Vendas: <code>192.168.1.0/26</code> — faixa .0 até .63, hosts .1–.62, máscara <code>255.255.255.192</code>.</li>
@@ -2071,7 +2104,7 @@
                 entregar um /26 (62 hosts) pode significar renumerar em meses. Às vezes vale
                 “desperdiçar” um pouco hoje para não migrar amanhã — VLSM é eficiência, não avareza.</li>
                 <li><strong>Documentação:</strong> todo plano VLSM vira uma tabela (departamento,
-                rede/prefixo, faixa, gateway, broadcast) guardada numa planilha ou sistema de IPAM.
+                rede/prefixo, faixa, gateway, broadcast) guardada numa planilha ou sistema de IPAM (<em>IP Address Management</em>, gestão de endereços IP).
                 Sem documentação, ninguém sabe quais endereços estão livres — e endereços
                 “perdidos” são o desperdício mais comum em redes reais.</li>
                 <li><strong>VLANs:</strong> na prática, cada sub-rede costuma corresponder a uma
@@ -2206,8 +2239,10 @@
                 significa “qualquer destino” — prefixo zero, nenhum bit precisa coincidir. É a
                 rota que sua casa usa para a internet: tudo que não é da rede local vai para o
                 provedor. Só é usada quando nenhuma outra rota combina, justamente por ser a menos específica.</li>
-                <li><strong>Onde aparece:</strong> protocolos de roteamento como OSPF e EIGRP
-                permitem resumir nas bordas de áreas e domínios; no BGP, provedores agregam os
+                <li><strong>Onde aparece:</strong> protocolos de roteamento como OSPF
+                (<em>Open Shortest Path First</em>) e EIGRP (<em>Enhanced Interior Gateway
+                Routing Protocol</em>) permitem resumir nas bordas de áreas e domínios; no BGP
+                (<em>Border Gateway Protocol</em>), provedores agregam os
                 blocos dos clientes. Em todos os casos, a conta é a mesma que você está treinando aqui.</li>
               </ul>
 
@@ -2302,14 +2337,18 @@
                 <code>2</code> ou <code>3</code>): o endereço público e roteável na internet,
                 equivalente ao IPv4 público. Atenção: <code>2001:db8::/32</code> é reservado para
                 <strong>documentação e exemplos</strong> — é o que usamos neste treino, como o
-                “192.0.2.x” dos exemplos de IPv4.</li>
+                “192.0.2.x” dos exemplos de IPv4. Repare: <code>2001:db8::/32</code> fica
+                <strong>dentro</strong> de <code>2000::/3</code>; a classificação mais específica
+                (documentação) é a que vale, e ele não é um endereço real de internet.</li>
                 <li><strong>Link-local</strong> (<code>fe80::/10</code>, na prática começa com
                 <code>fe80:</code>): válido só dentro do enlace local (a mesma rede física), nunca
                 atravessa roteador. <strong>Toda</strong> interface IPv6 tem um, gerado
                 automaticamente — é com ele que os equipamentos conversam com o roteador da rede
                 local antes mesmo de terem endereço global.</li>
-                <li><strong>Unique local</strong> (<code>fc00::/7</code>, na prática
-                <code>fd</code>): o “privado” do IPv6, para redes internas sem rota para a internet.</li>
+                <li><strong>Unique local</strong> (<code>fc00::/7</code>; na prática, sempre
+                <code>fd</code>, que é a metade definida para uso local — a metade
+                <code>fc</code> não é usada): o “privado” do IPv6, para redes internas sem rota
+                para a internet.</li>
                 <li><strong>Multicast</strong> (<code>ff00::/8</code>, começa com
                 <code>ff</code>): um para muitos. Como não há broadcast, é o multicast que faz
                 esse papel: <code>ff02::1</code> alcança todos os nós da rede local e
@@ -2355,8 +2394,9 @@
               e cada host completa os 64 bits finais sozinho. Isso é o <strong>SLAAC</strong>
               (<em>Stateless Address Autoconfiguration</em>). Também existe DHCPv6, mas o SLAAC é
               o comportamento padrão na maioria das redes.</p>
-              <p>Historicamente, os 64 bits finais eram derivados do endereço MAC pelo método
-              <strong>EUI-64</strong>: parte-se o MAC no meio, insere-se <code>ff:fe</code> e
+              <p>Historicamente, os 64 bits finais eram derivados do endereço MAC
+              (<em>Media Access Control</em>, o endereço físico da placa de rede) pelo método
+              <strong>EUI-64</strong> (<em>Extended Unique Identifier</em> de 64 bits): parte-se o MAC no meio, insere-se <code>ff:fe</code> e
               inverte-se o 7º bit do primeiro byte. Hoje, por privacidade, os sistemas costumam
               gerar identificadores aleatórios e temporários — mas o EUI-64 continua sendo a base
               para entender endereços link-local e aparece em qualquer material de fundamentos.</p>
@@ -2397,7 +2437,7 @@
               '<th scope="col">Começa com</th><th scope="col">Prefixo</th></tr></thead><tbody>' +
               "<tr><td>Global unicast</td><td>2 ou 3</td><td>2000::/3</td></tr>" +
               "<tr><td>Link-local</td><td>fe80</td><td>fe80::/10</td></tr>" +
-              "<tr><td>Unique local</td><td>fc / fd</td><td>fc00::/7</td></tr>" +
+              "<tr><td>Unique local</td><td>fd (prática)</td><td>fc00::/7</td></tr>" +
               "<tr><td>Multicast</td><td>ff</td><td>ff00::/8</td></tr>" +
               "<tr><td>Loopback</td><td>::1</td><td>::1/128</td></tr>" +
               "</tbody></table></div>" +
@@ -2779,7 +2819,7 @@
                     }).join("; ") + ".",
                 '<span class="answer-line">' + faixaTarget.label + ": <code>" + faixaAnswer + "</code></span>"
               ],
-              hint: "Privado = 10, 172.16–31 ou 192.168; loopback = 127; APIPA = 169.254; multicast = 224–239 no 1º octeto; o resto é público.",
+              hint: "Privado = 10, 172.16–31 ou 192.168; loopback = 127; APIPA = 169.254; multicast = 224–239 no 1º octeto; CGNAT = 100.64–127; documentação = 192.0.2, 198.51.100, 203.0.113; fora das faixas especiais é público.",
               diagnose: function (user) {
                 var chosenEntry = faixaEntries.filter(function (e) { return e.addr === user; })[0];
                 return chosenEntry
@@ -3738,10 +3778,25 @@
               kind === "prefixoMinimoSubredes" || kind === "ultimaSubrede" ||
               kind === "restricaoDupla") {
             if (kind === "restricaoDupla") {
-              var duplaSets = [[6, 20], [10, 12], [3, 50], [12, 5], [5, 25], [20, 10], [7, 14]];
-              var dupla = pick(duplaSets);
-              var duplaBorrow = Math.ceil(Math.log2(dupla[0]));
-              var duplaPrefix = 24 + duplaBorrow;
+              var duplaSets = [[6, 20], [10, 12], [3, 50], [12, 5], [5, 25], [14, 10], [7, 14]];
+              /* valida as DUAS restrições juntas antes de gerar: só entra
+                 conjunto para o qual existe prefixo com sub-redes E hosts
+                 suficientes dentro do /24 (ex.: 20 sub-redes com 10 hosts
+                 é impossível — /28 dá 16 sub-redes, /29 só 6 hosts) */
+              var duplaViaveis = duplaSets.filter(function (set) {
+                for (var p = 24; p <= 30; p++) {
+                  if (Math.pow(2, p - 24) >= set[0] &&
+                      Math.pow(2, 32 - p) - 2 >= set[1]) return true;
+                }
+                return false;
+              });
+              var dupla = pick(duplaViaveis);
+              var duplaPrefix = 30;
+              for (var dp = 24; dp <= 30; dp++) {
+                if (Math.pow(2, dp - 24) >= dupla[0] &&
+                    Math.pow(2, 32 - dp) - 2 >= dupla[1]) { duplaPrefix = dp; break; }
+              }
+              var duplaBorrow = duplaPrefix - 24;
               var duplaHosts = Math.pow(2, 32 - duplaPrefix) - 2;
               return {
                 chip: "Duas restrições", display: bigDisplay("192.168.1.0" +
@@ -6059,17 +6114,22 @@
                 { label: "link-local", addr: "fe80::1a2b:3c4d:5e6f",
                   why: "começa com fe80, válido só no enlace local" },
                 { label: "unique local", addr: "fd12:3456:1::1",
-                  why: "começa com fd (fc00::/7), o “privado” do IPv6" },
+                  why: "começa com fd (metade prática de fc00::/7), o “privado” do IPv6" },
                 { label: "multicast", addr: "ff02::1",
                   why: "começa com ff, um para muitos (todos os nós do enlace)" },
                 { label: "loopback", addr: "::1",
                   why: "é o ::1, o próprio equipamento" },
                 { label: "de documentação", addr: "2001:db8:abcd::1",
-                  why: "começa com 2001:db8, reservado para exemplos" }
+                  why: "começa com 2001:db8, reservado para exemplos (fica dentro de 2000::/3, mas a classificação específica é documentação)" }
               ];
               var faixa6Target = faixa6Pools[((variant || 0) + (seed || 0)) % faixa6Pools.length];
               var faixa6Others = shuffle(faixa6Pools.filter(function (p) {
-                return p !== faixa6Target;
+                if (p === faixa6Target) return false;
+                /* 2001:db8::/32 está dentro do global unicast: como distrator
+                   de "global unicast" haveria duas respostas defensáveis */
+                if (faixa6Target.label === "global unicast" &&
+                    p.label === "de documentação") return false;
+                return true;
               })).slice(0, 3);
               var faixa6Entries = shuffle([faixa6Target].concat(faixa6Others));
               return {
@@ -6090,7 +6150,7 @@
                   '<span class="answer-line">' + faixa6Target.label + ": <code>" +
                     faixa6Target.addr + "</code></span>"
                 ],
-                hint: "2/3 = global; fe80 = link-local; fc/fd = unique local; ff = multicast; ::1 = loopback; 2001:db8 = documentação.",
+                hint: "2/3 = global (mas 2001:db8 = documentação, classificação mais específica); fe80 = link-local; fd = unique local; ff = multicast; ::1 = loopback.",
                 diagnose: function (user) {
                   var chosen6 = faixa6Entries.filter(function (e) { return e.addr === user; })[0];
                   return chosen6
@@ -6376,21 +6436,21 @@
                 why: "começa com 2 (faixa 2000::/3), o endereço público/roteável do IPv6" },
               { label: "Link-local", make: function () { return [0xfe80, 0, 0, 0, 0x0202, 0xb3ff, 0xfe1e, randInt(1, 0xff)]; },
                 why: "começa com fe80 (fe80::/10): válido só no enlace local, toda interface tem um" },
-              { label: "Unique local", make: function () { return [pick([0xfd00, 0xfd12, 0xfc00]), randInt(0, 0xffff), 1, 0, 0, 0, 0, 1]; },
-                why: "começa com fd/fc (fc00::/7): é o “privado” do IPv6" },
+              { label: "Unique local", make: function () { return [pick([0xfd00, 0xfd12, 0xfdab]), randInt(0, 0xffff), 1, 0, 0, 0, 0, 1]; },
+                why: "começa com fd (metade prática de fc00::/7; a metade fc não é usada): é o “privado” do IPv6" },
               { label: "Multicast", make: function () { return [0xff02, 0, 0, 0, 0, 0, 0, pick([1, 2, 0x1a])]; },
                 why: "começa com ff (ff00::/8): um para muitos — é ele que faz o papel do broadcast" },
               { label: "Loopback", make: function () { return [0, 0, 0, 0, 0, 0, 0, 1]; },
                 why: "é o ::1, o próprio equipamento" },
               { label: "Documentação", make: function () { return [0x2001, 0x0db8, randInt(0, 0xffff), 0, 0, 0, 0, 1]; },
-                why: "começa com 2001:db8, a faixa reservada para documentação e exemplos — não é um endereço real de internet" }
+                why: "começa com 2001:db8, a faixa reservada para documentação e exemplos — fica dentro de 2000::/3, mas a classificação mais específica é documentação e não é um endereço real de internet" }
             ];
             var chosen = pick(pools);
             var addrGroups = chosen.make();
             var addr = canonicalIPv6(addrGroups);
             return {
               chip: "Tipo de endereço", display: bigDisplay(addr), bitsPrefix: null,
-              question: "Que tipo de endereço IPv6 é esse?",
+              question: "Qual é a classificação mais específica desse endereço IPv6?",
               mode: "choice",
               choices: pools.map(function (p) { return p.label; }),
               answer: chosen.label,
@@ -6398,7 +6458,7 @@
                 "Olhe o começo: <code>" + addr + "</code> " + chosen.why + ".",
                 '<span class="answer-line">Tipo: <code>' + chosen.label + "</code></span>"
               ],
-              hint: "2/3 = global; fe80 = link-local; fc/fd = unique local; ff = multicast; ::1 = loopback.",
+              hint: "2/3 = global (mas 2001:db8 = documentação, mais específico); fe80 = link-local; fd = unique local; ff = multicast; ::1 = loopback.",
               diagnose: function (user) {
                 return "Não é " + user.toLowerCase() + ". Aqui o endereço " + chosen.why +
                   ". Os começos que confundem: <code>fe80</code> (link-local), <code>fd</code> " +
@@ -6474,7 +6534,7 @@
               question: kind === "nextSubnet"
                 ? "Qual é a próxima sub-rede /64 depois dessa?"
                 : "Qual é o endereço de rede da sub-rede /64 número " + subnetId +
-                  " (decimal " + subnetId + " = hex " + subnetId.toString(16) + ") desse bloco /48?",
+                  " (número em decimal) desse bloco /48?",
               format: "(ex.: 2001:db8:abcd:5::)", parseKind: "ipv6any",
               answer: answerAddr,
               steps: [
@@ -6773,7 +6833,8 @@
         /* ================= estado e interface ================= */
         function freshProgress() {
           return { index: 0, results: [], finished: false, currentEx: null, recorded: false, tries: 0,
-            seed: Math.floor(Math.random() * 997), seen: [] };
+            seed: Math.floor(Math.random() * 997), seen: [],
+            lastDiagnosis: null, lastUserAnswer: null, selectedChoice: null };
         }
         var state = {
           moduleIndex: 0,
@@ -6803,7 +6864,8 @@
          "confirm-text", "confirm-cancel", "confirm-ok",
          "visual-entry", "module-closing", "after-gabarito", "aula-visual",
          "aula-kicker", "aula-count", "aula-progress-fill", "aula-body",
-         "aula-dots", "aula-prev", "aula-next", "aula-close"
+         "aula-dots", "aula-prev", "aula-next", "aula-close",
+         "export-progress", "import-progress", "import-file", "progress-io-note"
         ].forEach(function (id) {
           els[id.replace(/-([a-z])/g, function (m, ch) { return ch.toUpperCase(); })] =
             document.getElementById(id);
@@ -6829,17 +6891,80 @@
         }
 
         /* Persistência local: progresso, resultados e placar sobrevivem ao
-           recarregar a página. A questão atual é salva sem a função de
-           diagnóstico (funções não serializam); ao voltar, ela é a mesma,
-           e um eventual erro usa o diagnóstico genérico + dica. */
+           recarregar a página. A questão atual é salva inteira (inclusive o
+           modo texto, que antes se perdia na serialização e fazia a questão
+           ser regenerada mantendo a tentativa gasta) junto com o diagnóstico
+           específico do erro, para a retomada ser exata. */
         var STORAGE_KEY = "treino-ipv4-progress-v1";
         var THEME_KEY = "treino-ipv4-theme";
         function serializeEx(ex) {
           if (!ex) return null;
-          return { chip: ex.chip, display: ex.display, bitsPrefix: ex.bitsPrefix,
-            question: ex.question, mode: ex.mode, choices: ex.choices || null,
-            answer: ex.answer, steps: ex.steps, hint: ex.hint,
+          return { chip: ex.chip, display: ex.display,
+            bitsPrefix: ex.bitsPrefix == null ? null : ex.bitsPrefix,
+            question: ex.question, mode: ex.mode === "choice" ? "choice" : "text",
+            choices: ex.mode === "choice" ? ex.choices : null,
+            answer: String(ex.answer), steps: ex.steps, hint: ex.hint,
             format: ex.format || null, parseKind: ex.parseKind || null };
+        }
+        function escapeHtml(text) {
+          return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        /* HTML salvo (display, passos, diagnóstico) só volta à página com
+           tags e atributos de uma lista permitida: um arquivo de progresso
+           adulterado não executa script ao ser importado */
+        function sanitizeHtml(html) {
+          var allowed = { CODE: 1, STRONG: 1, EM: 1, SPAN: 1, DIV: 1, P: 1,
+            UL: 1, OL: 1, LI: 1, SUP: 1, BR: 1, H4: 1, H5: 1 };
+          var template = document.createElement("template");
+          template.innerHTML = String(html);
+          var walk = function (node) {
+            Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+              if (child.nodeType === 1) {
+                if (!allowed[child.tagName]) {
+                  child.replaceWith(document.createTextNode(child.textContent));
+                  return;
+                }
+                Array.prototype.slice.call(child.attributes).forEach(function (attr) {
+                  if (attr.name !== "class" ||
+                      !/^[a-zA-Z0-9 _-]+$/.test(attr.value)) {
+                    child.removeAttribute(attr.name);
+                  }
+                });
+                walk(child);
+              } else if (child.nodeType !== 3) {
+                child.remove();
+              }
+            });
+          };
+          walk(template.content);
+          return template.innerHTML;
+        }
+        function validSavedEx(ex) {
+          if (!ex || typeof ex !== "object") return null;
+          /* estados antigos salvavam questão de texto sem o campo mode */
+          var mode = ex.mode === "choice" ? "choice" : "text";
+          if (typeof ex.question !== "string" || !ex.question ||
+              typeof ex.answer !== "string" || !ex.answer ||
+              typeof ex.display !== "string" || typeof ex.chip !== "string" ||
+              typeof ex.hint !== "string" || !Array.isArray(ex.steps) ||
+              !ex.steps.length ||
+              !ex.steps.every(function (x) { return typeof x === "string"; })) return null;
+          var parseKinds = ["number", "binary", "hex", "ip", "cidr", "ipv6canonical",
+            "ipv6full", "ipv6any", "hextets4"];
+          if (mode === "text" && parseKinds.indexOf(ex.parseKind) === -1) return null;
+          if (mode === "choice" && (!Array.isArray(ex.choices) || ex.choices.length < 2 ||
+              !ex.choices.every(function (x) { return typeof x === "string"; }) ||
+              ex.choices.indexOf(ex.answer) === -1)) return null;
+          return { chip: ex.chip, display: sanitizeHtml(ex.display),
+            bitsPrefix: typeof ex.bitsPrefix === "number" && isFinite(ex.bitsPrefix)
+              ? Math.max(0, Math.min(32, Math.floor(ex.bitsPrefix))) : null,
+            question: ex.question, mode: mode,
+            choices: mode === "choice" ? ex.choices.slice() : null,
+            answer: ex.answer, steps: ex.steps.map(sanitizeHtml),
+            hint: sanitizeHtml(ex.hint),
+            format: typeof ex.format === "string" ? ex.format : null,
+            parseKind: mode === "text" ? ex.parseKind : null };
         }
         function saveState() {
           try {
@@ -6851,6 +6976,9 @@
               data.progress[m.id] = { index: prog.index, results: prog.results,
                 finished: prog.finished, tries: prog.tries, seed: prog.seed,
                 seen: prog.seen, recorded: prog.recorded,
+                lastDiagnosis: prog.lastDiagnosis || null,
+                lastUserAnswer: prog.lastUserAnswer || null,
+                selectedChoice: prog.selectedChoice || null,
                 currentEx: serializeEx(prog.currentEx) };
             });
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -6863,8 +6991,8 @@
             if (!raw) return;
             data = JSON.parse(raw);
           } catch (e) { return; }
-          if (!data || data.v !== 1) return;
-          if (typeof data.moduleIndex === "number") {
+          if (!data || typeof data !== "object" || data.v !== 1) return;
+          if (typeof data.moduleIndex === "number" && isFinite(data.moduleIndex)) {
             state.moduleIndex = Math.max(0, Math.min(MODULES.length - 1,
               Math.floor(data.moduleIndex)));
           }
@@ -6874,35 +7002,56 @@
               state[key] = Math.floor(data[key]);
             }
           });
-          if (!data.progress) return;
+          if (!data.progress || typeof data.progress !== "object") return;
           MODULES.forEach(function (m) {
             var saved = data.progress[m.id];
             if (!saved || typeof saved !== "object") return;
             var prog = state.progress[m.id];
-            if (typeof saved.index === "number") {
+            if (typeof saved.index === "number" && isFinite(saved.index)) {
               prog.index = Math.max(0, Math.min(50, Math.floor(saved.index)));
             }
             if (Array.isArray(saved.results)) {
               prog.results = saved.results.filter(function (r) {
                 return r && (r.status === "certo" || r.status === "errado" ||
-                  r.status === "pulado") && Array.isArray(r.steps);
-              }).slice(0, 50);
+                  r.status === "pulado") && Array.isArray(r.steps) &&
+                  r.steps.every(function (x) { return typeof x === "string"; }) &&
+                  typeof r.chip === "string" && typeof r.answer === "string" &&
+                  typeof r.question === "string" && typeof r.tier === "string";
+              }).slice(0, 50).map(function (r) {
+                return { chip: r.chip, answer: r.answer, status: r.status,
+                  tier: r.tier, question: r.question,
+                  steps: r.steps.map(sanitizeHtml) };
+              });
             }
             prog.finished = saved.finished === true || prog.index >= 50;
-            if (typeof saved.tries === "number") {
+            if (typeof saved.tries === "number" && isFinite(saved.tries)) {
               prog.tries = Math.max(0, Math.min(2, Math.floor(saved.tries)));
             }
-            if (typeof saved.seed === "number") prog.seed = saved.seed;
+            if (typeof saved.seed === "number" && isFinite(saved.seed)) {
+              prog.seed = Math.floor(saved.seed);
+            }
             if (Array.isArray(saved.seen)) {
               prog.seen = saved.seen.filter(function (x) {
                 return typeof x === "string";
               }).slice(0, 60);
             }
             prog.recorded = saved.recorded === true;
-            var ex = saved.currentEx;
-            prog.currentEx = (ex && typeof ex.question === "string" &&
-              typeof ex.answer === "string" &&
-              (ex.mode === "choice" || ex.mode === "text")) ? ex : null;
+            prog.lastDiagnosis = typeof saved.lastDiagnosis === "string"
+              ? sanitizeHtml(saved.lastDiagnosis) : null;
+            prog.lastUserAnswer = typeof saved.lastUserAnswer === "string"
+              ? saved.lastUserAnswer : null;
+            prog.selectedChoice = typeof saved.selectedChoice === "string"
+              ? saved.selectedChoice : null;
+            prog.currentEx = validSavedEx(saved.currentEx);
+            if (!prog.currentEx && !prog.finished) {
+              /* sem questão restaurável, nenhuma tentativa fica gasta
+                 sobre uma questão nova gerada na retomada */
+              prog.tries = 0;
+              prog.recorded = false;
+              prog.lastDiagnosis = null;
+              prog.lastUserAnswer = null;
+              prog.selectedChoice = null;
+            }
           });
         }
 
@@ -7061,12 +7210,32 @@
           var box = el.closest("p, li, .alloc, .answer-line, .formula, .method, .feedback, .figure, .type-card, .flow-branch, .summary-box, .pe-cell, .lab-step, .case-item, .mind-branch, .aula-slide, .card");
           return box ? contentWidth(box) : contentWidth(document.body);
         }
+        var measureCtx = null;
         function textWidth(el) {
-          var range = document.createRange();
-          range.selectNodeContents(el);
-          var width = range.getBoundingClientRect().width;
-          if (range.detach) range.detach();
-          return width;
+          /* mede pelo canvas com a fonte computada: evita forçar layout
+             com Range a cada valor (a medição antiga era o gargalo) */
+          try {
+            if (!measureCtx) {
+              measureCtx = document.createElement("canvas").getContext("2d");
+            }
+            var cs = window.getComputedStyle(el);
+            var family = cs.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+            measureCtx.font = cs.fontWeight + " " + cs.fontSize + " '" + family +
+              "', ui-monospace, monospace";
+            if (measureCtx.font.indexOf(cs.fontSize) === -1) {
+              throw new Error("fonte de medição inválida");
+            }
+            var spacing = parseFloat(cs.letterSpacing) || 0;
+            /* margem de segurança: fonte de reserva pode ser mais larga */
+            return measureCtx.measureText(el.textContent).width * 1.05 +
+              spacing * el.textContent.length + 2;
+          } catch (e) {
+            var range = document.createRange();
+            range.selectNodeContents(el);
+            var width = range.getBoundingClientRect().width;
+            if (range.detach) range.detach();
+            return width;
+          }
         }
         function fitTables() {
           document.querySelectorAll("table").forEach(function (table) {
@@ -7095,7 +7264,8 @@
           document.querySelectorAll(".ip-addr, code, .mono, .choice-btn.val")
             .forEach(function (el) {
               if (el.closest("td")) return; /* na tabela quem ajusta é fitTables */
-              if (el.tagName === "CODE" && !isValueText(el.textContent)) return;
+              if (el.tagName === "CODE" && !isValueText(el.textContent) &&
+                  el.textContent.trim().length < 16) return;
               if (!el.getClientRects().length) return; /* escondido: ajusta quando aparecer */
               el.style.fontSize = "";
               candidates.push(el);
@@ -7113,6 +7283,20 @@
             if (job.width > job.available + 0.5 && job.available > 0) {
               job.el.style.fontSize =
                 Math.max(4.5, Math.floor(job.base * job.available / job.width * 10) / 10) + "px";
+            }
+          });
+          /* conferência final no layout real: nenhum valor pode passar da
+             borda da tela (fonte de reserva, indentação de lista etc.) */
+          var limitRight = document.documentElement.clientWidth - 4;
+          candidates.forEach(function (el) {
+            var rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.right > limitRight && rect.left < limitRight) {
+              var current = parseFloat(window.getComputedStyle(el).fontSize);
+              var scale = (limitRight - rect.left) / rect.width;
+              if (scale < 1) {
+                el.style.fontSize = Math.max(4.5,
+                  Math.floor(current * scale * 10) / 10) + "px";
+              }
             }
           });
           fitAnswerInput();
@@ -7217,23 +7401,58 @@
            O estado novo (flashcards e laboratório) fica em chave própria,
            sem tocar no progresso das 250 questões. */
         var VISUAL_KEY = "treino-ipv4-visual-v1";
-        var visualState = { flash: {}, lab: {} };
+        var visualState = { flash: {}, lab: {}, quiz: {} };
+        function sanitizeVisual(raw) {
+          var clean = { flash: {}, lab: {}, quiz: {} };
+          if (!raw || typeof raw !== "object") return clean;
+          MODULES.forEach(function (m) {
+            var f = raw.flash && raw.flash[m.id];
+            if (f && typeof f === "object") {
+              var marks = {};
+              if (f.marks && typeof f.marks === "object") {
+                Object.keys(f.marks).forEach(function (k) {
+                  if (/^\d+$/.test(k) && (f.marks[k] === "know" || f.marks[k] === "review")) {
+                    marks[k] = f.marks[k];
+                  }
+                });
+              }
+              clean.flash[m.id] = {
+                index: typeof f.index === "number" && isFinite(f.index)
+                  ? Math.max(0, Math.floor(f.index)) : 0,
+                marks: marks };
+            }
+            var l = raw.lab && raw.lab[m.id];
+            if (l && typeof l === "object" && l.done && typeof l.done === "object") {
+              var done = {};
+              Object.keys(l.done).forEach(function (k) {
+                if (/^\d+$/.test(k)) done[k] = l.done[k] === true;
+              });
+              clean.lab[m.id] = { done: done };
+            }
+            var q = raw.quiz && raw.quiz[m.id];
+            if (q && typeof q === "object") {
+              var answers = {};
+              Object.keys(q).forEach(function (k) {
+                if (/^\d+-\d+$/.test(k) && typeof q[k] === "number" &&
+                    isFinite(q[k]) && q[k] >= 0 && q[k] <= 9) {
+                  answers[k] = Math.floor(q[k]);
+                }
+              });
+              clean.quiz[m.id] = answers;
+            }
+          });
+          return clean;
+        }
         try {
           var rawVisual = window.localStorage.getItem(VISUAL_KEY);
-          if (rawVisual) {
-            var parsedVisual = JSON.parse(rawVisual);
-            if (parsedVisual && typeof parsedVisual === "object") {
-              if (parsedVisual.flash) visualState.flash = parsedVisual.flash;
-              if (parsedVisual.lab) visualState.lab = parsedVisual.lab;
-            }
-          }
+          if (rawVisual) visualState = sanitizeVisual(JSON.parse(rawVisual));
         } catch (e) { /* sem armazenamento: estado só nesta sessão */ }
         function saveVisualState() {
           try { window.localStorage.setItem(VISUAL_KEY, JSON.stringify(visualState)); }
           catch (e) { /* segue sem salvar */ }
         }
         function clearVisualState() {
-          visualState = { flash: {}, lab: {} };
+          visualState = { flash: {}, lab: {}, quiz: {} };
           try { window.localStorage.removeItem(VISUAL_KEY); } catch (e) { /* idem */ }
           renderVisualModule(currentModule());
           if (currentProgress().finished) renderAfterGabarito(currentModule());
@@ -7436,7 +7655,11 @@
              "Autoconfiguração quando o DHCP não responde. Sintoma clássico de falha de DHCP."],
             ["dot-multicast", "Multicast", ["224.0.0.0", "239.255.255.255"],
              "Um emissor para muitos receptores interessados (classe D histórica)."],
-            ["dot-publico", "Público", ["todo o resto"],
+            ["dot-publico", "CGNAT do provedor", ["100.64.0.0/10"],
+             "Faixa do provedor entre a casa e a internet (100.64–100.127). Não é roteável na internet."],
+            ["dot-publico", "Documentação", ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"],
+             "Reservados para exemplos em textos e treinamentos; nunca numa rede real."],
+            ["dot-publico", "Público", ["demais casos"],
              "Roteável na internet e único no mundo. Recurso escasso, distribuído por registros oficiais."],
             ["dot-apipa", "Broadcast limitado", ["255.255.255.255"],
              "“Todos desta rede”, sem atravessar roteadores. E 0.0.0.0 é “ainda sem endereço”."]
@@ -7447,7 +7670,9 @@
             '<div class="type-grid">' + types.map(function (t) {
               return '<div class="type-card"><p class="type-name"><span class="type-dot ' + t[0] +
                 '"></span>' + t[1] + '</p><span class="type-range">' +
-                t[2].map(function (r) { return "<code>" + r + "</code>"; }).join(" · ") +
+                t[2].map(function (r) {
+                  return isValueText(r) ? "<code>" + r + "</code>" : "<span>" + r + "</span>";
+                }).join(" · ") +
                 "</span><p>" + t[3] + "</p></div>";
             }).join("") + "</div></div>";
         }
@@ -8084,11 +8309,11 @@
         function v6TypeGridHtml() {
           var types = [
             ["dot-privado", "Global unicast", ["2000::/3", "2 ou 3"],
-             "O endereço público e roteável na internet. 2001:db8::/32 é reservado para documentação e exemplos."],
+             "O endereço público e roteável na internet. Dentro dele, 2001:db8::/32 é reservado para documentação e exemplos — classificação mais específica, não é endereço real."],
             ["dot-loopback", "Link-local", ["fe80::/10", "fe80:"],
              "Válido só no enlace local, nunca atravessa roteador. Toda interface IPv6 tem um, gerado automaticamente."],
-            ["dot-multicast", "Unique local", ["fc00::/7", "fd"],
-             "O “privado” do IPv6: redes internas sem rota para a internet."],
+            ["dot-multicast", "Unique local", ["fc00::/7", "fd na prática"],
+             "O “privado” do IPv6: redes internas sem rota para a internet. A metade fc não é usada."],
             ["dot-multicast", "Multicast", ["ff00::/8", "ff"],
              "Um para muitos — sem broadcast, é ele que faz esse papel: ff02::1 alcança todos os nós locais."],
             ["dot-loopback", "Loopback", ["::1"],
@@ -8104,7 +8329,9 @@
             '<div class="type-grid">' + types.map(function (t) {
               return '<div class="type-card"><p class="type-name"><span class="type-dot ' + t[0] +
                 '"></span>' + t[1] + '</p><span class="type-range">' +
-                t[2].map(function (r) { return "<code>" + r + "</code>"; }).join(" · ") +
+                t[2].map(function (r) {
+                  return isValueText(r) ? "<code>" + r + "</code>" : "<span>" + r + "</span>";
+                }).join(" · ") +
                 "</span><p>" + t[3] + "</p></div>";
             }).join("") + "</div></div>";
         }
@@ -8425,9 +8652,10 @@
                   '<p>Exceções: no <code>/31</code> (RFC 3021, enlace ponto a ponto) os 2 endereços são ' +
                   'utilizáveis; no <code>/32</code> existe 1 único endereço, a rota de host. ' +
                   'A barra abaixo mostra a faixa de um <code>/26</code>:</p>' },
-              { kicker: "Desenvolvimento visual", title: "Tipos de endereço",
+              { kicker: "Desenvolvimento visual", title: "Tipos de endereço", figure: typeGridHtml,
                 html: '<p>Nem todo IPv4 pode ir para a internet. Reconhecer o tipo pelo começo é o primeiro ' +
-                  'passo de qualquer diagnóstico:</p>' },
+                  'passo de qualquer diagnóstico — incluindo o CGNAT do provedor e as faixas de ' +
+                  'documentação, que parecem públicos mas não são:</p>' },
               { kicker: "Erros frequentes", title: "Pegadinhas deste módulo",
                 html: '<div class="pitfalls"><h4>Evite estas cinco</h4><ul>' +
                   '<li>Esquecer o <strong>− 2</strong> na conta de hosts.</li>' +
@@ -9609,7 +9837,8 @@
             '<button type="button" class="btn-ghost" data-flash-prev>← Anterior</button>' +
             '<button type="button" class="btn-ghost" data-flash-next>Próximo →</button>' +
             '<button type="button" class="btn-secondary" data-flash-shuffle>Embaralhar</button>' +
-            '<span class="flash-count" data-flash-count></span></div>' +
+            '<button type="button" class="btn-secondary" data-flash-queue aria-pressed="false">Revisar marcados</button>' +
+            '<span class="flash-count" data-flash-count aria-live="polite"></span></div>' +
             '<p class="flash-progress-note" data-flash-note></p></div>';
         }
         function wireFlashcards(m, visual) {
@@ -9619,6 +9848,12 @@
           var st = flashState(m);
           if (st.index < 0 || st.index >= cards.length) st.index = 0;
           var flipped = false;
+          var queueMode = false;
+          function reviewQueue() {
+            return Object.keys(st.marks).filter(function (k) {
+              return st.marks[k] === "review";
+            }).map(Number).sort(function (a, b) { return a - b; });
+          }
           var cardBtn = root.querySelector("[data-flash-card]");
           function render() {
             var card = cards[st.index];
@@ -9639,14 +9874,28 @@
             });
             root.querySelector("[data-flash-note]").textContent =
               know + " marcados como “já sei”, " + review + " para revisar, " +
-              (cards.length - know - review) + " ainda sem marca. As marcas ficam salvas neste navegador.";
+              (cards.length - know - review) + " ainda sem marca. As marcas ficam salvas neste navegador." +
+              (queueMode ? " Fila de revisão ativa: Anterior/Próximo percorrem só os marcados." : "");
+            var queueBtn = root.querySelector("[data-flash-queue]");
+            queueBtn.textContent = queueMode
+              ? "Sair da fila de revisão" : "Revisar marcados (" + review + ")";
+            queueBtn.setAttribute("aria-pressed", String(queueMode));
+            queueBtn.disabled = !queueMode && review === 0;
             root.querySelectorAll("[data-flash-mark]").forEach(function (btn) {
               btn.setAttribute("aria-pressed",
                 String(st.marks[st.index] === btn.getAttribute("data-flash-mark")));
             });
           }
           function go(delta) {
-            st.index = (st.index + delta + cards.length) % cards.length;
+            if (queueMode) {
+              var queue = reviewQueue();
+              if (!queue.length) { queueMode = false; render(); return; }
+              var pos = queue.indexOf(st.index);
+              pos = pos === -1 ? 0 : (pos + delta + queue.length) % queue.length;
+              st.index = queue[pos];
+            } else {
+              st.index = (st.index + delta + cards.length) % cards.length;
+            }
             flipped = false;
             saveVisualState();
             render();
@@ -9664,12 +9913,32 @@
             saveVisualState();
             render();
           });
+          root.querySelector("[data-flash-queue]").addEventListener("click", function () {
+            queueMode = !queueMode;
+            if (queueMode) {
+              var queue = reviewQueue();
+              if (queue.length && queue.indexOf(st.index) === -1) st.index = queue[0];
+            }
+            flipped = false;
+            saveVisualState();
+            render();
+          });
           root.querySelectorAll("[data-flash-mark]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var mark = btn.getAttribute("data-flash-mark");
               if (st.marks[st.index] === mark) delete st.marks[st.index];
               else st.marks[st.index] = mark;
               saveVisualState();
+              if (queueMode && st.marks[st.index] !== "review") {
+                var queue = reviewQueue();
+                if (!queue.length) queueMode = false;
+                else {
+                  var nextInQueue = queue.filter(function (i) { return i > st.index; })[0];
+                  st.index = nextInQueue == null ? queue[0] : nextInQueue;
+                  flipped = false;
+                  saveVisualState();
+                }
+              }
               render();
             });
           });
@@ -9748,7 +10017,7 @@
               return '<button type="button" class="choice-btn" data-option="' + oi + '">' +
                 opt + "</button>";
             }).join("") + "</div>" +
-            '<div class="aula-quiz-feedback" data-quiz-feedback="' + qi + '" hidden></div>';
+            '<div class="aula-quiz-feedback" data-quiz-feedback="' + qi + '" aria-live="polite" hidden></div>';
         }
         function renderSlide() {
           var visual = VISUAL[aula.module.id];
@@ -9763,40 +10032,78 @@
           if (slide.mindmap) {
             html += '<div class="mindmap"><div class="mind-center">' + visual.center + '</div><div class="mind-branches">' +
               visual.mindmap.map(function (branch) {
-                return '<div class="mind-branch ' + branch.cat + '">' +
+                return '<button type="button" class="mind-branch ' + branch.cat +
+                  '" data-aula-section="' + branch.section + '">' +
                   '<span class="mb-title">' + branch.title + '</span><span class="mb-items">' +
                   branch.items.map(function (item) {
                     return '<span class="mb-item">' + item + "</span>";
-                  }).join("") + "</span></div>";
+                  }).join("") + '</span><span class="mb-go">Ir para a seção ↓</span></button>';
               }).join("") + "</div></div>";
           }
           if (slide.quiz) {
-            html += slide.quiz.map(function (quiz, qi) { return quizHtml(quiz, qi); }).join("");
+            html += slide.quiz.map(function (quiz, qi) { return quizHtml(quiz, qi); }).join("") +
+              '<p class="aula-quiz-score" data-quiz-score aria-live="polite"></p>';
           }
           html += "</div>";
           els.aulaBody.innerHTML = html;
           els.aulaBody.scrollTop = 0;
           wireFigures(els.aulaBody);
+          els.aulaBody.querySelectorAll("[data-aula-section]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var h = els.lesson.querySelectorAll("h3")[Number(btn.getAttribute("data-aula-section"))];
+              closeAula();
+              if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+            });
+          });
           if (slide.quiz) {
+            if (!visualState.quiz[aula.module.id]) visualState.quiz[aula.module.id] = {};
+            var quizAnswers = visualState.quiz[aula.module.id];
+            var renderQuizScore = function () {
+              var answered = 0, rightCount = 0;
+              slide.quiz.forEach(function (quiz, qi) {
+                var saved = quizAnswers[aula.index + "-" + qi];
+                if (typeof saved === "number") {
+                  answered += 1;
+                  if (saved === quiz.answer) rightCount += 1;
+                }
+              });
+              var scoreEl = els.aulaBody.querySelector("[data-quiz-score]");
+              if (scoreEl) {
+                scoreEl.textContent = answered
+                  ? "Avaliação desta tela: " + rightCount + " de " + slide.quiz.length +
+                    " certas (" + answered + " respondida" + (answered === 1 ? "" : "s") +
+                    "). Respostas salvas neste navegador."
+                  : "";
+              }
+            };
             slide.quiz.forEach(function (quiz, qi) {
               var box = els.aulaBody.querySelector('[data-quiz="' + qi + '"]');
               var feedback = els.aulaBody.querySelector('[data-quiz-feedback="' + qi + '"]');
+              var applyChoice = function (chosen) {
+                var right = chosen === quiz.answer;
+                box.querySelectorAll("[data-option]").forEach(function (b) {
+                  b.disabled = true;
+                  if (Number(b.getAttribute("data-option")) === quiz.answer) b.classList.add("is-ok");
+                  else if (Number(b.getAttribute("data-option")) === chosen) b.classList.add("is-bad");
+                });
+                feedback.hidden = false;
+                feedback.className = "aula-quiz-feedback " + (right ? "ok" : "bad");
+                feedback.innerHTML = "<p><strong>" + (right ? "Certo! " : "Não foi dessa vez. ") +
+                  "</strong>" + quiz.explain + "</p>";
+              };
+              var savedChoice = quizAnswers[aula.index + "-" + qi];
+              if (typeof savedChoice === "number") applyChoice(savedChoice);
               box.querySelectorAll("[data-option]").forEach(function (btn) {
                 btn.addEventListener("click", function () {
                   var chosen = Number(btn.getAttribute("data-option"));
-                  var right = chosen === quiz.answer;
-                  box.querySelectorAll("[data-option]").forEach(function (b) {
-                    b.disabled = true;
-                    if (Number(b.getAttribute("data-option")) === quiz.answer) b.classList.add("is-ok");
-                    else if (b === btn) b.classList.add("is-bad");
-                  });
-                  feedback.hidden = false;
-                  feedback.className = "aula-quiz-feedback " + (right ? "ok" : "bad");
-                  feedback.innerHTML = "<p><strong>" + (right ? "Certo! " : "Não foi dessa vez. ") +
-                    "</strong>" + quiz.explain + "</p>";
+                  quizAnswers[aula.index + "-" + qi] = chosen;
+                  saveVisualState();
+                  applyChoice(chosen);
+                  renderQuizScore();
                 });
               });
             });
+            renderQuizScore();
           }
           els.aulaPrev.disabled = aula.index === 0;
           els.aulaPrev.style.opacity = aula.index === 0 ? "0.45" : "";
@@ -9842,9 +10149,12 @@
         els.aulaVisual.addEventListener("keydown", function (event) {
           if (event.key === "Escape") { closeAula(); return; }
           var target = event.target;
-          var isRange = target && target.type === "range";
-          if (!isRange && event.key === "ArrowRight") els.aulaNext.click();
-          else if (!isRange && event.key === "ArrowLeft") els.aulaPrev.click();
+          /* setas com foco num controle (slider, botão, campo) agem no
+             controle, nunca trocam de tela */
+          var inControl = target && target.closest &&
+            target.closest("input, button, select, textarea, [contenteditable]");
+          if (!inControl && event.key === "ArrowRight") els.aulaNext.click();
+          else if (!inControl && event.key === "ArrowLeft") els.aulaPrev.click();
           else if (event.key === "Tab") {
             var focusables = els.aulaVisual.querySelectorAll(
               "button:not(:disabled), input:not(:disabled), [tabindex='-1']");
@@ -9861,7 +10171,12 @@
           }
         });
         els.aulaBody.addEventListener("touchstart", function (event) {
-          aula.touchX = event.changedTouches[0].clientX;
+          /* arrastar slider/botão/diagrama interativo ajusta o controle;
+             só o arrasto fora de controles vira swipe de tela */
+          var target = event.target;
+          aula.touchX = target && target.closest &&
+            target.closest("input, button, select, textarea, a, .figure")
+            ? null : event.changedTouches[0].clientX;
         }, { passive: true });
         els.aulaBody.addEventListener("touchend", function (event) {
           if (aula.touchX === null) return;
@@ -9937,6 +10252,9 @@
             tier: TIERS[PLANS[currentModule().id][prog.index].tier],
             question: state.current.question, steps: state.current.steps });
           prog.recorded = true;
+          prog.lastDiagnosis = null;
+          prog.lastUserAnswer = null;
+          prog.selectedChoice = null;
           renderPath();
         }
 
@@ -9946,6 +10264,9 @@
           prog.currentEx = null;
           prog.recorded = false;
           prog.tries = 0;
+          prog.lastDiagnosis = null;
+          prog.lastUserAnswer = null;
+          prog.selectedChoice = null;
           state.tries = 0;
           if (prog.index >= PLANS[currentModule().id].length) {
             prog.finished = true;
@@ -9966,6 +10287,8 @@
         function selectChoice(btn) {
           if (state.locked || !btn) return;
           state.selectedChoice = btn.getAttribute("data-choice");
+          currentProgress().selectedChoice = state.selectedChoice;
+          saveState();
           els.choices.querySelectorAll(".choice-btn").forEach(function (b) {
             var selected = b === btn;
             b.setAttribute("aria-checked", String(selected));
@@ -9984,6 +10307,9 @@
             prog.currentEx = null;
             prog.recorded = false;
             prog.tries = 0;
+            prog.lastDiagnosis = null;
+            prog.lastUserAnswer = null;
+            prog.selectedChoice = null;
             if (prog.index >= PLANS[m.id].length) {
               prog.finished = true;
               renderPath();
@@ -9997,9 +10323,10 @@
           state.current = ex;
           state.tries = prog.tries;
           state.locked = false;
-          state.selectedChoice = null;
-          state.lastDiagnosis = null;
-          state.lastUserAnswer = null;
+          state.selectedChoice = ex.mode === "choice" && prog.selectedChoice &&
+            ex.choices.indexOf(prog.selectedChoice) !== -1 ? prog.selectedChoice : null;
+          state.lastDiagnosis = prog.lastDiagnosis || null;
+          state.lastUserAnswer = prog.lastUserAnswer || null;
 
           els.gabarito.hidden = true;
           els.exerciseCard.classList.remove("q-enter");
@@ -10028,11 +10355,14 @@
               return isValueText(choice) && choice.length > 16;
             }));
             els.choices.innerHTML = ex.choices.map(function (choice, choiceIndex) {
+              var restored = choice === state.selectedChoice;
               return '<button type="button" role="radio" class="choice-btn' +
                 (isValueText(choice) ? " val" : "") +
-                '" aria-checked="false" tabindex="' + (choiceIndex === 0 ? "0" : "-1") +
+                (restored && state.tries === 1 ? " is-bad" : "") +
+                '" aria-checked="' + String(restored) + '" tabindex="' +
+                (restored || (!state.selectedChoice && choiceIndex === 0) ? "0" : "-1") +
                 '" data-choice="' +
-                choice.replace(/"/g, "&quot;") + '">' + choice + "</button>";
+                escapeHtml(choice) + '">' + escapeHtml(choice) + "</button>";
             }).join("");
             els.choices.querySelectorAll(".choice-btn").forEach(function (btn) {
               btn.addEventListener("click", function () { selectChoice(btn); });
@@ -10041,9 +10371,13 @@
             els.textAnswer.hidden = false;
             els.choiceAnswer.hidden = true;
             els.answerFormat.textContent = ex.format || "";
-            els.answerInput.value = "";
+            els.answerInput.value = state.tries === 1 && state.lastUserAnswer
+              ? state.lastUserAnswer : "";
+            els.answerInput.classList.toggle("is-bad",
+              state.tries === 1 && !!state.lastUserAnswer);
             els.answerInput.disabled = false;
-            els.answerInput.className = "answer-input";
+            els.answerInput.className = "answer-input" +
+              (state.tries === 1 && state.lastUserAnswer ? " is-bad" : "");
             els.answerInput.setAttribute("inputmode",
               ex.parseKind === "number" || ex.parseKind === "binary" ? "numeric" : "text");
             els.answerInput.placeholder = {
@@ -10058,6 +10392,8 @@
             els.primaryBtn.textContent = "Tentar de novo";
             els.secondaryBtn.textContent = "Ver explicação";
             showFeedback("warn", "Você já tentou uma vez nesta questão.",
+              (state.lastDiagnosis
+                ? "<p><strong>Onde você errou:</strong> " + state.lastDiagnosis + "</p>" : "") +
               "<p><strong>Dica:</strong> " + ex.hint + "</p>" +
               "<p>Você tem mais uma tentativa — ou toque em “Ver explicação” para a correção comentada completa.</p>",
               false);
@@ -10137,14 +10473,14 @@
             /* valor (IP, máscara, binário) inteiro numa linha só;
                resposta conceitual é texto corrido e quebra normalmente */
             var answerHtml = isValueText(r.answer)
-              ? "<code>" + r.answer + "</code>"
-              : '<span class="gab-text">' + r.answer + "</span>";
+              ? "<code>" + escapeHtml(r.answer) + "</code>"
+              : '<span class="gab-text">' + escapeHtml(r.answer) + "</span>";
             return '<li data-status="' + r.status + '"><span class="gab-num">' + (i + 1) + ".</span>" +
-              '<span class="gab-chip">' + r.chip + " · " + r.tier + "</span>" +
+              '<span class="gab-chip">' + escapeHtml(r.chip) + " · " + escapeHtml(r.tier) + "</span>" +
               answerHtml +
               '<span class="gab-status ' + r.status + '">' + statusLabel[r.status] + "</span>" +
               '<details class="gab-details"><summary>Ver comentário</summary>' +
-              "<p><strong>Questão:</strong> " + r.question + "</p>" +
+              "<p><strong>Questão:</strong> " + escapeHtml(r.question) + "</p>" +
               '<ol class="steps">' + r.steps.map(function (step) {
                 return "<li>" + step + "</li>";
               }).join("") + "</ol></details></li>";
@@ -10325,6 +10661,11 @@
               "; reveja o raciocínio abaixo.";
           state.lastDiagnosis = diagnosis;
           state.lastUserAnswer = parsed.display;
+          currentProgress().lastDiagnosis = diagnosis;
+          currentProgress().lastUserAnswer = parsed.display;
+          currentProgress().selectedChoice =
+            ex.mode === "choice" ? state.selectedChoice : null;
+          saveState();
 
           if (state.tries === 1) {
             showFeedback("bad", "Ainda não é isso.",
@@ -10352,7 +10693,9 @@
           if (currentProgress().finished) {
             askConfirm("Refazer o módulo?",
               "As 50 questões de " + currentModule().name +
-              " serão geradas com valores novos e o gabarito atual deste módulo será apagado.",
+              " serão geradas com valores novos e o gabarito atual deste módulo será apagado. " +
+              "O placar histórico (acertos, tentativas, sequência e precisão) NÃO é zerado: " +
+              "ele continua somando, inclusive as respostas da nova rodada.",
               "Refazer as 50", function () {
                 state.progress[currentModule().id] = freshProgress();
                 renderPath();
@@ -10386,8 +10729,8 @@
           els.levelEssencial.setAttribute("aria-pressed", String(level === "essencial"));
           els.levelDesafio.setAttribute("aria-pressed", String(level === "desafio"));
           els.levelNote.textContent = level === "essencial"
-            ? "Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo."
-            : "Mistura prefixos de /16 a /23 (fronteira nos octetos do meio) com /24 a /30. Trocar o nível reinicia as 50 questões do módulo.";
+            ? "Prefixos de /24 a /30, o feijão com arroz das questões de sub-rede. Trocar o nível reinicia as 50 questões do módulo (o placar histórico não é zerado)."
+            : "Mistura prefixos de /16 a /23 (fronteira nos octetos do meio) com /24 a /30. Trocar o nível reinicia as 50 questões do módulo (o placar histórico não é zerado).";
         }
         function setLevel(level) {
           if (state.level === level) return;
@@ -10403,7 +10746,8 @@
           if (cidrProg.results.length || cidrProg.index > 0 || cidrProg.finished) {
             askConfirm("Trocar o nível?",
               "Trocar para o nível " + (level === "desafio" ? "Desafio" : "Essencial") +
-              " reinicia as 50 questões do módulo CIDR e apaga o progresso atual dele.",
+              " reinicia as 50 questões do módulo CIDR e apaga o progresso atual dele. " +
+              "O placar histórico (acertos, tentativas, sequência e precisão) NÃO é zerado.",
               "Trocar e reiniciar", apply);
           } else {
             apply();
@@ -10440,6 +10784,86 @@
               saveState();
             });
         });
+        /* exportar / importar progresso (questões, placar, flashcards,
+           laboratório, quiz da aula e tema) num arquivo JSON */
+        els.exportProgress.addEventListener("click", function () {
+          saveState();
+          saveVisualState();
+          var payload = { app: "treino-ipv4", v: 1,
+            exportedAt: new Date().toISOString(), progress: null, visual: visualState,
+            theme: themeMode() };
+          try {
+            payload.progress = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+          } catch (e) { payload.progress = null; }
+          var blob = new Blob([JSON.stringify(payload, null, 2)],
+            { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "treino-ipv4-progresso.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          els.progressIoNote.textContent =
+            "Progresso exportado. Guarde o arquivo e importe no outro navegador ou aparelho.";
+        });
+        els.importProgress.addEventListener("click", function () {
+          els.importFile.click();
+        });
+        els.importFile.addEventListener("change", function () {
+          var file = els.importFile.files && els.importFile.files[0];
+          els.importFile.value = "";
+          if (!file) return;
+          file.text().then(function (text) {
+            var data = JSON.parse(text);
+            if (!data || data.app !== "treino-ipv4" || data.v !== 1 ||
+                !data.progress || typeof data.progress !== "object" ||
+                data.progress.v !== 1) {
+              els.progressIoNote.textContent =
+                "Arquivo não reconhecido: importe um progresso exportado pelo Treino de IPv4.";
+              return;
+            }
+            askConfirm("Importar progresso?",
+              "O progresso atual deste navegador (questões, gabaritos, placar, " +
+              "flashcards, laboratório e quiz da aula) será substituído pelo do arquivo. " +
+              "Exporte antes se quiser guardar o atual.",
+              "Importar e substituir", function () {
+                try {
+                  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.progress));
+                  window.localStorage.setItem(VISUAL_KEY,
+                    JSON.stringify(sanitizeVisual(data.visual)));
+                  if (data.theme === "light" || data.theme === "dark") {
+                    window.localStorage.setItem(THEME_KEY, data.theme);
+                  } else {
+                    window.localStorage.removeItem(THEME_KEY);
+                  }
+                } catch (e) {
+                  els.progressIoNote.textContent =
+                    "Não foi possível salvar o progresso importado neste navegador.";
+                  return;
+                }
+                window.location.reload();
+              });
+          }).catch(function () {
+            els.progressIoNote.textContent =
+              "Não foi possível ler esse arquivo. Confira se é o JSON exportado pelo treino.";
+          });
+        });
+        /* impressão: abre comentários do gabarito e índice só no papel */
+        var printOpened = [];
+        window.addEventListener("beforeprint", function () {
+          printOpened = [];
+          document.querySelectorAll("details:not([open])").forEach(function (d) {
+            d.open = true;
+            printOpened.push(d);
+          });
+        });
+        window.addEventListener("afterprint", function () {
+          printOpened.forEach(function (d) { d.open = false; });
+          printOpened = [];
+        });
+
         /* filtros do gabarito */
         document.querySelectorAll(".filter-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
