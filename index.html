@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Treino de IPv4 — Fundamentos de Redes em 5 módulos na ordem didática (IPv4, CIDR, VLSM, sumarização de rotas e IPv6), com teoria passo a passo e 250 questões comentadas, 50 por módulo." />
+    <link rel="canonical" href="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
     <meta property="og:title" content="Treino de IPv4 — Fundamentos de Redes" />
     <meta property="og:description" content="5 módulos em ordem didática, teoria passo a passo e 250 questões comentadas (50 por módulo), do básico ao avançado, com gabarito comentado." />
+    <meta property="og:image" content="https://brunopessoa89-sudo.github.io/treino-ipv4/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Treino de IPv4 — Fundamentos de Redes: 5 módulos e 250 questões comentadas" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Treino de IPv4 — Fundamentos de Redes" />
     <meta name="twitter:description" content="Teoria passo a passo e 250 questões comentadas de IPv4, CIDR, VLSM, sumarização de rotas e IPv6." />
-    <meta property="og:url" content="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
-    <meta property="og:image" content="https://brunopessoa89-sudo.github.io/treino-ipv4/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Treino de IPv4 — 5 módulos e 250 questões comentadas" />
     <meta name="twitter:image" content="https://brunopessoa89-sudo.github.io/treino-ipv4/og-image.png" />
-    <link rel="canonical" href="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
+    <meta name="twitter:image:alt" content="Treino de IPv4 — Fundamentos de Redes: 5 módulos e 250 questões comentadas" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#edf1f5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1520" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a5fa8'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='5' y='12' width='4' height='8' rx='1'/%3E%3Crect x='11' y='12' width='4' height='8' rx='1'/%3E%3Crect x='17' y='12' width='4' height='8' rx='1' opacity='.55'/%3E%3Crect x='23' y='12' width='4' height='8' rx='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E" />
@@ -1269,6 +1269,63 @@
       .topo-legend .lg-cable { width: 18px; height: 3px; border-radius: 2px; background: #1c2b38; }
       .topo-legend .lg-wifi { width: 18px; height: 0; border-top: 3px dashed #5b7a94; }
 
+      /* --- zoom da topologia: na coluna estreita do celular os rótulos
+         das interfaces ficam pequenos demais; tocar no desenho (ou no
+         botão) abre o mesmo SVG em tela cheia, com pan e zoom --- */
+      .topo-canvas { cursor: zoom-in; }
+      .topo-zoom-btn {
+        display: flex; width: 100%; min-height: 44px; align-items: center;
+        justify-content: center; gap: 8px; margin: 8px 0 2px;
+        border: 1px solid #b9d2e6; background: #e8f2fa; color: #0a5fa8;
+        border-radius: 12px; font: inherit; font-weight: 700;
+        font-size: 0.92rem; cursor: pointer; padding: 10px 14px;
+      }
+      .topo-zoom-btn svg { flex: none; width: 18px; height: 18px; }
+      .topo-zoom-btn:hover { background: #d9eaf7; }
+      .topo-zoom-btn:focus-visible, .topo-lb-btn:focus-visible,
+      .topo-lb-stage:focus-visible {
+        outline: 3px solid #0a5fa8; outline-offset: 2px;
+      }
+      .topo-lightbox {
+        position: fixed; inset: 0; z-index: 90; background: #f4f8fb;
+        color: #122433; display: flex; flex-direction: column;
+        max-width: 100vw;
+      }
+      .topo-lb-bar {
+        display: flex; align-items: center; gap: 8px;
+        padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px;
+      }
+      .topo-lb-title {
+        flex: 1 1 auto; min-width: 0; margin: 0; font-weight: 700;
+        font-size: 1rem; line-height: 1.3;
+      }
+      .topo-lb-btn {
+        flex: none; min-height: 44px; min-width: 44px; border-radius: 999px;
+        border: 1px solid #c9d8e4; background: #ffffff; color: #122433;
+        font: inherit; font-weight: 700; padding: 9px 14px; cursor: pointer;
+      }
+      .topo-lb-btn.topo-lb-step { padding: 9px 0; font-size: 1.25rem; line-height: 1; }
+      .topo-lb-btn:disabled { opacity: 0.4; cursor: default; }
+      .topo-lb-level {
+        flex: none; min-width: 54px; text-align: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.88rem; font-weight: 600; color: #3d556b;
+      }
+      .topo-lb-stage {
+        flex: 1 1 auto; min-height: 0; overflow: auto;
+        overscroll-behavior: contain; touch-action: none;
+        background: #ffffff; border-top: 1px solid #d5e2ec;
+        border-bottom: 1px solid #d5e2ec; cursor: grab;
+        user-select: none; -webkit-user-select: none;
+      }
+      .topo-lb-stage.is-panning { cursor: grabbing; }
+      .topo-lb-inner { margin: 0 auto; padding: 12px; box-sizing: border-box; }
+      .topo-lb-inner svg { width: 100%; height: auto; display: block; }
+      .topo-lb-hint {
+        margin: 0; text-align: center; font-size: 0.86rem; color: #3d556b;
+        padding: 9px 14px calc(9px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+
       /* --- diagramas escuros (Módulo 1) --- */
       .pilot-dark .bit-toggle {
         background: rgba(6, 14, 28, 0.72); border: 1.5px solid var(--p-line);
@@ -1428,6 +1485,9 @@
         border: 1px solid var(--p-line); border-radius: 999px; padding: 2px 9px;
         font-family: "IBM Plex Mono", ui-monospace, monospace;
       }
+      /* rótulo curto da pílula: só aparece no celular (ver media query);
+         o texto completo continua no painel de detalhe do ramo */
+      .mm-item .mm-item-short { display: none; }
       .mm-detail {
         margin-top: 14px; background: rgba(6, 14, 28, 0.85);
         border: 1.5px solid var(--bc, var(--p-cyan)); border-radius: 16px; padding: 16px;
@@ -1542,6 +1602,17 @@
         .pilot-mind, .pilot-summary { padding: 12px; border-radius: 16px; }
         .mm-branches { grid-template-columns: minmax(0, 1fr); }
         .mm-center { font-size: 1.25rem; padding: 10px 22px; }
+        /* pílulas do mapa numa linha só: rótulo curto, fonte e respiro
+           menores — nada de quebrar em 2–3 linhas na coluna estreita */
+        .pilot-mind { padding: 10px; }
+        .mm-branch { padding: 0 9px 10px; }
+        .mm-branch .mm-title { font-size: 0.94rem; }
+        .mm-branch .mm-item {
+          white-space: nowrap; font-size: 0.7rem; letter-spacing: -0.02em;
+          padding: 2px 7px;
+        }
+        .mm-item .mm-item-full { display: none; }
+        .mm-item .mm-item-short { display: inline; }
         .pilot-flash .flash-card { padding: 15px; min-height: 210px; border-radius: 18px; }
         .pilot-flash .flash-text { font-size: 1.08rem; }
         .pilot-flash .flash-mark { flex: 1 1 0; padding: 9px 2px; font-size: 0.84rem; }
@@ -1574,7 +1645,8 @@
         body { background: #ffffff; }
         .topbar-actions, .sidebar, .module-tabs, .lesson-foot, .module-nav,
         .aula-backdrop, .modal-backdrop, .visual-entry, .actions, .filter-row,
-        .flash-controls, .flash-mark-row, .lab-done, .btn-secondary, .go-questions, .skip-link { display: none !important; }
+        .flash-controls, .flash-mark-row, .lab-done, .btn-secondary, .go-questions, .skip-link,
+        .topo-zoom-btn, .topo-lightbox { display: none !important; }
         .layout { display: block !important; }
         .shell { max-width: none; padding: 0; }
         .card, .figure, .example, .pitfalls { box-shadow: none; break-inside: avoid; }
@@ -1783,6 +1855,25 @@
           <button type="button" class="btn-danger" id="confirm-ok">Confirmar</button>
         </div>
       </div>
+    </div>
+
+    <div class="topo-lightbox" id="topo-lightbox" role="dialog" aria-modal="true"
+      aria-labelledby="topo-lb-title" hidden>
+      <div class="topo-lb-bar">
+        <p class="topo-lb-title" id="topo-lb-title"></p>
+        <button type="button" class="topo-lb-btn topo-lb-step" id="topo-lb-out"
+          aria-label="Diminuir zoom da topologia">−</button>
+        <span class="topo-lb-level" id="topo-lb-level" aria-live="polite"></span>
+        <button type="button" class="topo-lb-btn topo-lb-step" id="topo-lb-in"
+          aria-label="Aumentar zoom da topologia">+</button>
+        <button type="button" class="topo-lb-btn" id="topo-lb-close">Fechar ✕</button>
+      </div>
+      <div class="topo-lb-stage" id="topo-lb-stage" tabindex="0"
+        aria-label="Topologia ampliada. Arraste para mover, use pinça ou os botões de zoom para ampliar e reduzir.">
+        <div class="topo-lb-inner" id="topo-lb-inner"></div>
+      </div>
+      <p class="topo-lb-hint">Arraste para mover · pinça ou +/− para zoom ·
+        toque duas vezes para alternar · vire o celular para ver mais largo</p>
     </div>
     <script>
       (function () {
@@ -7620,7 +7711,8 @@
         /* ---------- valores sempre inteiros, numa linha só ----------
            IP, máscara e binário têm white-space: nowrap no CSS. Quando o
            valor é mais largo que a linha disponível (binário pontuado,
-           IPv6 expandido, faixa nas alternativas, máscara na tabela),
+           IPv6 expandido, faixa nas alternativas, máscara na tabela,
+           IP grande dos diagramas interativos),
            a fonte dele — ou a da tabela inteira, para as linhas seguirem
            comparáveis — encolhe só o necessário para caber por completo,
            sem quebra e sem rolagem lateral. */
@@ -7685,7 +7777,7 @@
         function fitValues() {
           fitTables();
           var candidates = [];
-          document.querySelectorAll(".ip-addr, code, .mono, .choice-btn.val, .fc-val, .aula-big")
+          document.querySelectorAll(".ip-addr, code, .mono, .choice-btn.val, .fc-val, .aula-big, .pe-value, .bin-bits")
             .forEach(function (el) {
               if (el.closest("td")) return; /* na tabela quem ajusta é fitTables */
               if (el.tagName === "CODE" && !isValueText(el.textContent) &&
@@ -8007,7 +8099,7 @@
             'nomeia a rede, o último é o broadcast e os 62 do meio vão para equipamentos. ' +
             'Rede e broadcast são só 1 endereço cada; os 62 do meio são os hosts.</p>' +
             '<div class="pilot-ip"><span class="pilot-ip-label">Bloco de referência</span>' +
-            '192.168.1.0<span class="prefix">/26</span></div>' +
+            '<span class="fc-val">192.168.1.0<span class="fc-prefix">/26</span></span></div>' +
             '<div class="range-bar" role="img" aria-label="Faixa de 192.168.1.0 a 192.168.1.63: ' +
             'o primeiro endereço é a rede, 62 endereços de host no meio e o último é o broadcast">' +
             '<span class="seg net">.0</span>' +
@@ -10716,6 +10808,76 @@
            abre o painel com explicação e pontos-chave, e o botão do
            painel leva à seção da teoria. Expandir/Recolher mostra ou
            esconde os itens de cada ramo. */
+        /* Rótulos curtos das pílulas do mapa mental, usados só no
+           celular (CSS troca o texto em telas estreitas): a pílula
+           cabe numa linha sem quebrar, e o texto completo continua
+           no painel de detalhe do ramo, em "Pontos-chave". */
+        var MM_ITEM_SHORT = {
+          "decimal pontuado": "dec. pontuado",
+          "1 = rede, 0 = host": "1 rede · 0 host",
+          "/26 = 255.255.255.192": "/26 = másc. .192",
+          "curinga 0.0.0.63": "curinga .0.0.63",
+          "hosts = bloco − 2": "hosts = bloco−2",
+          "gateway decide a saída": "gateway = saída",
+          "/31 ponto a ponto": "/31 pt. a pt.",
+          "privado RFC 1918": "privado · 1918",
+          "CIDR sem classes": "CIDR s/ classes",
+          "separar departamentos": "por departamento",
+          "2^emprestados sub-redes": "2^emprestados",
+          "/24 + 2 bits = /26": "/24+2 bits=/26",
+          "octeto de fronteira": "octeto fronteira",
+          "faixa de múltiplos": "faixa: múltiplos",
+          "hosts rede+1 a bcast−1": "rede+1 a bcast−1",
+          "menor potência de 2": "potência de 2",
+          "n-ésima = n × bloco": "n-ésima: n×bloco",
+          "sem sobreposição": "sem sobrepor",
+          "gateway convencionado": "gateway padrão",
+          "reserva p/ crescer": "reserva futura",
+          "tamanhos iguais travam": "tamanhos iguais",
+          "cada rede no seu tamanho": "tamanho por rede",
+          "sobra p/ o futuro": "sobra p/ futuro",
+          "bloco = hosts + 2": "bloco = hosts+2",
+          "após o broadcast": "após broadcast",
+          "início múltiplo do bloco": "início múltiplo",
+          "limbo de endereços": "limbo de IPs",
+          "mala: grande primeiro": "grande primeiro",
+          "/30 × /31 no link": "/30 × /31 link",
+          "documentação e IPAM": "docs + IPAM",
+          "uma sub-rede por VLAN": "1 sub-rede/VLAN",
+          "gateway por departamento": "gateway/depto.",
+          "juntar, não fatiar": "juntar ≠ fatiar",
+          "uma rota p/ várias redes": "1 rota p/ várias",
+          "tabela menor e estável": "tabela menor",
+          "2→/23 · 4→/22 · 8→/21": "2→/23, 4→/22…",
+          "binário do octeto que muda": "binário: octeto",
+          "bits iniciais iguais": "bits iniciais =",
+          "o mais longo possível": "o mais longo",
+          "pares /23 em número par": "pares /23 pares",
+          "planejamento hierárquico": "hierarquia",
+          "resumo com buracos": "resumo: buracos",
+          "prefixo mais longo vence": "mais longo vence",
+          "BGP dos provedores": "BGP: provedores",
+          "rota padrão 0.0.0.0/0": "padrão 0.0.0.0/0",
+          "8 hextetos de 16 bits": "8 hextetos × 16",
+          "1 dígito = 4 bits": "1 dígito = 4b",
+          "zeros à esquerda somem": "zeros à esquerda",
+          ":: uma única vez": ":: só uma vez",
+          "maior sequência de zeros": "maior seq. zeros",
+          "4º hexteto = sub-rede": "4º hexteto: rede",
+          "65.536 redes /64": "65.536 × /64",
+          "roteador anuncia prefixo": "anuncia prefixo",
+          "ff:fe no meio do MAC": "ff:fe no MAC",
+          "inverter o 7º bit": "inverte 7º bit",
+          "multicast no lugar do ARP": "multicast × ARP",
+          "IPv4 + IPv6 juntos": "IPv4 + IPv6",
+          "ff02::1 todos os nós": "ff02::1 = todos"
+        };
+        function mmItemHtml(item) {
+          var short = MM_ITEM_SHORT[item];
+          if (!short) return '<span class="mm-item">' + item + "</span>";
+          return '<span class="mm-item"><span class="mm-item-full">' + item +
+            '</span><span class="mm-item-short">' + short + "</span></span>";
+        }
         function mindmapPilotHtml(visual) {
           return '<div class="pilot-mind" data-mindmap-pilot>' +
             '<div class="mm-head"><span class="pilot-tag">Mapa mental · toque num ramo</span>' +
@@ -10729,9 +10891,8 @@
               return '<button type="button" class="mm-branch" data-mm-branch="' + i +
                 '" aria-pressed="' + String(i === 0) + '" style="--bc:' + branch.color + '">' +
                 '<span class="mm-title"><span class="mm-dot"></span>' + branch.title + "</span>" +
-                '<span class="mm-items">' + branch.items.map(function (item) {
-                  return '<span class="mm-item">' + item + "</span>";
-                }).join("") + "</span></button>";
+                '<span class="mm-items">' + branch.items.map(mmItemHtml).join("") +
+                "</span></button>";
             }).join("") + "</div>" +
             '<div class="mm-detail" data-mm-detail aria-live="polite"></div></div>';
         }
@@ -11952,6 +12113,195 @@
           selectChoice(btns[next]);
           btns[next].focus();
         });
+
+        /* ---------- zoom das topologias em tela cheia ----------
+           Na coluna estreita do celular, os rótulos das interfaces
+           (Fa0/0, Se0/0/1…) ficam pequenos demais para ler. Tocar no
+           desenho ou no botão "Ampliar topologia" abre o mesmo SVG
+           num overlay em tela cheia: arrastar move, pinça ou +/−
+           amplia, toque duplo alterna e Fechar/Esc volta com o foco
+           para o botão que abriu. Vale também dentro da aula visual. */
+        var topoLb = {
+          box: document.getElementById("topo-lightbox"),
+          title: document.getElementById("topo-lb-title"),
+          stage: document.getElementById("topo-lb-stage"),
+          inner: document.getElementById("topo-lb-inner"),
+          level: document.getElementById("topo-lb-level"),
+          btnIn: document.getElementById("topo-lb-in"),
+          btnOut: document.getElementById("topo-lb-out"),
+          btnClose: document.getElementById("topo-lb-close"),
+          scale: 1, returnFocus: null, prevOverflow: ""
+        };
+        function topoLbBaseWidth() {
+          return Math.min(topoLb.stage.clientWidth, 980);
+        }
+        function topoLbApply(keepCenter) {
+          var stage = topoLb.stage;
+          var cx = keepCenter
+            ? (stage.scrollLeft + stage.clientWidth / 2) /
+              Math.max(1, stage.scrollWidth) : 0.5;
+          var cy = keepCenter
+            ? (stage.scrollTop + stage.clientHeight / 2) /
+              Math.max(1, stage.scrollHeight) : 0;
+          topoLb.inner.style.width =
+            Math.round(topoLbBaseWidth() * topoLb.scale) + "px";
+          topoLb.level.textContent = Math.round(topoLb.scale * 100) + "%";
+          topoLb.btnOut.disabled = topoLb.scale <= 0.61;
+          topoLb.btnIn.disabled = topoLb.scale >= 3.49;
+          if (keepCenter) {
+            stage.scrollLeft = cx * stage.scrollWidth - stage.clientWidth / 2;
+            stage.scrollTop = cy * stage.scrollHeight - stage.clientHeight / 2;
+          }
+        }
+        function topoLbSetScale(next) {
+          topoLb.scale = Math.min(3.5, Math.max(0.6, next));
+          topoLbApply(true);
+        }
+        function openTopoZoom(figure) {
+          var svg = figure.querySelector(".topo-canvas svg");
+          if (!svg) return;
+          var heading = figure.querySelector("h4");
+          topoLb.title.textContent = heading ? heading.textContent
+            : "Topologia ampliada";
+          topoLb.inner.innerHTML = "";
+          topoLb.inner.appendChild(svg.cloneNode(true));
+          topoLb.returnFocus = figure.querySelector(".topo-zoom-btn") ||
+            document.activeElement;
+          topoLb.prevOverflow = document.body.style.overflow;
+          topoLb.box.hidden = false;
+          document.body.style.overflow = "hidden";
+          /* no celular já abre ampliado: os rótulos nascem legíveis e
+             o desenho se explora arrastando; no computador, encaixado */
+          topoLb.scale = topoLb.stage.clientWidth < 640 ? 1.6 : 1;
+          topoLbApply(false);
+          topoLb.stage.scrollLeft =
+            (topoLb.stage.scrollWidth - topoLb.stage.clientWidth) / 2;
+          topoLb.stage.scrollTop = 0;
+          topoLb.btnClose.focus();
+        }
+        function closeTopoZoom() {
+          topoLb.box.hidden = true;
+          topoLb.inner.innerHTML = "";
+          document.body.style.overflow = topoLb.prevOverflow;
+          if (topoLb.returnFocus && topoLb.returnFocus.focus) {
+            topoLb.returnFocus.focus();
+          }
+          topoLb.returnFocus = null;
+        }
+        topoLb.btnClose.addEventListener("click", closeTopoZoom);
+        topoLb.btnIn.addEventListener("click", function () {
+          topoLbSetScale(topoLb.scale * 1.25);
+        });
+        topoLb.btnOut.addEventListener("click", function () {
+          topoLbSetScale(topoLb.scale / 1.25);
+        });
+        topoLb.box.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") { closeTopoZoom(); return; }
+          if (event.key === "+" || event.key === "=") {
+            topoLbSetScale(topoLb.scale * 1.25); return;
+          }
+          if (event.key === "-" || event.key === "_") {
+            topoLbSetScale(topoLb.scale / 1.25); return;
+          }
+          if (event.key !== "Tab") return;
+          var list = [topoLb.btnOut, topoLb.btnIn, topoLb.btnClose,
+            topoLb.stage].filter(function (el) { return !el.disabled; });
+          var first = list[0], last = list[list.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault(); last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault(); first.focus();
+          }
+        });
+        topoLb.stage.addEventListener("dblclick", function () {
+          topoLbSetScale(topoLb.scale > 1.05 ? 1 : 2);
+        });
+        /* arrastar move (pan) e pinça amplia, via Pointer Events */
+        var topoPointers = {};
+        var topoPinch = null;
+        var topoPan = null;
+        topoLb.stage.addEventListener("pointerdown", function (event) {
+          topoPointers[event.pointerId] = { x: event.clientX, y: event.clientY };
+          try { topoLb.stage.setPointerCapture(event.pointerId); } catch (e) {}
+          var ids = Object.keys(topoPointers);
+          if (ids.length === 2) {
+            var a = topoPointers[ids[0]], b = topoPointers[ids[1]];
+            topoPinch = {
+              dist: Math.hypot(a.x - b.x, a.y - b.y), scale: topoLb.scale
+            };
+            topoPan = null;
+          } else if (ids.length === 1) {
+            topoPan = {
+              x: event.clientX, y: event.clientY,
+              left: topoLb.stage.scrollLeft, top: topoLb.stage.scrollTop
+            };
+            topoLb.stage.classList.add("is-panning");
+          }
+        });
+        topoLb.stage.addEventListener("pointermove", function (event) {
+          if (!topoPointers[event.pointerId]) return;
+          topoPointers[event.pointerId] = { x: event.clientX, y: event.clientY };
+          var ids = Object.keys(topoPointers);
+          if (ids.length === 2 && topoPinch && topoPinch.dist > 0) {
+            var a = topoPointers[ids[0]], b = topoPointers[ids[1]];
+            topoLbSetScale(topoPinch.scale *
+              Math.hypot(a.x - b.x, a.y - b.y) / topoPinch.dist);
+          } else if (ids.length === 1 && topoPan) {
+            topoLb.stage.scrollLeft = topoPan.left - (event.clientX - topoPan.x);
+            topoLb.stage.scrollTop = topoPan.top - (event.clientY - topoPan.y);
+          }
+        });
+        function topoPointerEnd(event) {
+          delete topoPointers[event.pointerId];
+          if (!Object.keys(topoPointers).length) {
+            topoPinch = null;
+            topoPan = null;
+            topoLb.stage.classList.remove("is-panning");
+          }
+        }
+        topoLb.stage.addEventListener("pointerup", topoPointerEnd);
+        topoLb.stage.addEventListener("pointercancel", topoPointerEnd);
+        window.addEventListener("resize", function () {
+          if (!topoLb.box.hidden) topoLbApply(true);
+        });
+
+        /* botão de ampliar em cada topologia (inclusive as que a aula
+           visual injeta depois) + toque direto no desenho */
+        function enhanceTopologies() {
+          document.querySelectorAll(".topo-pilot:not([data-topo-zoom])")
+            .forEach(function (figure) {
+              var canvas = figure.querySelector(".topo-canvas");
+              if (!canvas) return;
+              figure.setAttribute("data-topo-zoom", "1");
+              var heading = figure.querySelector("h4");
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "topo-zoom-btn";
+              btn.setAttribute("aria-label", "Ampliar topologia em tela cheia" +
+                (heading ? ": " + heading.textContent : ""));
+              btn.innerHTML =
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" ' +
+                'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+                'stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>' +
+                "Ampliar topologia";
+              canvas.insertAdjacentElement("afterend", btn);
+            });
+        }
+        document.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!target.closest || topoLb.box.contains(target)) return;
+          var btn = target.closest(".topo-zoom-btn");
+          var canvas = btn ? null : target.closest(".topo-canvas");
+          if (!btn && !canvas) return;
+          var figure = (btn || canvas).closest(".topo-pilot");
+          if (figure) openTopoZoom(figure);
+        });
+        enhanceTopologies();
+        if (window.MutationObserver) {
+          new MutationObserver(enhanceTopologies)
+            .observe(document.body, { childList: true, subtree: true });
+        }
 
         loadState();
         applyThemeUI();
