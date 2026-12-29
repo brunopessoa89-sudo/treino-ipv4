@@ -9,9 +9,17 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="Treino de IPv4 — Fundamentos de Redes" />
     <meta property="og:description" content="5 módulos em ordem didática, teoria passo a passo e 250 questões comentadas (50 por módulo), do básico ao avançado, com gabarito comentado." />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Treino de IPv4 — Fundamentos de Redes" />
     <meta name="twitter:description" content="Teoria passo a passo e 250 questões comentadas de IPv4, CIDR, VLSM, sumarização de rotas e IPv6." />
+    <meta property="og:url" content="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
+    <meta property="og:image" content="https://brunopessoa89-sudo.github.io/treino-ipv4/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Treino de IPv4 — 5 módulos e 250 questões comentadas" />
+    <meta name="twitter:image" content="https://brunopessoa89-sudo.github.io/treino-ipv4/og-image.png" />
+    <link rel="canonical" href="https://brunopessoa89-sudo.github.io/treino-ipv4/" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#edf1f5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1520" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a5fa8'/%3E%3Cg fill='%23ffffff'%3E%3Crect x='5' y='12' width='4' height='8' rx='1'/%3E%3Crect x='11' y='12' width='4' height='8' rx='1'/%3E%3Crect x='17' y='12' width='4' height='8' rx='1' opacity='.55'/%3E%3Crect x='23' y='12' width='4' height='8' rx='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E" />
@@ -1173,6 +1181,393 @@
       }
       .progress-io-note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 10px; }
       .aula-quiz-score { font-weight: 700; color: var(--accent); }
+      /* ================= padrão visual aprovado (Módulos 1 a 5) =========
+         Inspirado nas referências do Bruno (29/12/2026): topologia estilo
+         Packet Tracer (canvas claro, ícones de equipamento, interface em
+         cada ponta, serial vermelho em zigue-zague, link verde/vermelho,
+         demanda anotada por rede), mapa mental interativo escuro (nós em
+         pílulas, cores por ramo, painel de explicação) e infográfico/
+         flashcard escuro premium (etiqueta do tema, IP grande em mono com
+         prefixo em âmbar, bits em caixas com pesos, resultados em cartões
+         rotulados). Piloto aprovado no Módulo 1 e replicado aos Módulos
+         2 a 5, adaptado ao tema de cada um. As classes pilot-* são o nome
+         histórico desse padrão. */
+      :root {
+        --p-bg: #0a1526; --p-panel: #0e1d36; --p-card: #122540;
+        --p-line: #24406b; --p-ink: #eaf3ff; --p-muted: #aec4dc;
+        --p-cyan: #3fc1f0; --p-amber: #f6b81e; --p-green: #2ee6a8;
+        --p-coral: #ff8a7a; --p-violet: #b18cff;
+      }
+      .pilot-dark, .pilot-mind, .pilot-summary, .pilot-flash .flash-card {
+        background-color: var(--p-bg);
+        background-image:
+          linear-gradient(rgba(63, 193, 240, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(63, 193, 240, 0.055) 1px, transparent 1px);
+        background-size: 28px 28px;
+        color: var(--p-ink);
+      }
+      .figure.pilot-dark {
+        border: 1px solid var(--p-line); border-radius: 20px;
+        padding: 18px; box-shadow: 0 14px 34px rgba(4, 12, 24, 0.28);
+      }
+      .pilot-dark > h4 { color: var(--p-ink); font-size: 1.06rem; margin: 8px 0 4px; }
+      .pilot-dark .fig-note { color: var(--p-muted); }
+      .pilot-dark p { color: var(--p-ink); }
+      .pilot-dark code { color: var(--p-cyan); }
+      .pilot-tag {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em;
+        text-transform: uppercase; color: var(--p-cyan);
+        border: 1px solid rgba(63, 193, 240, 0.45);
+        background: rgba(63, 193, 240, 0.1);
+        border-radius: 999px; padding: 4px 11px;
+      }
+      .pilot-tag::before {
+        content: ""; width: 7px; height: 7px; border-radius: 50%;
+        background: var(--p-cyan); flex: none;
+      }
+      .pilot-tag.amber { color: var(--p-amber); border-color: rgba(246, 184, 30, 0.5); background: rgba(246, 184, 30, 0.1); }
+      .pilot-tag.amber::before { background: var(--p-amber); }
+      .pilot-ip {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700;
+        font-size: clamp(1.15rem, 4.6vw, 1.65rem); line-height: 1.2;
+        white-space: nowrap; color: var(--p-cyan); text-align: center;
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 14px; padding: 13px 10px; margin: 10px 0;
+      }
+      .pilot-ip .prefix { color: var(--p-amber); }
+      .pilot-ip .pilot-ip-label {
+        display: block; font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+        text-transform: uppercase; color: var(--p-muted); margin-bottom: 5px;
+      }
+
+      /* --- topologia Packet Tracer (canvas claro nos dois temas) --- */
+      .figure.topo-pilot {
+        background: #f4f8fb; border: 1px solid #c9d8e4; border-radius: 20px;
+        padding: 18px; box-shadow: 0 14px 34px rgba(18, 36, 51, 0.14);
+        color: #122433;
+      }
+      .topo-pilot > h4 { color: #122433; font-size: 1.06rem; margin: 8px 0 4px; }
+      .topo-pilot .fig-note, .topo-pilot p { color: #3d556b; }
+      .topo-pilot code { color: #0a5fa8; }
+      .topo-pilot .pilot-tag { color: #0a5fa8; border-color: rgba(10, 95, 168, 0.45); background: rgba(10, 95, 168, 0.08); }
+      .topo-pilot .pilot-tag::before { background: #0a5fa8; }
+      .topo-canvas {
+        background: #ffffff; border: 1px solid #d5e2ec; border-radius: 14px;
+        padding: 8px 4px 2px; margin: 10px 0;
+      }
+      .topo-canvas svg { width: 100%; height: auto; display: block; }
+      .topo-legend {
+        display: flex; flex-wrap: wrap; gap: 6px 16px;
+        font-size: 0.86rem; color: #3d556b; margin: 8px 0 2px;
+      }
+      .topo-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+      .topo-legend .lg-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+      .topo-legend .lg-up { background: #17b26a; }
+      .topo-legend .lg-serial { width: 18px; height: 3px; border-radius: 2px; background: #e0311d; }
+      .topo-legend .lg-cable { width: 18px; height: 3px; border-radius: 2px; background: #1c2b38; }
+      .topo-legend .lg-wifi { width: 18px; height: 0; border-top: 3px dashed #5b7a94; }
+
+      /* --- diagramas escuros (Módulo 1) --- */
+      .pilot-dark .bit-toggle {
+        background: rgba(6, 14, 28, 0.72); border: 1.5px solid var(--p-line);
+        border-radius: 12px; color: var(--p-muted); min-height: 64px;
+      }
+      .pilot-dark .bit-toggle .bv { font-size: 1.35rem; color: var(--p-ink); }
+      .pilot-dark .bit-toggle .bw { color: var(--p-muted); }
+      .pilot-dark .bit-toggle[aria-pressed="true"] {
+        background: rgba(63, 193, 240, 0.16); border-color: var(--p-cyan);
+      }
+      .pilot-dark .bit-toggle[aria-pressed="true"] .bv { color: var(--p-cyan); }
+      .pilot-dark .bit-toggle[aria-pressed="true"] .bw { color: var(--p-cyan); }
+      .pilot-dark .bit-lab-out {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 12px; padding: 11px 14px; margin: 0;
+      }
+      .pilot-dark .bit-lab-bin { color: var(--p-cyan); font-size: 1.12rem; letter-spacing: 0.08em; }
+      .pilot-dark .bit-lab-sum { color: var(--p-amber); }
+      .pilot-dark .pe-value { color: var(--p-amber); font-size: 2rem; }
+      .pilot-dark .pe-bits { color: var(--p-muted); font-weight: 600; }
+      .pilot-dark .answer-label { color: var(--p-muted); }
+      .pilot-dark input[type="range"] { accent-color: var(--p-amber); }
+      .pilot-dark .bits .bit { background: #2a4568; height: 16px; border-radius: 3px; }
+      .pilot-dark .bits .bit.net { background: var(--p-cyan); }
+      .pilot-dark .pe-cell {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 12px; padding: 10px 12px;
+      }
+      .pilot-dark .pe-cell .pe-label { color: var(--p-muted); }
+      .pilot-dark .pe-cell .pe-data { color: var(--p-ink); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .pilot-dark .pe-cell .pe-data code { color: var(--p-cyan); }
+      .pilot-dark .pe-special {
+        background: rgba(246, 184, 30, 0.12); border: 1px solid rgba(246, 184, 30, 0.45);
+        color: var(--p-ink);
+      }
+      .pilot-dark .range-bar .seg { min-height: 44px; border-radius: 10px; font-size: 0.92rem; }
+      .pilot-dark .range-bar .seg.net { background: var(--p-cyan); color: #06283a; }
+      .pilot-dark .range-bar .seg.hosts { background: rgba(46, 230, 168, 0.18); color: var(--p-green); border: 1px solid rgba(46, 230, 168, 0.5); }
+      .pilot-dark .range-bar .seg.bcast { background: var(--p-amber); color: #3a2a02; }
+      .pilot-dark .range-legend { color: var(--p-muted); }
+      .pilot-dark .range-legend strong { color: var(--p-ink); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .pilot-dark .flow-step {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line); border-radius: 14px;
+      }
+      .pilot-dark .flow-step + .flow-step::before { color: var(--p-amber); }
+      .pilot-dark .flow-q { color: var(--p-ink); }
+      .pilot-dark .flow-step p { color: var(--p-muted); }
+      .pilot-dark .flow-branch.yes { background: rgba(46, 230, 168, 0.13); border: 1px solid rgba(46, 230, 168, 0.45); color: var(--p-ink); }
+      .pilot-dark .flow-branch.no { background: rgba(246, 184, 30, 0.11); border: 1px solid rgba(246, 184, 30, 0.45); color: var(--p-ink); }
+      .pilot-dark .type-card {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-top: 4px solid var(--tc, var(--p-cyan)); border-radius: 14px; padding: 12px 13px;
+      }
+      .pilot-dark .type-card .type-name { color: var(--p-ink); }
+      .pilot-dark .type-card .type-dot { background: var(--tc, var(--p-cyan)); border-radius: 50%; }
+      .pilot-dark .type-card .type-range code { color: var(--tc, var(--p-cyan)); }
+      .pilot-dark .type-card p { color: var(--p-muted); }
+
+
+      /* --- diagramas escuros dos Módulos 2 a 5 --- */
+      .pilot-dark .pe-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .pilot-dark .pe-head .pe-value { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+      .pilot-dark .alloc-label { color: var(--p-ink); }
+      .pilot-dark .alloc-seg { min-height: 40px; border-radius: 9px; }
+      .pilot-dark .alloc-seg.seg-a { background: var(--p-cyan); color: #06283a; }
+      .pilot-dark .alloc-seg.seg-b { background: rgba(46, 230, 168, 0.18); color: var(--p-green); border: 1px solid rgba(46, 230, 168, 0.55); }
+      .pilot-dark .alloc-seg.seg-c { background: var(--p-amber); color: #3a2a02; }
+      .pilot-dark .alloc-seg.seg-d { background: rgba(177, 140, 255, 0.2); color: var(--p-violet); border: 1px solid rgba(177, 140, 255, 0.55); }
+      .pilot-dark .alloc-seg.seg-free { background: rgba(6, 14, 28, 0.45); color: var(--p-muted); border: 1px dashed var(--p-line); }
+      .pilot-dark .alloc-seg.seg-bad { background: rgba(255, 138, 122, 0.18); color: var(--p-coral); border: 1px solid rgba(255, 138, 122, 0.6); }
+      .pilot-dark .alloc-seg.seg-dim { background: rgba(6, 14, 28, 0.45); color: var(--p-muted); border: 1px solid var(--p-line); }
+      .pilot-dark .alloc-legend { color: var(--p-muted); }
+      .pilot-dark .alloc-legend strong { color: var(--p-ink); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .pilot-dark .alloc-list li { border-top-color: var(--p-line); color: var(--p-ink); }
+      .pilot-dark .alloc-list li.pending { color: var(--p-muted); }
+      .pilot-dark .bits .bit.borrowed { background: var(--p-amber); }
+      .pilot-dark .bits-legend { color: var(--p-muted); }
+      .pilot-dark .swatch.net { background: var(--p-cyan); }
+      .pilot-dark .swatch.borrowed { background: var(--p-amber); }
+      .pilot-dark .swatch.host { background: #2a4568; }
+      .pilot-dark .segmented { background: rgba(6, 14, 28, 0.72); border-color: var(--p-line); }
+      .pilot-dark .segmented button { color: var(--p-muted); }
+      .pilot-dark .segmented button[aria-pressed="true"] { background: var(--p-cyan); color: #06283a; }
+      .pilot-dark .fig-result { background: rgba(6, 14, 28, 0.72); border-color: var(--p-line); color: var(--p-ink); }
+      .pilot-dark .fig-actions .btn-secondary { background: var(--p-cyan); border-color: var(--p-cyan); color: #06283a; }
+      .pilot-dark .fig-actions .btn-secondary:disabled { opacity: 0.45; }
+      .pilot-dark .fig-actions .btn-ghost { color: var(--p-ink); border-color: var(--p-line); }
+      .pilot-dark .agg-box { background: rgba(6, 14, 28, 0.72); border-color: var(--p-line); color: var(--p-ink); border-radius: 12px; }
+      .pilot-dark .agg-box.main { background: var(--p-cyan); border-color: var(--p-cyan); color: #06283a; }
+      .pilot-dark .agg-box.main code { color: #06283a; }
+      .pilot-dark .agg-arrow { color: var(--p-amber); }
+      .pilot-dark .bin-row .bin-net { color: var(--p-ink); }
+      .pilot-dark .bin-bits { background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line); border-radius: 10px; padding: 6px 10px; }
+      .pilot-dark .bin-bits .common { background: rgba(63, 193, 240, 0.2); color: var(--p-cyan); }
+      .pilot-dark .bin-bits .vary { background: rgba(246, 184, 30, 0.18); color: var(--p-amber); }
+      .pilot-dark .hextet { background: rgba(6, 14, 28, 0.72); border-color: var(--p-line); color: var(--p-muted); border-radius: 10px; padding: 9px 1px; }
+      .pilot-dark .hextet.net { background: rgba(63, 193, 240, 0.16); color: var(--p-cyan); border-color: var(--p-cyan); }
+      .pilot-dark .abbrev-row { background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line); border-radius: 12px; padding: 9px 12px; }
+      .pilot-dark .abbrev-row .abbrev-step { color: var(--p-muted); }
+      .pilot-dark strong { color: var(--p-ink); }
+      .pilot-ip.long { font-size: clamp(0.95rem, 3.6vw, 1.35rem); }
+      .pilot-ip .fc-val { font-size: inherit; }
+      .mm-center { max-width: 100%; }
+      /* valor longo numa linha só nunca alarga a coluna: quem encolhe
+         é a fonte do valor (fitValues), não o layout de duas colunas */
+      .pilot-flash, .pilot-mind, .pilot-summary,
+      .figure.pilot-dark, .figure.topo-pilot { min-width: 0; max-width: 100%; }
+      .flash-wrap > * { min-width: 0; }
+      .pilot-flash .flash-card { min-width: 0; max-width: 100%; }
+      .pilot-flash .flash-text, .pilot-flash .flash-why { min-width: 0; max-width: 100%; }
+
+      /* --- mapa mental interativo --- */
+      .pilot-mind {
+        border: 1px solid var(--p-line); border-radius: 20px;
+        padding: 16px; box-shadow: 0 14px 34px rgba(4, 12, 24, 0.28);
+      }
+      .mm-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+      .mm-head .mm-tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+      .mm-tool {
+        min-height: 44px; border-radius: 999px; padding: 8px 15px; font-weight: 700;
+        border: 1px solid var(--p-line); background: rgba(6, 14, 28, 0.72); color: var(--p-ink);
+      }
+      .mm-tool[aria-pressed="true"] { border-color: var(--p-cyan); color: var(--p-cyan); }
+      .mm-center {
+        justify-self: center; text-align: center; margin: 0 auto 16px;
+        background: linear-gradient(135deg, #1d7fd1, #0a5fa8);
+        color: #ffffff; border-radius: 16px; padding: 12px 30px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 700; font-size: 1.45rem; line-height: 1.15;
+        box-shadow: 0 10px 24px rgba(10, 95, 168, 0.4); width: fit-content;
+      }
+      .mm-center small {
+        display: block; font-size: 0.68rem; letter-spacing: 0.14em;
+        font-weight: 600; opacity: 0.85; margin-top: 2px;
+      }
+      .mm-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+      .mm-branch {
+        position: relative; text-align: left; width: 100%; min-height: 44px;
+        background: rgba(6, 14, 28, 0.72); color: var(--p-ink);
+        border: 1.5px solid var(--p-line); border-radius: 16px;
+        padding: 0 13px 12px; overflow: hidden; font: inherit; cursor: pointer;
+      }
+      .mm-branch::before {
+        content: ""; position: absolute; inset: 0 0 auto 0; height: 5px;
+        background: var(--bc, var(--p-cyan));
+      }
+      .mm-branch[aria-pressed="true"] { border-color: var(--bc, var(--p-cyan)); box-shadow: 0 0 0 1px var(--bc, var(--p-cyan)); }
+      .mm-branch .mm-title {
+        display: flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 0.99rem; margin: 13px 0 8px; line-height: 1.3;
+      }
+      .mm-branch .mm-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bc, var(--p-cyan)); flex: none; }
+      .mm-branch .mm-items { display: flex; flex-wrap: wrap; gap: 4px; }
+      .pilot-mind.is-collapsed .mm-items { display: none; }
+      .mm-branch .mm-item {
+        font-size: 0.8rem; color: var(--p-muted);
+        border: 1px solid var(--p-line); border-radius: 999px; padding: 2px 9px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .mm-detail {
+        margin-top: 14px; background: rgba(6, 14, 28, 0.85);
+        border: 1.5px solid var(--bc, var(--p-cyan)); border-radius: 16px; padding: 16px;
+      }
+      .mm-detail h5 { margin: 8px 0 6px; font-size: 1.22rem; color: var(--p-ink); line-height: 1.25; }
+      .mm-detail .mm-desc { color: var(--p-muted); margin: 0 0 10px; font-size: 0.98rem; }
+      .mm-detail .mm-keys-label {
+        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em;
+        text-transform: uppercase; color: var(--p-muted); margin: 0 0 6px;
+      }
+      .mm-detail ul { margin: 0 0 13px; padding: 0; list-style: none; display: grid; gap: 5px; }
+      .mm-detail li { color: var(--p-ink); padding-left: 18px; position: relative; font-size: 0.96rem; }
+      .mm-detail li::before {
+        content: ""; position: absolute; left: 0; top: 0.52em;
+        width: 8px; height: 8px; border-radius: 50%; background: var(--bc, var(--p-cyan));
+      }
+      .mm-go {
+        min-height: 48px; border: 0; border-radius: 12px; padding: 11px 18px;
+        background: var(--p-cyan); color: #06283a; font-weight: 700; font-size: 0.98rem;
+      }
+
+      /* --- resumo visual --- */
+      .pilot-summary {
+        border: 1px solid var(--p-line); border-radius: 20px; padding: 16px;
+        box-shadow: 0 14px 34px rgba(4, 12, 24, 0.28);
+      }
+      .pilot-summary .summary-chain { margin-top: 12px; }
+      .pilot-summary .sc-step {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line); border-radius: 14px;
+      }
+      .pilot-summary .sc-step strong { color: var(--p-cyan); }
+      .pilot-summary .sc-step span { color: var(--p-muted); }
+      .pilot-summary .sc-arrow { color: var(--p-amber); }
+      .pilot-summary .summary-box {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line); border-radius: 14px;
+      }
+      .pilot-summary .summary-box h5 { color: var(--p-ink); }
+      .pilot-summary .summary-box p, .pilot-summary .summary-box li { color: var(--p-muted); }
+      .pilot-summary code { color: var(--p-cyan); }
+
+      /* --- flashcards --- */
+      .pilot-flash .flash-card {
+        border: 1.5px solid var(--p-line); border-radius: 22px;
+        padding: 20px; min-height: 240px; gap: 11px;
+        box-shadow: 0 16px 38px rgba(4, 12, 24, 0.32); color: var(--p-ink);
+      }
+      .pilot-flash .flash-card.is-back { border-color: rgba(246, 184, 30, 0.65); background-color: var(--p-bg); }
+      .pilot-flash .flash-side { color: var(--p-muted); letter-spacing: 0.1em; }
+      .pilot-flash .flash-text { font-size: 1.22rem; line-height: 1.42; color: var(--p-ink); }
+      .pilot-flash .flash-card.is-back .flash-text {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 14px; padding: 14px 15px;
+      }
+      .fc-val {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700;
+        color: var(--p-cyan); white-space: nowrap;
+      }
+      .fc-val .fc-prefix { color: var(--p-amber); }
+      .pilot-flash .flash-why {
+        color: var(--p-muted); font-size: 0.98rem;
+        border-top: 1px solid var(--p-line); padding-top: 11px;
+      }
+      .pilot-flash .flash-hint {
+        align-self: flex-start; color: #06283a; background: var(--p-cyan);
+        font-weight: 700; font-size: 0.92rem; border-radius: 999px; padding: 9px 16px;
+      }
+      .pilot-flash .flash-card.is-back .flash-hint { background: transparent; color: var(--p-muted); border: 1px solid var(--p-line); }
+      .fc-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+      .fc-bit {
+        border-radius: 10px; padding: 7px 1px 5px; text-align: center;
+        border: 1.5px solid var(--p-line); background: rgba(6, 14, 28, 0.72);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .fc-bit .fc-bv { display: block; font-size: 1.15rem; font-weight: 700; line-height: 1.1; color: var(--p-muted); }
+      .fc-bit .fc-bw { display: block; font-size: 0.72rem; color: var(--p-muted); }
+      .fc-bit.on { border-color: var(--p-cyan); background: rgba(63, 193, 240, 0.14); }
+      .fc-bit.on .fc-bv, .fc-bit.on .fc-bw { color: var(--p-cyan); }
+      .fc-bits-label {
+        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em;
+        text-transform: uppercase; color: var(--p-muted);
+      }
+      .pilot-flash .flash-mark { flex: 1 1 90px; border-radius: 999px; min-height: 50px; }
+      .pilot-flash .flash-mark.review[aria-pressed="true"] { background: rgba(255, 138, 122, 0.16); border-color: var(--p-coral); color: #c93a2a; }
+      .pilot-flash .flash-mark.good[aria-pressed="true"] { background: rgba(246, 184, 30, 0.16); border-color: var(--p-amber); color: #8a5f00; }
+      .pilot-flash .flash-mark.know[aria-pressed="true"] { background: rgba(46, 230, 168, 0.16); border-color: #17b26a; color: #0c6b4f; }
+      :root[data-theme="dark"] .pilot-flash .flash-mark.review[aria-pressed="true"] { color: var(--p-coral); }
+      :root[data-theme="dark"] .pilot-flash .flash-mark.good[aria-pressed="true"] { color: var(--p-amber); }
+      :root[data-theme="dark"] .pilot-flash .flash-mark.know[aria-pressed="true"] { color: var(--p-green); }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .pilot-flash .flash-mark.review[aria-pressed="true"] { color: var(--p-coral); }
+        :root:not([data-theme="light"]) .pilot-flash .flash-mark.good[aria-pressed="true"] { color: var(--p-amber); }
+        :root:not([data-theme="light"]) .pilot-flash .flash-mark.know[aria-pressed="true"] { color: var(--p-green); }
+      }
+      .flash-domain-label { font-weight: 700; color: var(--muted); align-self: center; }
+
+      /* --- aula visual --- */
+      .pilot-aula .aula-big {
+        background-color: var(--p-bg); color: var(--p-cyan);
+        background-image:
+          linear-gradient(rgba(63, 193, 240, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(63, 193, 240, 0.055) 1px, transparent 1px);
+        background-size: 28px 28px;
+        border: 1.5px solid var(--p-line); border-radius: 18px;
+        box-shadow: 0 14px 34px rgba(4, 12, 24, 0.28);
+      }
+      .pilot-aula .aula-big .prefix { color: var(--p-amber); }
+      .pilot-aula .aula-goals li { border-radius: 14px; }
+      .pilot-aula .aula-goals .goal-num { background: var(--p-bg); color: var(--p-cyan); }
+
+      @media (max-width: 639px) {
+        .figure.pilot-dark, .figure.topo-pilot { padding: 12px; border-radius: 16px; }
+        .pilot-mind, .pilot-summary { padding: 12px; border-radius: 16px; }
+        .mm-branches { grid-template-columns: minmax(0, 1fr); }
+        .mm-center { font-size: 1.25rem; padding: 10px 22px; }
+        .pilot-flash .flash-card { padding: 15px; min-height: 210px; border-radius: 18px; }
+        .pilot-flash .flash-text { font-size: 1.08rem; }
+        .pilot-flash .flash-mark { flex: 1 1 0; padding: 9px 2px; font-size: 0.84rem; }
+        .pilot-ip { font-size: 1rem; padding: 10px 6px; }
+        .pilot-ip .pilot-ip-label { white-space: normal; letter-spacing: 0.05em; }
+        .flash-domain-label { flex-basis: 100%; }
+        .pilot-dark .bit-toggle { min-height: 58px; }
+        .fc-bit .fc-bv { font-size: 1rem; }
+        .pilot-ip.long { font-size: 0.82rem; }
+        .pilot-dark .alloc-seg { min-height: 34px; font-size: 0.6rem; letter-spacing: -0.03em; }
+        .pilot-dark .bin-bits { padding: 4px 7px; }
+        .pilot-dark .abbrev-row { padding: 8px 10px; }
+        .pilot-dark .abbrev-row .abbrev-step { min-width: 0; }
+        .mm-center { font-size: 1.18rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mm-branch, .pilot-flash .flash-card { transition: none; }
+      }
+      @media print {
+        .pilot-dark, .pilot-mind, .pilot-summary, .pilot-flash .flash-card,
+        .pilot-aula .aula-big {
+          background: #ffffff !important; color: #000000 !important;
+          box-shadow: none !important;
+        }
+        .pilot-dark p, .pilot-dark > h4, .mm-detail h5, .pilot-flash .flash-text { color: #000000 !important; }
+      }
       @media print {
         :root { --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --ink: #000000;
           --muted: #333333; --line: #999999; --accent: #064a7a; --accent-soft: #ffffff; }
@@ -7236,7 +7631,7 @@
         function availableWidth(el) {
           if (el.classList.contains("ip-addr")) return contentWidth(el.parentElement);
           if (el.classList.contains("choice-btn")) return contentWidth(el);
-          var box = el.closest("p, li, .alloc, .answer-line, .formula, .method, .feedback, .figure, .type-card, .flow-branch, .summary-box, .pe-cell, .lab-step, .case-item, .mind-branch, .aula-slide, .card");
+          var box = el.closest("p, li, .alloc, .answer-line, .formula, .method, .feedback, .figure, .type-card, .flow-branch, .summary-box, .pe-cell, .lab-step, .case-item, .mind-branch, .mm-branch, .flash-card, .pilot-ip, .aula-slide, .card");
           return box ? contentWidth(box) : contentWidth(document.body);
         }
         var measureCtx = null;
@@ -7290,7 +7685,7 @@
         function fitValues() {
           fitTables();
           var candidates = [];
-          document.querySelectorAll(".ip-addr, code, .mono, .choice-btn.val")
+          document.querySelectorAll(".ip-addr, code, .mono, .choice-btn.val, .fc-val, .aula-big")
             .forEach(function (el) {
               if (el.closest("td")) return; /* na tabela quem ajusta é fitTables */
               if (el.tagName === "CODE" && !isValueText(el.textContent) &&
@@ -7440,7 +7835,8 @@
               var marks = {};
               if (f.marks && typeof f.marks === "object") {
                 Object.keys(f.marks).forEach(function (k) {
-                  if (/^\d+$/.test(k) && (f.marks[k] === "know" || f.marks[k] === "review")) {
+                  if (/^\d+$/.test(k) && (f.marks[k] === "know" || f.marks[k] === "review" ||
+                      f.marks[k] === "good")) {
                     marks[k] = f.marks[k];
                   }
                 });
@@ -7490,7 +7886,8 @@
         /* ---------- peças reutilizáveis ---------- */
         function bitLabHtml() {
           var weights = [128, 64, 32, 16, 8, 4, 2, 1];
-          return '<div class="figure"><h4>Diagrama interativo: monte um octeto</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Binário · pesos 128 a 1</span>' +
+            '<h4>Diagrama interativo: monte um octeto</h4>' +
             '<p class="fig-note">Toque nos bits para ligar e desligar. O valor decimal é a soma ' +
             'dos pesos onde o bit é <code>1</code> — tente montar o <code>168</code> do exemplo ' +
             '(<code>128 + 32 + 8</code>) e depois o <code>192</code> da máscara <code>/26</code>.</p>' +
@@ -7535,7 +7932,8 @@
         }
 
         function prefixExplorerHtml(initial) {
-          return '<div class="figure prefix-explorer"><h4>Diagrama interativo: explorador de prefixo</h4>' +
+          return '<div class="figure prefix-explorer pilot-dark"><span class="pilot-tag">Máscara · prefixo</span>' +
+            '<h4>Diagrama interativo: explorador de prefixo</h4>' +
             '<p class="fig-note">Arraste o prefixo e veja máscara, máscara curinga (wildcard), ' +
             'tamanho do bloco e hosts mudarem juntos. Repare nos extremos <code>/31</code> e ' +
             '<code>/32</code>, onde a regra do “− 2” não se aplica.</p>' +
@@ -7603,10 +8001,13 @@
         }
 
         function rangeBarHtml() {
-          return '<div class="figure"><h4>Infográfico: a faixa de um bloco /26</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Rede · hosts · broadcast</span>' +
+            '<h4>Infográfico: a faixa de um bloco /26</h4>' +
             '<p class="fig-note">Na rede <code>192.168.1.0/26</code> são 64 endereços: o primeiro ' +
             'nomeia a rede, o último é o broadcast e os 62 do meio vão para equipamentos. ' +
             'Rede e broadcast são só 1 endereço cada; os 62 do meio são os hosts.</p>' +
+            '<div class="pilot-ip"><span class="pilot-ip-label">Bloco de referência</span>' +
+            '192.168.1.0<span class="prefix">/26</span></div>' +
             '<div class="range-bar" role="img" aria-label="Faixa de 192.168.1.0 a 192.168.1.63: ' +
             'o primeiro endereço é a rede, 62 endereços de host no meio e o último é o broadcast">' +
             '<span class="seg net">.0</span>' +
@@ -7619,7 +8020,8 @@
         }
 
         function flowHtml() {
-          return '<div class="figure"><h4>Fluxograma: entrega direta ou pelo gateway?</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Decisão de entrega</span>' +
+            '<h4>Fluxograma: entrega direta ou pelo gateway?</h4>' +
             '<p class="fig-note">É esta decisão que o seu computador toma a cada pacote, ' +
             'usando a máscara dos dois lados.</p>' +
             '<div class="flow">' +
@@ -7637,38 +8039,133 @@
         }
 
         function topologyHtml() {
-          return '<div class="figure topo"><h4>Diagrama: uma rede local típica</h4>' +
+          /* Topologia no padrão Packet Tracer: canvas claro, ícones de
+             equipamento desenhados, interface rotulada em cada ponta do
+             cabo, enlace serial vermelho em zigue-zague (S1), bolinha
+             verde de link ativo e demanda da LAN anotada embaixo. */
+          var ink = "#122433", sub = "#33566f", devStroke = "#4d7696";
+          var devFill = "#8fb8d4", devTop = "#c3dcee", screen = "#eef6fb";
+          var cable = "#1c2b38", serial = "#e0311d", up = "#17b26a";
+          function dot(x, y) {
+            return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + up +
+              '" stroke="#ffffff" stroke-width="1.6"></circle>';
+          }
+          function iface(x, y, text, anchor) {
+            return '<text x="' + x + '" y="' + y + '" font-size="14.5" font-weight="600" ' +
+              'fill="' + ink + '" text-anchor="' + (anchor || "start") + '">' + text + "</text>";
+          }
+          function name(x, y, text, anchor) {
+            return '<text x="' + x + '" y="' + y + '" font-size="17" font-weight="700" ' +
+              'fill="' + ink + '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+          }
+          function ip(x, y, text, anchor) {
+            return '<text x="' + x + '" y="' + y + '" font-size="14.5" ' +
+              'font-family="IBM Plex Mono, monospace" fill="' + sub +
+              '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+          }
+          return '<div class="figure topo topo-pilot"><span class="pilot-tag">Topologia · rede local</span>' +
+            '<h4>Diagrama: uma rede local típica</h4>' +
             '<p class="fig-note">Todos os equipamentos compartilham a parte de rede ' +
             '<code>192.168.1</code> e mudam só no número de host. O roteador é o gateway ' +
             '<code>192.168.1.1</code> e, com NAT (tradução de endereços de rede), faz a ponte ' +
             'dos endereços privados para a internet.</p>' +
-            '<svg viewBox="0 0 640 372" role="img" ' +
-            'aria-label="Topologia: internet ligada ao roteador gateway 192.168.1.1, ligado ao switch, ' +
-            'que liga o PC 192.168.1.10, o celular 192.168.1.15 e a impressora 192.168.1.20, todos na rede 192.168.1.0/24">' +
-            '<g stroke="var(--line)" stroke-width="2">' +
-            '<line x1="320" y1="62" x2="320" y2="104"></line>' +
-            '<line x1="320" y1="158" x2="320" y2="196"></line>' +
-            '<line x1="320" y1="250" x2="110" y2="292"></line>' +
-            '<line x1="320" y1="250" x2="320" y2="292"></line>' +
-            '<line x1="320" y1="250" x2="530" y2="292" stroke-dasharray="5 5"></line></g>' +
-            '<g font-family="IBM Plex Sans, system-ui, sans-serif" text-anchor="middle">' +
-            '<rect x="238" y="14" width="164" height="48" rx="24" fill="var(--accent-soft)" stroke="var(--accent)"></rect>' +
-            '<text x="320" y="44" font-size="17" font-weight="700" fill="var(--accent)">Internet</text>' +
-            '<rect x="218" y="104" width="204" height="54" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></rect>' +
-            '<text x="320" y="128" font-size="16" font-weight="700" fill="var(--ink)">Roteador (gateway)</text>' +
-            '<text x="320" y="149" font-size="14" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.1/24</text>' +
-            '<rect x="248" y="196" width="144" height="54" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"></rect>' +
-            '<text x="320" y="229" font-size="16" font-weight="700" fill="var(--ink)">Switch</text>' +
-            '<rect x="22" y="292" width="176" height="62" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"></rect>' +
-            '<text x="110" y="318" font-size="15" font-weight="700" fill="var(--ink)">PC</text>' +
-            '<text x="110" y="340" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.10/24</text>' +
-            '<rect x="232" y="292" width="176" height="62" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"></rect>' +
-            '<text x="320" y="318" font-size="15" font-weight="700" fill="var(--ink)">Impressora</text>' +
-            '<text x="320" y="340" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.20/24</text>' +
-            '<rect x="442" y="292" width="176" height="62" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"></rect>' +
-            '<text x="530" y="318" font-size="15" font-weight="700" fill="var(--ink)">Celular (Wi-Fi)</text>' +
-            '<text x="530" y="340" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.15/24</text>' +
-            "</g></svg>" +
+            '<div class="topo-canvas">' +
+            '<svg viewBox="0 0 560 620" role="img" ' +
+            'aria-label="Topologia estilo Packet Tracer: internet ligada por enlace serial S1 ao ' +
+            'roteador Router0, gateway 192.168.1.1/24, que liga pela Fa0/0 ao Switch0 na Fa0/1. ' +
+            'O switch liga o PC0 192.168.1.10/24 na Fa0/2, a impressora 192.168.1.20/24 na Fa0/3 ' +
+            'e o celular 192.168.1.15/24 por Wi-Fi, todos na LAN 192.168.1.0/24, com links ativos">' +
+            /* cabos (atrás dos equipamentos) */
+            '<g stroke="' + cable + '" stroke-width="3" fill="none">' +
+            '<line x1="240" y1="228" x2="240" y2="312"></line>' +
+            '<line x1="208" y1="348" x2="98" y2="446"></line>' +
+            '<line x1="240" y1="348" x2="240" y2="446"></line>' +
+            '<line x1="272" y1="348" x2="390" y2="440" stroke-dasharray="7 6" stroke="#5b7a94"></line></g>' +
+            /* enlace serial vermelho em zigue-zague */
+            '<polyline points="240,98 216,124 264,142 216,160 240,184" fill="none" ' +
+            'stroke="' + serial + '" stroke-width="3.5" stroke-linejoin="round"></polyline>' +
+            /* nuvem da internet */
+            '<g fill="#e3eef7" stroke="#7aa5c4" stroke-width="2">' +
+            '<ellipse cx="204" cy="66" rx="42" ry="26"></ellipse>' +
+            '<ellipse cx="244" cy="52" rx="46" ry="30"></ellipse>' +
+            '<ellipse cx="282" cy="68" rx="40" ry="24"></ellipse>' +
+            '<rect x="188" y="58" width="112" height="30" stroke="none"></rect></g>' +
+            '<text x="244" y="72" font-size="17" font-weight="700" fill="' + ink +
+            '" text-anchor="middle">Internet</text>' +
+            /* Router0: disco com setas cruzadas */
+            '<g stroke="' + devStroke + '" stroke-width="2">' +
+            '<path d="M186 198 L186 226 A54 15 0 0 0 294 226 L294 198 Z" fill="' + devFill + '"></path>' +
+            '<ellipse cx="240" cy="198" rx="54" ry="15" fill="' + devTop + '"></ellipse></g>' +
+            '<g stroke="' + sub + '" stroke-width="2.4" fill="none" stroke-linecap="round">' +
+            '<line x1="214" y1="192" x2="266" y2="204"></line>' +
+            '<line x1="266" y1="192" x2="214" y2="204"></line></g>' +
+            '<g fill="' + sub + '">' +
+            '<polygon points="266,204 254,205 260,196"></polygon>' +
+            '<polygon points="214,204 226,205 220,196"></polygon>' +
+            '<polygon points="266,192 254,191 260,200"></polygon>' +
+            '<polygon points="214,192 226,191 220,200"></polygon></g>' +
+            name(308, 204, "Router0 (gateway)", "start") +
+            ip(308, 226, "192.168.1.1/24", "start") +
+            /* Switch0: caixa com portas */
+            '<g stroke="' + devStroke + '" stroke-width="2">' +
+            '<polygon points="182,314 198,300 314,300 298,314" fill="' + devTop + '"></polygon>' +
+            '<rect x="182" y="314" width="116" height="34" rx="4" fill="' + devFill + '"></rect></g>' +
+            '<g fill="' + sub + '">' +
+            [196, 216, 236, 256, 276].map(function (x) {
+              return '<rect x="' + x + '" y="326" width="11" height="9" rx="1.5"></rect>';
+            }).join("") + "</g>" +
+            name(312, 330, "Switch0", "start") +
+            /* PC0 */
+            '<g stroke="' + devStroke + '" stroke-width="2">' +
+            '<rect x="58" y="446" width="76" height="54" rx="5" fill="' + devFill + '"></rect>' +
+            '<rect x="67" y="454" width="58" height="38" rx="2" fill="' + screen + '"></rect>' +
+            '<polygon points="88,500 104,500 108,512 84,512" fill="' + devFill + '"></polygon>' +
+            '<rect x="70" y="512" width="52" height="6" rx="3" fill="' + devFill + '"></rect></g>' +
+            name(96, 542, "PC0") + ip(96, 563, "192.168.1.10/24") +
+            /* Impressora */
+            '<g stroke="' + devStroke + '" stroke-width="2">' +
+            '<rect x="212" y="430" width="56" height="32" fill="#ffffff"></rect>' +
+            '<rect x="194" y="458" width="92" height="38" rx="6" fill="' + devFill + '"></rect>' +
+            '<rect x="206" y="468" width="68" height="7" rx="3" fill="' + sub + '" stroke="none"></rect>' +
+            '<rect x="213" y="492" width="54" height="24" fill="#ffffff"></rect></g>' +
+            name(240, 542, "Impressora") + ip(240, 563, "192.168.1.20/24") +
+            /* Celular (Wi-Fi) */
+            '<g stroke="#5b7a94" stroke-width="2.6" fill="none" stroke-linecap="round">' +
+            '<path d="M376 424 A26 26 0 0 1 414 424"></path>' +
+            '<path d="M384 433 A15 15 0 0 1 406 433"></path></g>' +
+            '<circle cx="395" cy="440" r="3.4" fill="#5b7a94"></circle>' +
+            '<g stroke="' + devStroke + '" stroke-width="2">' +
+            '<rect x="372" y="448" width="46" height="70" rx="9" fill="' + devFill + '"></rect>' +
+            '<rect x="378" y="459" width="34" height="46" rx="2" fill="' + screen + '"></rect></g>' +
+            '<circle cx="395" cy="511" r="3.4" fill="' + sub + '"></circle>' +
+            name(395, 542, "Celular (Wi-Fi)") + ip(395, 563, "192.168.1.15/24") +
+            /* indicadores de link ativo */
+            dot(240, 100) + dot(240, 182) +
+            dot(240, 240) + dot(240, 302) +
+            dot(198, 358) + dot(108, 436) +
+            dot(240, 360) + dot(240, 436) +
+            dot(282, 356) + dot(380, 432) +
+            /* interfaces em cada ponta */
+            '<text x="272" y="140" font-size="16" font-weight="700" fill="' + serial + '">S1</text>' +
+            iface(254, 176, "Se0/0/0") +
+            iface(252, 254, "Fa0/0") + iface(252, 304, "Fa0/1") +
+            iface(172, 376, "Fa0/2", "end") + iface(120, 440, "Fa0") +
+            iface(252, 386, "Fa0/3") + iface(252, 440, "Fa0") +
+            iface(296, 376, "Fa0/4") + iface(344, 440, "Wi-Fi", "end") +
+            /* demanda da LAN */
+            '<g stroke="#7aa5c4" stroke-width="1.8">' +
+            '<line x1="40" y1="584" x2="520" y2="584"></line>' +
+            '<line x1="40" y1="578" x2="40" y2="590"></line>' +
+            '<line x1="520" y1="578" x2="520" y2="590"></line></g>' +
+            '<text x="280" y="608" font-size="15.5" font-weight="600" fill="' + sub +
+            '" text-anchor="middle">LAN 192.168.1.0/24 · 254 hosts utilizáveis · 3 equipamentos</text>' +
+            "</svg></div>" +
+            '<p class="topo-legend">' +
+            '<span class="lg"><span class="lg-dot lg-up"></span>link ativo</span>' +
+            '<span class="lg"><span class="lg-serial"></span>serial S1 (WAN)</span>' +
+            '<span class="lg"><span class="lg-cable"></span>cabo Ethernet</span>' +
+            '<span class="lg"><span class="lg-wifi"></span>Wi-Fi</span>' +
+            '<span class="lg">Fa0/0, Se0/0/0 = interface de cada ponta</span></p>' +
             '<p>Repare: mesmo prefixo <code>/24</code> em todos, mesma parte de rede, hosts ' +
             'diferentes. Para falar com a internet, qualquer um deles entrega o pacote ao ' +
             'gateway <code>192.168.1.1</code>.</p></div>';
@@ -7693,11 +8190,15 @@
             ["dot-apipa", "Broadcast limitado", ["255.255.255.255"],
              "“Todos desta rede”, sem atravessar roteadores. E 0.0.0.0 é “ainda sem endereço”."]
           ];
-          return '<div class="figure"><h4>Infográfico: reconheça o tipo pelo começo</h4>' +
+          var typeColors = { "dot-privado": "#3fc1f0", "dot-loopback": "#2ee6a8",
+            "dot-apipa": "#ff8a7a", "dot-multicast": "#b18cff", "dot-publico": "#f6b81e" };
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Tipos de endereço</span>' +
+            '<h4>Infográfico: reconheça o tipo pelo começo</h4>' +
             '<p class="fig-note">Guarde estas faixas: identificar o tipo de um endereço só de ' +
             'olhar é o primeiro passo de qualquer diagnóstico.</p>' +
             '<div class="type-grid">' + types.map(function (t) {
-              return '<div class="type-card"><p class="type-name"><span class="type-dot ' + t[0] +
+              return '<div class="type-card" style="--tc:' + (typeColors[t[0]] || "#3fc1f0") +
+                '"><p class="type-name"><span class="type-dot ' + t[0] +
                 '"></span>' + t[1] + '</p><span class="type-range">' +
                 t[2].map(function (r) {
                   return isValueText(r) ? "<code>" + r + "</code>" : "<span>" + r + "</span>";
@@ -7715,12 +8216,320 @@
             }).join("") + "</div>";
         }
 
+        /* ---------- topologias Packet Tracer (Módulos 2 a 5) ----------
+           Mesmo padrão do piloto do Módulo 1: canvas claro, ícones de
+           equipamento desenhados, interface rotulada em cada ponta do
+           cabo, serial vermelho em zigue-zague, bolinha verde de link
+           ativo e demanda anotada por rede. Os endereços são os dos
+           laboratórios guiados de cada módulo. */
+        function ptKit() {
+          var ink = "#122433", sub = "#33566f", devStroke = "#4d7696";
+          var devFill = "#8fb8d4", devTop = "#c3dcee", screen = "#eef6fb";
+          var cable = "#1c2b38", serial = "#e0311d", up = "#17b26a";
+          return {
+            ink: ink, sub: sub, cable: cable, serial: serial,
+            dot: function (x, y) {
+              return '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + up +
+                '" stroke="#ffffff" stroke-width="1.6"></circle>';
+            },
+            iface: function (x, y, text, anchor) {
+              return '<text x="' + x + '" y="' + y + '" font-size="14.5" font-weight="600" ' +
+                'fill="' + ink + '" text-anchor="' + (anchor || "start") + '">' + text + "</text>";
+            },
+            name: function (x, y, text, anchor) {
+              return '<text x="' + x + '" y="' + y + '" font-size="17" font-weight="700" ' +
+                'fill="' + ink + '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+            },
+            ip: function (x, y, text, anchor) {
+              return '<text x="' + x + '" y="' + y + '" font-size="14.5" ' +
+                'font-family="IBM Plex Mono, monospace" fill="' + sub +
+                '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+            },
+            note: function (x, y, text, anchor) {
+              return '<text x="' + x + '" y="' + y + '" font-size="15" font-weight="600" ' +
+                'fill="' + sub + '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+            },
+            cableLine: function (x1, y1, x2, y2) {
+              return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+                '" stroke="' + cable + '" stroke-width="3"></line>';
+            },
+            router: function (cx, cy) {
+              return '<g stroke="' + devStroke + '" stroke-width="2">' +
+                '<path d="M' + (cx - 54) + " " + cy + " L" + (cx - 54) + " " + (cy + 28) +
+                " A54 15 0 0 0 " + (cx + 54) + " " + (cy + 28) + " L" + (cx + 54) + " " + cy +
+                ' Z" fill="' + devFill + '"></path>' +
+                '<ellipse cx="' + cx + '" cy="' + cy + '" rx="54" ry="15" fill="' + devTop +
+                '"></ellipse></g>' +
+                '<g stroke="' + sub + '" stroke-width="2.4" fill="none" stroke-linecap="round">' +
+                '<line x1="' + (cx - 26) + '" y1="' + (cy - 6) + '" x2="' + (cx + 26) +
+                '" y2="' + (cy + 6) + '"></line>' +
+                '<line x1="' + (cx + 26) + '" y1="' + (cy - 6) + '" x2="' + (cx - 26) +
+                '" y2="' + (cy + 6) + '"></line></g>' +
+                '<g fill="' + sub + '">' +
+                '<polygon points="' + (cx + 26) + "," + (cy + 6) + " " + (cx + 14) + "," +
+                (cy + 7) + " " + (cx + 20) + "," + (cy - 2) + '"></polygon>' +
+                '<polygon points="' + (cx - 26) + "," + (cy + 6) + " " + (cx - 14) + "," +
+                (cy + 7) + " " + (cx - 20) + "," + (cy - 2) + '"></polygon>' +
+                '<polygon points="' + (cx + 26) + "," + (cy - 6) + " " + (cx + 14) + "," +
+                (cy - 7) + " " + (cx + 20) + "," + (cy + 2) + '"></polygon>' +
+                '<polygon points="' + (cx - 26) + "," + (cy - 6) + " " + (cx - 14) + "," +
+                (cy - 7) + " " + (cx - 20) + "," + (cy + 2) + '"></polygon></g>';
+            },
+            switchBox: function (cx, cy) {
+              var ports = [-44, -24, -4, 16, 36].map(function (dx) {
+                return '<rect x="' + (cx + dx) + '" y="' + (cy + 12) +
+                  '" width="11" height="9" rx="1.5"></rect>';
+              }).join("");
+              return '<g stroke="' + devStroke + '" stroke-width="2">' +
+                '<polygon points="' + (cx - 58) + "," + cy + " " + (cx - 42) + "," + (cy - 14) +
+                " " + (cx + 74) + "," + (cy - 14) + " " + (cx + 58) + "," + cy +
+                '" fill="' + devTop + '"></polygon>' +
+                '<rect x="' + (cx - 58) + '" y="' + cy + '" width="116" height="34" rx="4" fill="' +
+                devFill + '"></rect></g>' +
+                '<g fill="' + sub + '">' + ports + "</g>";
+            },
+            pc: function (cx, cy) {
+              return '<g stroke="' + devStroke + '" stroke-width="2">' +
+                '<rect x="' + (cx - 38) + '" y="' + cy + '" width="76" height="54" rx="5" fill="' +
+                devFill + '"></rect>' +
+                '<rect x="' + (cx - 29) + '" y="' + (cy + 8) + '" width="58" height="38" rx="2" fill="' +
+                screen + '"></rect>' +
+                '<polygon points="' + (cx - 8) + "," + (cy + 54) + " " + (cx + 8) + "," + (cy + 54) +
+                " " + (cx + 12) + "," + (cy + 66) + " " + (cx - 12) + "," + (cy + 66) +
+                '" fill="' + devFill + '"></polygon>' +
+                '<rect x="' + (cx - 26) + '" y="' + (cy + 66) + '" width="52" height="6" rx="3" fill="' +
+                devFill + '"></rect></g>';
+            },
+            bracket: function (x1, x2, y) {
+              return '<g stroke="#7aa5c4" stroke-width="1.8">' +
+                '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '"></line>' +
+                '<line x1="' + x1 + '" y1="' + (y - 6) + '" x2="' + x1 + '" y2="' + (y + 6) + '"></line>' +
+                '<line x1="' + x2 + '" y1="' + (y - 6) + '" x2="' + x2 + '" y2="' + (y + 6) +
+                '"></line></g>';
+            },
+            legend: function (items) {
+              return '<p class="topo-legend">' + items.map(function (it) {
+                if (!it[0]) return "<span class=\"lg\">" + it[1] + "</span>";
+                return '<span class="lg"><span class="' + it[0] + '"></span>' + it[1] + "</span>";
+              }).join("") + "</p>";
+            }
+          };
+        }
+
+        /* Módulo 2 — duas sub-redes /26 ligadas por um roteador (lab) */
+        function cidrTopoHtml() {
+          var k = ptKit();
+          return '<div class="figure topo topo-pilot"><span class="pilot-tag">Topologia · duas sub-redes /26</span>' +
+            '<h4>Diagrama: o /24 fatiado, LAN A e LAN B</h4>' +
+            '<p class="fig-note">As duas primeiras sub-redes do fatiamento de ' +
+            '<code>192.168.1.0/24</code> em /26, ligadas pelo roteador: cada interface dele é o ' +
+            'gateway da sua faixa, com a mesma máscara <code>255.255.255.192</code>. As sub-redes ' +
+            '<code>.128/26</code> e <code>.192/26</code> ficam de reserva.</p>' +
+            '<div class="topo-canvas">' +
+            '<svg viewBox="0 0 560 612" role="img" ' +
+            'aria-label="Topologia estilo Packet Tracer: Router0 no centro, Fa0/0 com 192.168.1.1/26 ' +
+            'ligada ao Switch0 da LAN A 192.168.1.0/26, onde está o PC0 192.168.1.10/26; Fa0/1 com ' +
+            '192.168.1.65/26 ligada ao Switch1 da LAN B 192.168.1.64/26, onde está o PC1 ' +
+            '192.168.1.70/26. Cada LAN tem 62 hosts utilizáveis e todos os links estão ativos">' +
+            k.cableLine(238, 104, 142, 206) + k.cableLine(322, 104, 418, 206) +
+            k.cableLine(140, 248, 140, 356) + k.cableLine(420, 248, 420, 356) +
+            k.name(280, 36, "Router0") +
+            k.ip(196, 66, "192.168.1.1/26", "end") + k.ip(364, 66, "192.168.1.65/26", "start") +
+            k.router(280, 82) +
+            k.name(84, 196, "Switch0") + k.name(476, 196, "Switch1") +
+            k.switchBox(140, 214) + k.switchBox(420, 214) +
+            k.pc(140, 356) + k.pc(420, 356) +
+            k.name(140, 458, "PC0") + k.ip(140, 480, "192.168.1.10/26") +
+            k.name(420, 458, "PC1") + k.ip(420, 480, "192.168.1.70/26") +
+            k.dot(232, 112) + k.dot(150, 198) + k.dot(328, 112) + k.dot(410, 198) +
+            k.dot(140, 258) + k.dot(140, 346) + k.dot(420, 258) + k.dot(420, 346) +
+            k.iface(206, 122, "Fa0/0", "end") + k.iface(162, 192, "Fa0/1") +
+            k.iface(354, 122, "Fa0/1") + k.iface(398, 192, "Fa0/1", "end") +
+            k.iface(152, 282, "Fa0/2") + k.iface(152, 350, "Fa0") +
+            k.iface(408, 282, "Fa0/2", "end") + k.iface(408, 350, "Fa0", "end") +
+            k.bracket(34, 246, 512) + k.bracket(314, 526, 512) +
+            k.note(140, 540, "LAN A · 192.168.1.0/26") +
+            k.note(140, 564, "62 hosts · gateway .1") +
+            k.note(420, 540, "LAN B · 192.168.1.64/26") +
+            k.note(420, 564, "62 hosts · gateway .65") +
+            k.note(280, 598, "reserva: .128/26 e .192/26 para crescer") +
+            "</svg></div>" +
+            k.legend([["lg-dot lg-up", "link ativo"], ["lg-cable", "cabo Ethernet"],
+              ["", "Fa0/0, Fa0/1 = interface de cada ponta"]]) +
+            '<p>Broadcasts: <code>.63</code> na LAN A e <code>.127</code> na LAN B. Mesmos três ' +
+            'primeiros octetos, faixas diferentes: o PC0 (<code>.10</code>) só ' +
+            'alcança o PC1 (<code>.70</code>) entregando o pacote ao gateway <code>.1</code> — ' +
+            'quem manda é a máscara, não o começo do endereço.</p></div>';
+        }
+
+        /* Módulo 3 — cada sub-rede VLSM vira uma VLAN (lab) */
+        function vlanTopoHtml() {
+          var k = ptKit();
+          return '<div class="figure topo topo-pilot"><span class="pilot-tag">Topologia · VLSM e VLANs</span>' +
+            '<h4>Diagrama: cada sub-rede vira uma VLAN</h4>' +
+            '<p class="fig-note">Na prática, o plano VLSM é o mapa de endereços da segmentação: ' +
+            'VLAN (Virtual LAN, rede local virtual) 10 para Vendas, 20 para Suporte e 30 para o ' +
+            'Financeiro, com o roteador fazendo o papel de gateway de cada uma por um tronco só.</p>' +
+            '<div class="topo-canvas">' +
+            '<svg viewBox="0 0 560 636" role="img" ' +
+            'aria-label="Topologia estilo Packet Tracer: Router0 ligado por tronco Fa0/0 ao Switch0, ' +
+            'que separa a VLAN 10 de Vendas 192.168.1.0/26 com gateway .1 e demanda de 50 hosts, a ' +
+            'VLAN 20 do Suporte 192.168.1.64/27 com gateway .65 e demanda de 25 hosts e a VLAN 30 do ' +
+            'Financeiro 192.168.1.96/28 com gateway .97 e demanda de 10 hosts. Todos os links ativos">' +
+            k.cableLine(280, 100, 280, 196) +
+            k.cableLine(232, 234, 102, 346) + k.cableLine(280, 234, 280, 346) +
+            k.cableLine(328, 234, 458, 346) +
+            k.name(280, 36, "Router0 (gateways)") +
+            k.ip(280, 58, "192.168.1.1 · .65 · .97") +
+            k.router(280, 72) +
+            k.name(348, 222, "Switch0", "start") +
+            k.switchBox(280, 204) +
+            k.pc(100, 346) + k.pc(280, 346) + k.pc(460, 346) +
+            k.name(100, 448, "PC0 · Vendas") + k.ip(100, 470, "192.168.1.10/26") +
+            k.name(280, 448, "PC1 · Suporte") + k.ip(280, 470, "192.168.1.70/27") +
+            k.name(460, 448, "PC2 · Financeiro") + k.ip(460, 470, "192.168.1.100/28") +
+            k.dot(280, 110) + k.dot(280, 186) +
+            k.dot(224, 242) + k.dot(110, 336) + k.dot(280, 244) + k.dot(280, 336) +
+            k.dot(336, 242) + k.dot(450, 336) +
+            k.iface(292, 126, "Fa0/0") + k.iface(292, 186, "Fa0/1") +
+            k.note(268, 158, "tronco · VLANs 10/20/30", "end") +
+            k.iface(196, 268, "Fa0/2", "end") + k.iface(122, 340, "Fa0") +
+            k.iface(292, 272, "Fa0/3") + k.iface(292, 340, "Fa0") +
+            k.iface(364, 268, "Fa0/4") + k.iface(438, 340, "Fa0", "end") +
+            k.bracket(18, 182, 500) + k.bracket(198, 362, 500) + k.bracket(378, 542, 500) +
+            k.note(100, 528, "VLAN 10 · pede 50") +
+            k.ip(100, 552, "192.168.1.0/26") +
+            k.note(100, 576, "gw .1 · cabem 62") +
+            k.note(280, 528, "VLAN 20 · pede 25") +
+            k.ip(280, 552, "192.168.1.64/27") +
+            k.note(280, 576, "gw .65 · cabem 30") +
+            k.note(460, 528, "VLAN 30 · pede 10") +
+            k.ip(460, 552, "192.168.1.96/28") +
+            k.note(460, 576, "gw .97 · cabem 14") +
+            k.note(280, 614, "um bloco pai /24 · sobram 140") +
+            "</svg></div>" +
+            k.legend([["lg-dot lg-up", "link ativo"], ["lg-cable", "cabo Ethernet"],
+              ["", "tronco carrega as 3 VLANs; Fa0/2 a Fa0/4 são acesso, uma VLAN por porta"]]) +
+            '<p>Tamanhos diferentes, um único bloco pai — e o roteador controla quem fala com quem ' +
+            'entre os departamentos. Repare nas três máscaras convivendo: /26, /27 e /28.</p></div>';
+        }
+
+        /* Módulo 4 — uma rota resumida para quatro redes (lab) */
+        function sumTopoHtml() {
+          var k = ptKit();
+          var nets = [0, 1, 2, 3].map(function (i) {
+            var cx = 76 + i * 136;
+            return k.pc(cx, 452) +
+              k.name(cx, 554, "PC" + i) +
+              k.ip(cx, 576, "192.168." + i + ".1/24");
+          }).join("");
+          var cables = [0, 1, 2, 3].map(function (i) {
+            var cx = 76 + i * 136;
+            return k.cableLine(430 + (i - 1.5) * 26, 340, cx, 452) +
+              k.dot(430 + (i - 1.5) * 26, 350) + k.dot(cx, 442);
+          }).join("");
+          var ifaces = [0, 1, 2, 3].map(function (i) {
+            var cx = 76 + i * 136;
+            return k.iface(430 + (i - 1.5) * 26 + (i < 2 ? -8 : 8), 372, "Fa0/" + (i + 2),
+              i < 2 ? "end" : "start") +
+              k.iface(cx + 12, 446, "Fa0");
+          }).join("");
+          return '<div class="figure topo topo-pilot"><span class="pilot-tag">Topologia · rota resumida</span>' +
+            '<h4>Diagrama: quatro redes, uma rota só</h4>' +
+            '<p class="fig-note">O R2 conhece as quatro redes /24 atrás dele e o R1 alcança todas ' +
+            'com uma rota resumida só, pelo enlace <code>10.0.0.0/30</code>. No laboratório, as ' +
+            'quatro redes são simuladas por interfaces loopback no R2.</p>' +
+            '<div class="topo-canvas">' +
+            '<svg viewBox="0 0 560 640" role="img" ' +
+            'aria-label="Topologia estilo Packet Tracer: R1 ligado ao R2 pelo enlace serial S1 ' +
+            '10.0.0.0/30, R1 com 10.0.0.1 e R2 com 10.0.0.2. Atrás do R2, o Switch0 liga as redes ' +
+            '192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24 e 192.168.3.0/24. Na tabela do R1, uma ' +
+            'rota só: 192.168.0.0/22 via 10.0.0.2. Todos os links ativos">' +
+            cables + k.cableLine(430, 196, 430, 296) +
+            '<polyline points="188,150 228,126 268,174 308,126 348,174 372,150" fill="none" ' +
+            'stroke="' + k.serial + '" stroke-width="3.5" stroke-linejoin="round"></polyline>' +
+            k.name(130, 104, "R1") + k.ip(130, 126, "10.0.0.1/30") +
+            k.router(130, 150) +
+            k.name(430, 104, "R2") + k.ip(430, 126, "10.0.0.2/30") +
+            k.router(430, 150) +
+            k.name(498, 322, "Switch0", "start") +
+            k.switchBox(430, 306) +
+            nets +
+            '<rect x="24" y="250" width="252" height="104" rx="12" fill="#ffffff" ' +
+            'stroke="#7aa5c4" stroke-width="2"></rect>' +
+            k.name(150, 282, "Tabela de rotas do R1") +
+            k.ip(150, 310, "192.168.0.0/22 via 10.0.0.2") +
+            k.note(150, 336, "1 rota em vez de 4") +
+            k.dot(192, 148) + k.dot(368, 148) + k.dot(430, 206) + k.dot(430, 286) +
+            '<text x="280" y="112" font-size="16" font-weight="700" fill="' + k.serial +
+            '" text-anchor="middle">S1</text>' +
+            k.ip(280, 204, "enlace 10.0.0.0/30") +
+            k.iface(196, 182, "Se0/0/0") + k.iface(364, 182, "Se0/0/0", "end") +
+            k.iface(442, 222, "Fa0/0") + k.iface(442, 292, "Fa0/1") +
+            ifaces +
+            k.bracket(30, 530, 596) +
+            k.note(280, 624, "4 redes /24 · resumo 192.168.0.0/22") +
+            "</svg></div>" +
+            k.legend([["lg-dot lg-up", "link ativo"], ["lg-serial", "serial S1"],
+              ["lg-cable", "cabo Ethernet"], ["", "Se0/0/0, Fa0/0 = interface de cada ponta"]]) +
+            '<p>Se uma das redes internas cair, o anúncio resumido não muda — o resto da rede nem ' +
+            'percebe. É a sumarização que mantém as tabelas globais da internet viáveis.</p></div>';
+        }
+
+        /* Módulo 5 — rede local IPv6 /64 em dual stack (lab) */
+        function v6TopoHtml() {
+          var k = ptKit();
+          return '<div class="figure topo topo-pilot"><span class="pilot-tag">Topologia · rede local IPv6</span>' +
+            '<h4>Diagrama: a sub-rede 1 de um site /48</h4>' +
+            '<p class="fig-note">O site recebeu <code>2001:db8:abcd::/48</code> e esta é a rede ' +
+            'local número 1, <code>2001:db8:abcd:1::/64</code>, em dual stack (IPv4 e IPv6 ao mesmo ' +
+            'tempo). O roteador anuncia o prefixo e cada equipamento completa o próprio endereço.</p>' +
+            '<div class="topo-canvas">' +
+            '<svg viewBox="0 0 560 628" role="img" ' +
+            'aria-label="Topologia estilo Packet Tracer: Router0 gateway 2001:db8:abcd:1::1/64 ligado ' +
+            'pela Fa0/0 ao Switch0 na Fa0/1, que liga o PC0 2001:db8:abcd:1::10/64 e o PC1 ' +
+            '2001:db8:abcd:1::20/64, cada um também com endereço link-local fe80 automático. O site ' +
+            '2001:db8:abcd::/48 rende 65.536 sub-redes /64 e todos os links estão ativos">' +
+            k.cableLine(280, 116, 280, 216) +
+            k.cableLine(240, 254, 152, 356) + k.cableLine(320, 254, 408, 356) +
+            k.name(280, 40, "Router0 (gateway)") +
+            k.ip(280, 64, "2001:db8:abcd:1::1/64") +
+            k.router(280, 88) +
+            k.note(268, 150, "anuncia o prefixo /64", "end") +
+            k.note(268, 174, "(SLAAC, sem servidor)", "end") +
+            k.name(348, 242, "Switch0", "start") +
+            k.switchBox(280, 224) +
+            k.pc(150, 356) + k.pc(410, 356) +
+            k.name(150, 458, "PC0") + k.ip(150, 480, "2001:db8:abcd:1::10/64") +
+            k.note(150, 504, "+ link-local fe80::") +
+            k.name(410, 458, "PC1") + k.ip(410, 480, "2001:db8:abcd:1::20/64") +
+            k.note(410, 504, "+ link-local fe80::") +
+            k.dot(280, 126) + k.dot(280, 206) +
+            k.dot(234, 262) + k.dot(158, 346) + k.dot(326, 262) + k.dot(402, 346) +
+            k.iface(292, 142, "Fa0/0") + k.iface(292, 206, "Fa0/1") +
+            k.iface(206, 292, "Fa0/2", "end") + k.iface(172, 350, "Fa0") +
+            k.iface(354, 292, "Fa0/3") + k.iface(388, 350, "Fa0", "end") +
+            k.bracket(40, 520, 536) +
+            k.note(280, 564, "LAN 2001:db8:abcd:1::/64") +
+            k.note(280, 590, "site /48 · 65.536 sub-redes /64") +
+            k.note(280, 616, "sem broadcast: multicast ff02::1") +
+            "</svg></div>" +
+            k.legend([["lg-dot lg-up", "link ativo"], ["lg-cable", "cabo Ethernet"],
+              ["", "Fa0/0, Fa0/1 = interface de cada ponta"]]) +
+            '<p>Mesma rede física do Módulo 1, outro protocolo: sem máscara decimal, sem broadcast ' +
+            'e com endereço de sobra — a sub-rede 26, por exemplo, seria ' +
+            '<code>2001:db8:abcd:1a::/64</code>.</p></div>';
+        }
+
         /* Módulo 2 — CIDR e sub-redes */
         function sliceBarHtml() {
-          return '<div class="figure"><h4>Infográfico: um /24 fatiado em quatro /26</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">CIDR · fatiamento</span>' +
+            '<h4>Infográfico: um /24 fatiado em quatro /26</h4>' +
             '<p class="fig-note">O prédio <code>192.168.1.0/24</code> (256 endereços) dividido em ' +
             '4 blocos iguais de 64: cada sub-rede tem endereço de rede, broadcast e 62 hosts, ' +
             'e a próxima começa logo depois do broadcast da anterior.</p>' +
+            '<div class="pilot-ip"><span class="pilot-ip-label">Bloco pai</span>' +
+            '<span class="fc-val">192.168.1.0<span class="fc-prefix">/24</span></span></div>' +
             allocRowHtml([
               { size: 64, cls: "seg-a", text: ".0" },
               { size: 64, cls: "seg-b", text: ".64" },
@@ -7736,7 +8545,8 @@
             'endereço fica de fora nem aparece em duas sub-redes.</p></div>';
         }
         function borrowBitsHtml() {
-          return '<div class="figure borrow-bits"><h4>Diagrama interativo: emprestar bits do /24</h4>' +
+          return '<div class="figure borrow-bits pilot-dark"><span class="pilot-tag">Bits emprestados · dobra × metade</span>' +
+            '<h4>Diagrama interativo: emprestar bits do /24</h4>' +
             '<p class="fig-note">Arraste o prefixo novo e veja o equilíbrio: cada bit emprestado ' +
             '<strong>dobra</strong> o número de sub-redes e <strong>corta pela metade</strong> os ' +
             'hosts de cada uma.</p>' +
@@ -7789,7 +8599,8 @@
           });
         }
         function blockFlowHtml() {
-          return '<div class="figure"><h4>Fluxograma: o método do bloco</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Método do bloco</span>' +
+            '<h4>Fluxograma: o método do bloco</h4>' +
             '<p class="fig-note">Quatro perguntas, sempre nesta ordem, localizam qualquer IP ' +
             'na sua sub-rede — sem calculadora.</p>' +
             '<div class="flow">' +
@@ -7807,7 +8618,8 @@
             "</div></div>";
         }
         function subnetFinderHtml() {
-          return '<div class="figure subnet-finder"><h4>Diagrama interativo: onde vive este IP?</h4>' +
+          return '<div class="figure subnet-finder pilot-dark"><span class="pilot-tag">Onde vive este IP · /25 a /28</span>' +
+            '<h4>Diagrama interativo: onde vive este IP?</h4>' +
             '<p class="fig-note">Escolha o prefixo e arraste o último octeto de ' +
             '<code>192.168.1.x</code>: a faixa destacada é a sub-rede do endereço, pelo método do bloco.</p>' +
             '<div class="segmented" role="group" aria-label="Prefixo">' +
@@ -7875,7 +8687,8 @@
             ["10 hosts → bloco 16 · /28 · cabem 14", 16, "seg-d"],
             ["2 hosts → bloco 4 · /30 · cabem 2", 4, "seg-a"]
           ];
-          return '<div class="figure"><h4>Infográfico: da demanda ao prefixo</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Demanda → prefixo</span>' +
+            '<h4>Infográfico: da demanda ao prefixo</h4>' +
             '<p class="fig-note">Some rede e broadcast (hosts + 2) e ache a menor potência de 2 ' +
             'que comporta o total. As barras são proporcionais ao bloco, com o /25 como referência.</p>' +
             rows.map(function (r) {
@@ -7889,7 +8702,8 @@
             'É por isso que a folga para crescimento entra na conta desde o projeto.</p></div>';
         }
         function overlapHtml() {
-          return '<div class="figure"><h4>Diagrama: sobreposição de sub-redes</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Planejamento · sem sobreposição</span>' +
+            '<h4>Diagrama: sobreposição de sub-redes</h4>' +
             '<p class="fig-note">Duas sub-redes não podem compartilhar endereços. Veja o conflito ' +
             'entre <code>192.168.1.0/25</code> e uma nova <code>192.168.1.64/26</code>:</p>' +
             '<p class="alloc-label">Existente: 192.168.1.0/25 (0–127)</p>' +
@@ -7911,9 +8725,12 @@
 
         /* Módulo 3 — VLSM */
         function vlsmCompareHtml() {
-          return '<div class="figure"><h4>Infográfico: sub-redes iguais × VLSM</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">VLSM · iguais × variável</span>' +
+            '<h4>Infográfico: sub-redes iguais × VLSM</h4>' +
             '<p class="fig-note">As mesmas quatro demandas (Vendas 50, Suporte 25, Financeiro 10, ' +
             'link 2) dentro do mesmo <code>192.168.1.0/24</code>. Barras proporcionais aos 256 endereços.</p>' +
+            '<div class="pilot-ip"><span class="pilot-ip-label">Bloco pai · demandas 50 · 25 · 10 · 2</span>' +
+            '<span class="fc-val">192.168.1.0<span class="fc-prefix">/24</span></span></div>' +
             '<p class="alloc-label">Tamanhos iguais: 4 × bloco 64 = 256 · sobra 0</p>' +
             allocRowHtml([
               { size: 64, cls: "seg-a", text: "Vend." },
@@ -7935,7 +8752,8 @@
             '<span><strong>Livre</strong> .116–.255 para o próximo departamento</span></div></div>';
         }
         function vlsmFlowHtml() {
-          return '<div class="figure"><h4>Fluxograma: a receita do VLSM</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Receita do VLSM</span>' +
+            '<h4>Fluxograma: a receita do VLSM</h4>' +
             '<p class="fig-note">A ordem das etapas é o que separa um plano que encaixa de um ' +
             'que trava no meio.</p>' +
             '<div class="flow">' +
@@ -7954,7 +8772,8 @@
             "</div></div>";
         }
         function vlsmAllocatorHtml() {
-          return '<div class="figure vlsm-allocator"><h4>Diagrama interativo: aloque passo a passo</h4>' +
+          return '<div class="figure vlsm-allocator pilot-dark"><span class="pilot-tag">Alocação passo a passo</span>' +
+            '<h4>Diagrama interativo: aloque passo a passo</h4>' +
             '<p class="fig-note">Fatie <code>192.168.1.0/24</code> para Vendas (50 hosts), Suporte ' +
             '(25), Financeiro (10) e um link entre roteadores (2), sempre da maior para a menor.</p>' +
             '<div class="alloc-row va-bar" aria-hidden="true"></div>' +
@@ -8022,7 +8841,8 @@
           });
         }
         function alignmentHtml() {
-          return '<div class="figure"><h4>Diagrama: por que a ordem importa (alinhamento)</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Alinhamento · maior primeiro</span>' +
+            '<h4>Diagrama: por que a ordem importa (alinhamento)</h4>' +
             '<p class="fig-note">Um bloco de 64 só pode começar em múltiplos de 64: .0, .64, .128 ' +
             'ou .192. Alocar o Financeiro (bloco 16) primeiro quebra o espaço:</p>' +
             '<p class="alloc-label">Ordem errada: Financeiro primeiro, depois Vendas</p>' +
@@ -8043,47 +8863,14 @@
             '<p>Os 48 endereços do limbo estão livres, mas não formam bloco grande em posição ' +
             'válida — e costumam ser esquecidos. É como arrumar uma mala: itens grandes primeiro.</p></div>';
         }
-        function vlanTopoHtml() {
-          return '<div class="figure topo"><h4>Diagrama: cada sub-rede vira uma VLAN</h4>' +
-            '<p class="fig-note">Na prática, o plano VLSM é o mapa de endereços da segmentação: ' +
-            'VLAN (Virtual LAN, rede local virtual) 10 para Vendas, 20 para Suporte e 30 para o ' +
-            'Financeiro, com o roteador fazendo o papel de gateway de cada uma.</p>' +
-            '<svg viewBox="0 0 640 372" role="img" ' +
-            'aria-label="Topologia: roteador ligado por tronco ao switch, que separa VLAN 10 Vendas 192.168.1.0/26, VLAN 20 Suporte 192.168.1.64/27 e VLAN 30 Financeiro 192.168.1.96/28">' +
-            '<g stroke="var(--line)" stroke-width="2">' +
-            '<line x1="320" y1="86" x2="320" y2="128"></line>' +
-            '<line x1="320" y1="182" x2="110" y2="252"></line>' +
-            '<line x1="320" y1="182" x2="320" y2="252"></line>' +
-            '<line x1="320" y1="182" x2="530" y2="252"></line></g>' +
-            '<g font-family="IBM Plex Sans, system-ui, sans-serif" text-anchor="middle">' +
-            '<rect x="198" y="18" width="244" height="68" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></rect>' +
-            '<text x="320" y="46" font-size="16" font-weight="700" fill="var(--ink)">Roteador (gateways)</text>' +
-            '<text x="320" y="70" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">.1 · .65 · .97</text>' +
-            '<rect x="228" y="128" width="184" height="54" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"></rect>' +
-            '<text x="320" y="153" font-size="16" font-weight="700" fill="var(--ink)">Switch</text>' +
-            '<text x="320" y="173" font-size="13" fill="var(--muted)">tronco com as 3 VLANs</text>' +
-            '<rect x="12" y="252" width="196" height="84" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>' +
-            '<text x="110" y="280" font-size="15" font-weight="700" fill="var(--ink)">VLAN 10 · Vendas</text>' +
-            '<text x="110" y="303" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.0/26</text>' +
-            '<text x="110" y="324" font-size="13" fill="var(--muted)">gateway .1 · 62 hosts</text>' +
-            '<rect x="222" y="252" width="196" height="84" rx="12" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="2"></rect>' +
-            '<text x="320" y="280" font-size="15" font-weight="700" fill="var(--ink)">VLAN 20 · Suporte</text>' +
-            '<text x="320" y="303" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.64/27</text>' +
-            '<text x="320" y="324" font-size="13" fill="var(--muted)">gateway .65 · 30 hosts</text>' +
-            '<rect x="432" y="252" width="196" height="84" rx="12" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="2"></rect>' +
-            '<text x="530" y="280" font-size="15" font-weight="700" fill="var(--ink)">VLAN 30 · Financeiro</text>' +
-            '<text x="530" y="303" font-size="13.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">192.168.1.96/28</text>' +
-            '<text x="530" y="324" font-size="13" fill="var(--muted)">gateway .97 · 14 hosts</text>' +
-            "</g></svg>" +
-            '<p>Tamanhos diferentes, um único bloco pai — e o roteador controla quem fala com quem ' +
-            'entre os departamentos.</p></div>';
-        }
-
         /* Módulo 4 — Sumarização de rotas */
         function aggHtml() {
-          return '<div class="figure"><h4>Diagrama: quatro rotas viram uma</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Sumarização · 4 rotas → 1</span>' +
+            '<h4>Diagrama: quatro rotas viram uma</h4>' +
             '<p class="fig-note">O roteador conhece quatro redes /24 vizinhas e anuncia uma rota ' +
             'só para o resto da rede: uma linha na tabela em vez de quatro.</p>' +
+            '<div class="pilot-ip"><span class="pilot-ip-label">Rota resumida</span>' +
+            '<span class="fc-val">192.168.0.0<span class="fc-prefix">/22</span></span></div>' +
             '<div class="agg-grid"><div class="agg-stack">' +
             '<div class="agg-box"><code>192.168.0.0/24</code></div>' +
             '<div class="agg-box"><code>192.168.1.0/24</code></div>' +
@@ -8102,7 +8889,8 @@
             ["8 redes /24 → /21 · máscara 255.255.248.0", 8, "seg-c"],
             ["16 redes /24 → /20 · máscara 255.255.240.0", 16, "seg-d"]
           ];
-          return '<div class="figure"><h4>Infográfico: cada bit devolvido dobra o alcance</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Bits devolvidos · alcance dobra</span>' +
+            '<h4>Infográfico: cada bit devolvido dobra o alcance</h4>' +
             '<p class="fig-note">Sumarizar é devolver bits da parte de rede para a de host: o ' +
             'prefixo diminui e o alcance da rota dobra a cada bit. Barras proporcionais ao ' +
             'número de redes /24 cobertas.</p>' +
@@ -8117,7 +8905,8 @@
             'são suas. Por isso o resumo se confere no binário, nunca no chute.</p></div>';
         }
         function commonPrefixHtml() {
-          return '<div class="figure common-prefix"><h4>Diagrama interativo: o prefixo comum no binário</h4>' +
+          return '<div class="figure common-prefix pilot-dark"><span class="pilot-tag">Prefixo comum · binário</span>' +
+            '<h4>Diagrama interativo: o prefixo comum no binário</h4>' +
             '<p class="fig-note">Escreva em binário o octeto que muda entre as redes e conte os ' +
             'bits iniciais iguais em todas: esse é o prefixo comum mais longo. Troque o conjunto ' +
             'e observe o que acontece com o par desalinhado.</p>' +
@@ -8180,7 +8969,8 @@
           });
         }
         function pairAlignHtml() {
-          return '<div class="figure"><h4>Diagrama: pares que resumem e o par que cruza a fronteira</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Alinhamento · pares /23</span>' +
+            '<h4>Diagrama: pares que resumem e o par que cruza a fronteira</h4>' +
             '<p class="fig-note">Redes /24 só resumem em /23 em pares começando em número par. ' +
             'O par 1–2 cruza a fronteira entre dois blocos:</p>' +
             '<p class="alloc-label">Blocos /23 válidos no 3º octeto</p>' +
@@ -8203,7 +8993,8 @@
             'alinhado desde o início.</p></div>';
         }
         function lpmFlowHtml() {
-          return '<div class="figure"><h4>Fluxograma: a rota mais específica vence</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Prefixo mais longo vence</span>' +
+            '<h4>Fluxograma: a rota mais específica vence</h4>' +
             '<p class="fig-note">Um pacote para <code>192.168.1.50</code> encontra três rotas que ' +
             'combinam com o destino. Qual delas o roteador escolhe?</p>' +
             '<div class="flow">' +
@@ -8226,7 +9017,8 @@
 
         /* Módulo 5 — IPv6 */
         function scaleHtml() {
-          return '<div class="figure"><h4>Infográfico: 32 bits × 128 bits</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">IPv6 · 128 bits</span>' +
+            '<h4>Infográfico: 32 bits × 128 bits</h4>' +
             '<p class="fig-note">Barras proporcionais ao tamanho do endereço. O IPv6 não é “um ' +
             'pouco maior”: são 96 bits a mais, e cada bit dobra o total de endereços.</p>' +
             '<p class="alloc-label">IPv4 · 32 bits · cerca de 4,3 bilhões de endereços</p>' +
@@ -8244,7 +9036,8 @@
         }
         function hextetHtml() {
           var groups = ["2001", "0db8", "abcd", "0001", "0000", "0000", "0000", "0001"];
-          return '<div class="figure hex-lab"><h4>Diagrama: 8 hextetos de 16 bits</h4>' +
+          return '<div class="figure hex-lab pilot-dark"><span class="pilot-tag">Escrita hexadecimal · hextetos</span>' +
+            '<h4>Diagrama: 8 hextetos de 16 bits</h4>' +
             '<p class="fig-note">128 bits divididos em 8 grupos de 16 bits, escritos em hexadecimal ' +
             '(base 16: dígitos <code>0–9</code> e letras <code>a–f</code>) e separados por ' +
             '<code>:</code>. Cada dígito hexadecimal representa 4 bits.</p>' +
@@ -8282,7 +9075,8 @@
           });
         }
         function abbrevLabHtml() {
-          return '<div class="figure abbrev-lab"><h4>Diagrama interativo: abreviar passo a passo</h4>' +
+          return '<div class="figure abbrev-lab pilot-dark"><span class="pilot-tag">Abreviação · regra do ::</span>' +
+            '<h4>Diagrama interativo: abreviar passo a passo</h4>' +
             '<p class="fig-note">Duas regras, nesta ordem: zeros à esquerda de cada grupo somem; a ' +
             'maior sequência de grupos <code>0000</code> vira <code>::</code>, uma única vez e ' +
             'nunca para um grupo zero sozinho.</p>' +
@@ -8350,13 +9144,17 @@
             ["dot-apipa", "Não especificado", ["::"],
              "“Ainda não tenho endereço” — usado enquanto o equipamento se configura."]
           ];
-          return '<div class="figure"><h4>Infográfico: reconheça o tipo pelo começo</h4>' +
+          var v6TypeColors = { "dot-privado": "#3fc1f0", "dot-loopback": "#2ee6a8",
+            "dot-apipa": "#ff8a7a", "dot-multicast": "#b18cff", "dot-publico": "#f6b81e" };
+          return '<div class="figure pilot-dark"><span class="pilot-tag">Tipos de endereço IPv6</span>' +
+            '<h4>Infográfico: reconheça o tipo pelo começo</h4>' +
             '<p class="fig-note">Os começos que mais confundem: <code>fe80</code> (link-local), ' +
             '<code>fd</code> (unique local) e <code>ff</code> (multicast). Leia com calma: ' +
             '<strong>e</strong> de enlace, <strong>d</strong> de dentro, <strong>f</strong> de ' +
             'fan-out (para muitos).</p>' +
             '<div class="type-grid">' + types.map(function (t) {
-              return '<div class="type-card"><p class="type-name"><span class="type-dot ' + t[0] +
+              return '<div class="type-card" style="--tc:' + (v6TypeColors[t[0]] || "#3fc1f0") +
+                '"><p class="type-name"><span class="type-dot ' + t[0] +
                 '"></span>' + t[1] + '</p><span class="type-range">' +
                 t[2].map(function (r) {
                   return isValueText(r) ? "<code>" + r + "</code>" : "<span>" + r + "</span>";
@@ -8365,10 +9163,13 @@
             }).join("") + "</div></div>";
         }
         function v6StructHtml() {
-          return '<div class="figure v6-counter"><h4>Diagrama: do /48 do site às sub-redes /64</h4>' +
+          return '<div class="figure v6-counter pilot-dark"><span class="pilot-tag">Estrutura · sub-redes /64</span>' +
+            '<h4>Diagrama: do /48 do site às sub-redes /64</h4>' +
             '<p class="fig-note">A rede local padrão é sempre <code>/64</code>: 64 bits de rede e ' +
             '64 de interface. Entre o prefixo que o provedor entrega e o /64 ficam os bits de ' +
             'sub-rede — é o 4º hexteto que numera cada rede local.</p>' +
+            '<div class="pilot-ip long"><span class="pilot-ip-label">Bloco do site</span>' +
+            '<span class="fc-val">2001:db8:abcd::<span class="fc-prefix">/48</span></span></div>' +
             '<div class="alloc-row" role="img" aria-label="Estrutura: prefixo global de 48 bits, identificador de sub-rede de 16 bits e identificador de interface de 64 bits">' +
             '<span class="alloc-seg seg-a" style="flex:48 1 0">/48</span>' +
             '<span class="alloc-seg seg-c" style="flex:16 1 0">16</span>' +
@@ -8401,7 +9202,8 @@
           });
         }
         function slaacFlowHtml() {
-          return '<div class="figure"><h4>Fluxograma: como o equipamento ganha o endereço (SLAAC)</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">SLAAC · sem servidor</span>' +
+            '<h4>Fluxograma: como o equipamento ganha o endereço (SLAAC)</h4>' +
             '<p class="fig-note">SLAAC (<em>Stateless Address Autoconfiguration</em>, ' +
             'autoconfiguração de endereço sem estado): o equipamento monta o próprio endereço ' +
             'global, sem servidor.</p>' +
@@ -8423,7 +9225,8 @@
             "</div></div></div></div>";
         }
         function eui64Html() {
-          return '<div class="figure"><h4>Diagrama: EUI-64 a partir do MAC</h4>' +
+          return '<div class="figure pilot-dark"><span class="pilot-tag">EUI-64 · a partir do MAC</span>' +
+            '<h4>Diagrama: EUI-64 a partir do MAC</h4>' +
             '<p class="fig-note">O método clássico de gerar os 64 bits de interface a partir do ' +
             'endereço MAC da placa. Exemplo com o MAC <code>00:1a:2b:3c:4d:5e</code>:</p>' +
             '<div class="abbrev-rows">' +
@@ -8454,6 +9257,7 @@
         var VISUAL = {
           ipv4: {
             center: "IPv4",
+            centerSub: "32 BITS · 4 OCTETOS", flashTag: "Fundamentos IPv4",
             entryNote: "13 telas visuais com diagramas interativos e exercícios rápidos, " +
               "do endereço IP aos casos especiais /31 e /32.",
             /* figuras intercaladas: índice da seção (h3) -> construtor */
@@ -8466,22 +9270,30 @@
               { after: 7, html: typeGridHtml }
             ],
             mindmap: [
-              { title: "Estrutura do endereço", cat: "cat-a", section: 1,
+              { title: "Estrutura do endereço", cat: "cat-a", section: 1, color: "#3fc1f0",
+                desc: "O endereço é um número de 32 bits escrito em 4 octetos decimais separados por ponto. Cada octeto vai de 0 a 255.",
                 items: ["32 bits", "4 octetos", "0 a 255", "decimal pontuado"] },
-              { title: "Conversão binária", cat: "cat-b", section: 1,
+              { title: "Conversão binária", cat: "cat-b", section: 1, color: "#2ee6a8",
+                desc: "Dentro do octeto, cada bit tem um peso (128, 64, 32…). Somar os pesos onde o bit é 1 devolve o valor decimal.",
                 items: ["pesos 128…1", "168 = 128+32+8", "255 = 11111111"] },
-              { title: "Máscara e prefixo", cat: "cat-a", section: 3,
+              { title: "Máscara e prefixo", cat: "cat-a", section: 3, color: "#f6b81e",
+                desc: "A máscara separa a parte de rede da parte de host: bit 1 marca rede, bit 0 marca host. O prefixo é a contagem dos bits 1.",
                 items: ["1 = rede, 0 = host", "/26 = 255.255.255.192", "curinga 0.0.0.63"] },
-              { title: "Rede, host e broadcast", cat: "cat-c", section: 4,
+              { title: "Rede, host e broadcast", cat: "cat-c", section: 4, color: "#ff8a7a",
+                desc: "O bloco tem 2^h endereços: o primeiro nomeia a rede, o último é o broadcast e os do meio vão para equipamentos. Para sair da rede, o pacote vai ao gateway.",
                 items: ["bloco = 2^host", "hosts = bloco − 2", "gateway decide a saída"] },
-              { title: "Casos especiais", cat: "cat-d", section: 5,
+              { title: "Casos especiais", cat: "cat-d", section: 5, color: "#b18cff",
+                desc: "As exceções da regra do −2: o /31 aproveita os 2 endereços num enlace ponto a ponto e o /32 é um único endereço, a rota de host.",
                 items: ["/31 ponto a ponto", "/32 host único", "RFC 3021"] },
-              { title: "Classes históricas", cat: "cat-d", section: 6,
+              { title: "Classes históricas", cat: "cat-d", section: 6, color: "#ff7ab6",
+                desc: "A divisão antiga por faixas do primeiro octeto, com máscara padrão fixa. Hoje quem define o tamanho da rede é o prefixo CIDR, não a classe.",
                 items: ["A /8", "B /16", "C /24", "D multicast", "E reservado"] },
-              { title: "Tipos de endereço", figure: typeGridHtml, cat: "cat-b", section: 7,
+              { title: "Tipos de endereço", figure: typeGridHtml, cat: "cat-b", section: 7, color: "#2dd4bf",
+                desc: "Nem todo IPv4 pode ir para a internet. Reconhecer o tipo pelo começo do endereço é o primeiro passo de qualquer diagnóstico.",
                 items: ["privado RFC 1918", "loopback 127", "APIPA 169.254", "público"] }
             ],
             summaryHtml:
+              '<div class="pilot-summary"><span class="pilot-tag">Resumo · cadeia de cálculo</span>' +
               '<div class="summary-chain" aria-label="Cadeia de cálculo: prefixo, bits de host, bloco, hosts utilizáveis">' +
               '<div class="sc-step"><strong>Prefixo</strong><span>bits de rede, ex.: /26</span></div>' +
               '<span class="sc-arrow" aria-hidden="true">→</span>' +
@@ -8506,42 +9318,42 @@
               '<div class="summary-box"><h5>Decisão de entrega</h5>' +
               '<p>Mesma parte de rede → entrega direta. Rede diferente → gateway padrão. ' +
               'Quem separa rede de host é sempre a máscara, nunca o primeiro octeto sozinho.</p></div>' +
-              "</div>",
+              "</div></div>",
             flashcards: [
-              { q: "Quantos bits tem um endereço IPv4 e como ele é escrito?",
+              { tag: "Estrutura do endereço", q: "Quantos bits tem um endereço IPv4 e como ele é escrito?",
                 a: "32 bits, em 4 octetos de 8 bits separados por ponto (decimal pontuado).",
                 why: "Cada octeto vai de 0 a 255 porque 2^8 = 256 valores. Um octeto acima de 255 invalida o endereço." },
-              { q: "Converta 168 para binário.",
+              { tag: "Conversão binária", q: "Converta 168 para binário.",
                 a: "10101000",
                 why: "168 = 128 + 32 + 8. Ligando os pesos 128, 32 e 8: 1 0 1 0 1 0 0 0." },
-              { q: "O que a máscara de sub-rede separa, e como?",
+              { tag: "Máscara e prefixo", q: "O que a máscara de sub-rede separa, e como?",
                 a: "A parte de rede da parte de host: bits 1 marcam rede, bits 0 marcam host.",
                 why: "A máscara sempre tem todos os 1s primeiro e todos os 0s depois, sem misturar. É ela — não o primeiro octeto — que define a rede." },
-              { q: "Qual é a máscara do prefixo /26?",
+              { tag: "Máscara e prefixo", q: "Qual é a máscara do prefixo /26?",
                 a: "255.255.255.192",
                 why: "24 bits enchem 3 octetos (255.255.255) e sobram 2 bits no 4º octeto: 11000000 = 128 + 64 = 192." },
-              { q: "Quantos hosts utilizáveis tem um /27?",
+              { tag: "Hosts utilizáveis", q: "Quantos hosts utilizáveis tem um /27?",
                 a: "30 hosts.",
                 why: "Bits de host: 32 − 27 = 5. Bloco: 2^5 = 32. Hosts: 32 − 2 = 30 (saem rede e broadcast)." },
-              { q: "Por que a conta de hosts subtrai 2?",
+              { tag: "Rede e broadcast", q: "Por que a conta de hosts subtrai 2?",
                 a: "Porque o primeiro endereço do bloco é a rede e o último é o broadcast.",
                 why: "Nenhum dos dois vai para um equipamento: a rede nomeia o conjunto e o broadcast fala com todos de uma vez." },
-              { q: "172.32.0.1 é endereço privado?",
+              { tag: "Endereços privados", q: "172.32.0.1 é endereço privado?",
                 a: "Não — é público.",
                 why: "A faixa privada 172.16.0.0/12 cobre só o 2º octeto de 16 a 31. Em 172.32 já estamos fora dela." },
-              { q: "Um computador mostra o IP 169.254.10.5. O que aconteceu?",
+              { tag: "Diagnóstico · DHCP", q: "Um computador mostra o IP 169.254.10.5. O que aconteceu?",
                 a: "Ele não encontrou servidor DHCP e se autoconfigurou (APIPA/link-local).",
                 why: "169.254.0.0/16 é a faixa de autoconfiguração. No diagnóstico, é o sintoma clássico de “DHCP não respondeu”." },
-              { q: "Para que serve o endereço 127.0.0.1?",
+              { tag: "Loopback", q: "Para que serve o endereço 127.0.0.1?",
                 a: "É o loopback: o próprio equipamento falando consigo mesmo.",
                 why: "Um ping em 127.0.0.1 testa a pilha de rede local sem envolver cabo, switch nem Wi-Fi." },
-              { q: "Quando o /31 é usado e quantos endereços ele aproveita?",
+              { tag: "Casos especiais", q: "Quando o /31 é usado e quantos endereços ele aproveita?",
                 a: "Em enlaces ponto a ponto entre dois roteadores; aproveita os 2 endereços do bloco.",
                 why: "É a exceção da RFC 3021: sem rede e broadcast separados, a regra do −2 não se aplica. Já o /32 é um único endereço (rota de host)." },
-              { q: "Qual é a máscara curinga (wildcard) de um /26?",
+              { tag: "Máscara curinga", q: "Qual é a máscara curinga (wildcard) de um /26?",
                 a: "0.0.0.63",
                 why: "A curinga é o inverso da máscara: 255 − 255 = 0 nos três primeiros octetos e 255 − 192 = 63 no último. Nela, bit 1 significa “não me importo”." },
-              { q: "PC0 é 192.168.1.10/24 e PC1 é 192.168.1.200/25. Eles se enxergam na mesma rede?",
+              { tag: "Máscaras diferentes", q: "PC0 é 192.168.1.10/24 e PC1 é 192.168.1.200/25. Eles se enxergam na mesma rede?",
                 a: "Só de um lado: o PC0 vê o .200 na própria rede /24, mas o PC1 está na rede .128/25 e vê o .10 como rede diferente.",
                 why: "Aplique a máscara dos dois lados antes de concluir. Máscaras diferentes na mesma rede física são causa clássica de comunicação assimétrica — funciona num sentido e quebra no outro." }
             ],
@@ -8721,6 +9533,7 @@
           },
           cidr: {
             center: "CIDR",
+            centerSub: "SUB-REDES · MÉTODO DO BLOCO", flashTag: "CIDR e sub-redes",
             entryNote: "13 telas visuais com diagramas interativos e exercícios rápidos, " +
               "do fatiamento do /24 ao método do bloco sem calculadora.",
             figures: [
@@ -8729,23 +9542,37 @@
               { after: 2, html: blockFlowHtml },
               { after: 2, html: subnetFinderHtml },
               { after: 3, html: demandBarsHtml },
-              { after: 4, html: overlapHtml }
+              { after: 4, html: overlapHtml },
+              { after: 4, html: cidrTopoHtml }
             ],
             mindmap: [
               { title: "O problema", cat: "cat-a", section: 0,
+                color: "#3fc1f0",
+                desc: "As classes antigas entregavam blocos de tamanho fixo: grandes demais para uns, pequenos para outros. O CIDR (Classless Inter-Domain Routing, roteamento sem classes) libera o prefixo para fatiar a rede no tamanho de cada departamento.",
                 items: ["classes rígidas", "CIDR sem classes", "separar departamentos"] },
               { title: "Bits emprestados", cat: "cat-b", section: 1,
+                color: "#2ee6a8",
+                desc: "Criar sub-redes é emprestar bits da parte de host para a de rede. Cada bit emprestado dobra o número de sub-redes e corta os hosts de cada uma pela metade: de /24 para /26 nascem 4 sub-redes de 62 hosts.",
                 items: ["2^emprestados sub-redes", "dobra × metade", "/24 + 2 bits = /26"] },
               { title: "Método do bloco", cat: "cat-a", section: 2,
+                color: "#f6b81e",
+                desc: "O bloco tem 2 elevado aos bits de host endereços e as faixas andam de bloco em bloco no octeto de fronteira. Localizar o IP entre dois múltiplos vizinhos revela rede e broadcast sem calculadora.",
                 items: ["bloco = 2^host", "octeto de fronteira", "faixa de múltiplos"] },
               { title: "Rede, broadcast e faixa", cat: "cat-c", section: 2,
+                color: "#ff8a7a",
+                desc: "O início da faixa é o endereço de rede, o fim é o broadcast e os hosts válidos vão de rede + 1 até broadcast − 1. A próxima sub-rede começa logo depois do broadcast.",
                 items: ["início = rede", "fim = broadcast", "hosts rede+1 a bcast−1"] },
               { title: "Escolher o prefixo", cat: "cat-b", section: 3,
+                color: "#b18cff",
+                desc: "Some rede e broadcast à demanda (hosts + 2) e escolha a menor potência de 2 que comporta o total. A n-ésima sub-rede começa em n × bloco, contando a primeira como zero.",
                 items: ["hosts + 2", "menor potência de 2", "n-ésima = n × bloco"] },
               { title: "Planejamento", cat: "cat-d", section: 4,
+                color: "#ff7ab6",
+                desc: "Sub-redes não podem se sobrepor, o gateway segue uma convenção documentada e o plano reserva espaço para crescimento — renumerar depois custa muito mais caro.",
                 items: ["sem sobreposição", "gateway convencionado", "reserva p/ crescer"] }
             ],
             summaryHtml:
+              '<div class="pilot-summary"><span class="pilot-tag">Resumo · método do bloco</span>' +
               '<div class="summary-chain" aria-label="Cadeia do método do bloco: IP e prefixo, bloco, faixa, rede e broadcast, hosts">' +
               '<div class="sc-step"><strong>IP/prefixo</strong><span>ex.: 192.168.1.130/26</span></div>' +
               '<span class="sc-arrow" aria-hidden="true">→</span>' +
@@ -8767,42 +9594,42 @@
               '<div class="summary-box"><h5>Planejar sem bagunça</h5>' +
               '<p>Confira a sobreposição antes de criar a sub-rede, convencione o gateway ' +
               '(primeiro ou último host) e reserve espaço para crescimento.</p></div>' +
-              "</div>",
+              "</div></div>",
             flashcards: [
-              { q: "O que significa criar sub-redes, em termos de bits?",
+              { tag: "Bits emprestados", q: "O que significa criar sub-redes, em termos de bits?",
                 a: "Emprestar bits da parte de host para a parte de rede: o prefixo aumenta.",
                 why: "De 192.168.1.0/24 para /26 são 2 bits emprestados: nascem 2^2 = 4 sub-redes e cada uma fica com 6 bits de host (62 utilizáveis)." },
-              { q: "Qual é a rede do endereço 192.168.1.130/26?",
+              { tag: "Método do bloco", q: "Qual é a rede do endereço 192.168.1.130/26?",
                 a: "192.168.1.128",
                 why: "Bloco de 64: as faixas no 4º octeto são 0–63, 64–127, 128–191 e 192–255. O 130 cai em 128–191, então a rede é o início da faixa: .128." },
-              { q: "E o broadcast e a faixa de hosts de 192.168.1.130/26?",
+              { tag: "Rede e broadcast", q: "E o broadcast e a faixa de hosts de 192.168.1.130/26?",
                 a: "Broadcast 192.168.1.191; hosts de .129 a .190.",
                 why: "A faixa é 128–191: o fim é o broadcast e os hosts vão de rede + 1 até broadcast − 1. A próxima sub-rede começa em .192/26." },
-              { q: "Quantos hosts utilizáveis tem cada sub-rede ao dividir um /24 em 8 sub-redes iguais?",
+              { tag: "Bits emprestados", q: "Quantos hosts utilizáveis tem cada sub-rede ao dividir um /24 em 8 sub-redes iguais?",
                 a: "30 hosts por sub-rede (/27).",
                 why: "8 = 2^3, então empreste 3 bits: /24 + 3 = /27, bloco de 32 endereços, 32 − 2 = 30 hosts. Os inícios andam de 32 em 32: .0, .32, .64…" },
-              { q: "Qual prefixo atende uma rede para 100 computadores?",
+              { tag: "Escolher o prefixo", q: "Qual prefixo atende uma rede para 100 computadores?",
                 a: "/25 (bloco 128, 126 hosts utilizáveis).",
                 why: "É preciso um bloco de pelo menos 100 + 2 = 102 endereços. A menor potência de 2 que comporta é 128 = 2^7, e o prefixo é 32 − 7 = /25." },
-              { q: "Uma demanda de 63 hosts cabe num /26?",
+              { tag: "Fronteira de hosts", q: "Uma demanda de 63 hosts cabe num /26?",
                 a: "Não — precisa de um /25.",
                 why: "O /26 tem bloco 64 e 62 hosts utilizáveis. Passou 1 da fronteira, o bloco dobra: /25, com 126 hosts. Sempre some rede e broadcast antes de escolher." },
-              { q: "Onde vive o endereço 172.16.45.10/22?",
+              { tag: "Fronteira no 3º octeto", q: "Onde vive o endereço 172.16.45.10/22?",
                 a: "Na rede 172.16.44.0, com broadcast 172.16.47.255.",
                 why: "A fronteira cai no 3º octeto: sobram 2 bits de host nele, então as faixas andam de 4 em 4 (44–47). Hosts de 172.16.44.1 a 172.16.47.254." },
-              { q: "Um endereço terminado em .0 pode ser host válido?",
+              { tag: ".0 como host", q: "Um endereço terminado em .0 pode ser host válido?",
                 a: "Sim, quando ele não é o primeiro endereço do bloco.",
                 why: "Num /22, 172.16.45.0 é host perfeitamente válido. Só o primeiro endereço da faixa é a rede; o .0 só é especial nas pontas do bloco." },
-              { q: "A n-ésima sub-rede /27 de um /24 (índice 5, contando a primeira como 0) começa onde?",
+              { tag: "N-ésima sub-rede", q: "A n-ésima sub-rede /27 de um /24 (índice 5, contando a primeira como 0) começa onde?",
                 a: "Em .160 (5 × bloco 32).",
                 why: "Início = início do bloco pai + n × bloco. As sub-redes /27 começam em .0, .32, .64, .96, .128 e .160." },
-              { q: "192.168.1.0/25 e 192.168.1.64/26 podem coexistir?",
+              { tag: "Sobreposição", q: "192.168.1.0/25 e 192.168.1.64/26 podem coexistir?",
                 a: "Não — elas se sobrepõem na faixa 64–127.",
                 why: "O /25 cobre 0–127 e o /26 cobre 64–127: o endereço .100 pertenceria às duas redes. A /26 livre seria 192.168.1.128/26." },
-              { q: "192.168.1.130/26 e 192.168.1.200/26 estão na mesma sub-rede?",
+              { tag: "Mesma sub-rede?", q: "192.168.1.130/26 e 192.168.1.200/26 estão na mesma sub-rede?",
                 a: "Não: o .130 está na faixa 128–191 e o .200, na 192–255.",
                 why: "Os três primeiros octetos são iguais, mas quem manda é a máscara. Com /26, são sub-redes diferentes e a comunicação passa pelo roteador." },
-              { q: "O gateway precisa ser o primeiro host válido da sub-rede?",
+              { tag: "Gateway · convenção", q: "O gateway precisa ser o primeiro host válido da sub-rede?",
                 a: "Não é regra do protocolo — é convenção, mas deve ser documentada e seguida.",
                 why: "Primeiro host (.129 num /26 que começa em .128) ou último host são as convenções comuns. O importante é qualquer técnico encontrar o gateway sem adivinhar." }
             ],
@@ -8990,6 +9817,7 @@
           },
           vlsm: {
             center: "VLSM",
+            centerSub: "TAMANHOS VARIADOS · MAIOR PRIMEIRO", flashTag: "VLSM",
             entryNote: "13 telas visuais com diagramas interativos e exercícios rápidos, " +
               "do desperdício das sub-redes iguais ao plano que sobra espaço.",
             figures: [
@@ -9001,19 +9829,32 @@
             ],
             mindmap: [
               { title: "O desperdício", cat: "cat-a", section: 0,
+                color: "#3fc1f0",
+                desc: "Com sub-redes de tamanhos iguais, o menor departamento recebe o bloco do maior e dezenas de endereços ficam trancados. No VLSM cada rede recebe o tamanho exato da sua demanda e a sobra continua livre.",
                 items: ["tamanhos iguais travam", "cada rede no seu tamanho", "sobra p/ o futuro"] },
               { title: "A receita", cat: "cat-b", section: 1,
+                color: "#2ee6a8",
+                desc: "Ordene as demandas da maior para a menor, ache o menor bloco de cada uma (hosts + 2 na menor potência de 2) e aloque em sequência, cada sub-rede logo depois do broadcast da anterior.",
                 items: ["maior primeiro", "bloco = hosts + 2", "após o broadcast"] },
               { title: "Fronteiras de bloco", cat: "cat-a", section: 1,
+                color: "#f6b81e",
+                desc: "Os hosts que cabem em cada prefixo são 2, 6, 14, 30, 62, 126 e 254. Passou um host da fronteira, o bloco dobra — confira se a demanda é real antes de aceitar o salto.",
                 items: ["2, 6, 14, 30", "62, 126, 254", "passou, dobrou"] },
               { title: "Alinhamento", cat: "cat-c", section: 2,
+                color: "#ff8a7a",
+                desc: "Um bloco só começa em endereço múltiplo do próprio tamanho. Fora de ordem, sobra um limbo de endereços livres que não forma bloco grande em posição válida: itens grandes primeiro, como numa mala.",
                 items: ["início múltiplo do bloco", "limbo de endereços", "mala: grande primeiro"] },
               { title: "Detalhes de projeto", cat: "cat-d", section: 3,
+                color: "#b18cff",
+                desc: "Links entre roteadores usam /30 ou /31, departamentos em crescimento pedem folga e todo plano vira tabela documentada ou IPAM — endereço perdido é o desperdício mais comum.",
                 items: ["/30 × /31 no link", "crescimento", "documentação e IPAM"] },
               { title: "VLANs", cat: "cat-b", section: 3,
+                color: "#ff7ab6",
+                desc: "Na prática, cada sub-rede do plano costuma virar uma VLAN no switch, com gateway próprio por departamento. O VLSM é o mapa de endereços dessa segmentação.",
                 items: ["uma sub-rede por VLAN", "gateway por departamento", "segmentação"] }
             ],
             summaryHtml:
+              '<div class="pilot-summary"><span class="pilot-tag">Resumo · receita de alocação</span>' +
               '<div class="summary-chain" aria-label="Cadeia do VLSM: demandas ordenadas, bloco de cada uma, alocação em sequência, conferência da sobra">' +
               '<div class="sc-step"><strong>Demandas ordenadas</strong><span>50, 25, 10, 2 hosts</span></div>' +
               '<span class="sc-arrow" aria-hidden="true">→</span>' +
@@ -9036,42 +9877,42 @@
               '<div class="summary-box"><h5>Eficiência, não avareza</h5>' +
               '<p>Departamento crescendo pede folga hoje para não renumerar amanhã. E todo plano ' +
               'vira tabela documentada: sem registro, endereço “perdido” é o desperdício mais comum.</p></div>' +
-              "</div>",
+              "</div></div>",
             flashcards: [
-              { q: "O que é VLSM e o que ele resolve?",
+              { tag: "Conceito VLSM", q: "O que é VLSM e o que ele resolve?",
                 a: "Máscara de sub-rede de tamanho variável: cada sub-rede recebe o tamanho exato da sua necessidade, com prefixos diferentes no mesmo bloco pai.",
                 why: "Com tamanhos iguais, o departamento de 10 pessoas fica com um bloco de 64 e 52 endereços trancados. No VLSM ele recebe um /28 e o resto do bloco continua livre." },
-              { q: "Qual é a regra de ouro da alocação VLSM?",
+              { tag: "Regra de ouro", q: "Qual é a regra de ouro da alocação VLSM?",
                 a: "Ordenar as demandas da maior para a menor e alocar nessa ordem.",
                 why: "Blocos precisam começar em endereços alinhados (múltiplos do próprio tamanho). Do maior para o menor, cada bloco cai naturalmente numa posição válida, sem buracos." },
-              { q: "Qual bloco e prefixo atendem uma demanda de 50 hosts?",
+              { tag: "Demanda → bloco", q: "Qual bloco e prefixo atendem uma demanda de 50 hosts?",
                 a: "Bloco 64, prefixo /26 (62 hosts utilizáveis).",
                 why: "50 + 2 = 52; a menor potência de 2 que comporta é 64 = 2^6, e o prefixo é 32 − 6 = /26." },
-              { q: "E uma demanda de 63 hosts?",
+              { tag: "Fronteira de hosts", q: "E uma demanda de 63 hosts?",
                 a: "Bloco 128, prefixo /25 (126 hosts utilizáveis).",
                 why: "63 + 2 = 65, que não cabe no bloco 64. Passou 1 da fronteira (62), o bloco dobra — momento de confirmar se a demanda é real." },
-              { q: "Vendas ficou com 192.168.1.0/26. Onde começa a próxima sub-rede?",
+              { tag: "Próxima sub-rede", q: "Vendas ficou com 192.168.1.0/26. Onde começa a próxima sub-rede?",
                 a: "Em 192.168.1.64 — logo depois do broadcast .63.",
                 why: "Nunca no broadcast (sobreposição) e nunca pulando endereços sem motivo. A sequência sem buracos é o que preserva o espaço livre no fim do bloco." },
-              { q: "Fatiando 192.168.1.0/24 para 50, 25, 10 e 2 hosts: quanto sobra?",
+              { tag: "Sobra do bloco", q: "Fatiando 192.168.1.0/24 para 50, 25, 10 e 2 hosts: quanto sobra?",
                 a: "Sobram 140 endereços (usados 116 de 256).",
                 why: "Blocos 64 + 32 + 16 + 4 = 116. O próximo endereço livre é 192.168.1.116. Com sub-redes iguais de bloco 64, a sobra seria zero." },
-              { q: "Um bloco de 64 pode começar em .16?",
+              { tag: "Alinhamento", q: "Um bloco de 64 pode começar em .16?",
                 a: "Não: só em múltiplos de 64 — .0, .64, .128 ou .192.",
                 why: "É o alinhamento. Se o Financeiro (bloco 16) ocupar .0–.15 primeiro, Vendas (bloco 64) é empurrada para .64 e os endereços .16–.63 ficam num limbo." },
-              { q: "Três redes de 100, 60 e 30 hosts cabem num único /24?",
+              { tag: "Cabe no /24?", q: "Três redes de 100, 60 e 30 hosts cabem num único /24?",
                 a: "Cabem: blocos 128 + 64 + 32 = 224, sobrando 32 endereços.",
                 why: "Confira a soma dos blocos contra o bloco pai antes de alocar. Se a terceira rede pedisse 61 hosts, o bloco dela dobraria para 128 e o total iria a 320 — não caberia." },
-              { q: "Qual prefixo usar num link entre dois roteadores?",
+              { tag: "Link ponto a ponto", q: "Qual prefixo usar num link entre dois roteadores?",
                 a: "O clássico é /30 (2 hosts); o /31 usa os 2 endereços do bloco e economiza metade.",
                 why: "O /31 é a exceção da RFC 3021 para enlaces ponto a ponto. Em redes locais com computadores, continue com a regra do −2." },
-              { q: "Sobraram 40 endereços livres desalinhados. Eles formam um bloco de 32?",
+              { tag: "Espaço livre", q: "Sobraram 40 endereços livres desalinhados. Eles formam um bloco de 32?",
                 a: "Não necessariamente: o início do bloco precisa ser múltiplo de 32.",
                 why: "“Endereços livres” e “bloco utilizável” são coisas diferentes. Sem alinhamento, o espaço livre pode não comportar a próxima demanda." },
-              { q: "Como o plano VLSM se relaciona com VLANs?",
+              { tag: "VLSM e VLANs", q: "Como o plano VLSM se relaciona com VLANs?",
                 a: "Cada sub-rede costuma corresponder a uma VLAN no switch (Vendas = VLAN 10, Financeiro = VLAN 20…).",
                 why: "O VLSM é o mapa de endereços dessa segmentação: tamanhos diferentes por departamento, um gateway para cada rede e o roteador controlando quem fala com quem." },
-              { q: "Por que documentar o plano VLSM numa tabela ou IPAM?",
+              { tag: "Documentação · IPAM", q: "Por que documentar o plano VLSM numa tabela ou IPAM?",
                 a: "Sem registro, ninguém sabe quais endereços estão livres — e endereços perdidos são o desperdício mais comum.",
                 why: "IPAM (IP Address Management, gestão de endereços IP) guarda departamento, rede/prefixo, faixa, gateway e broadcast. É a memória do plano quando a equipe muda." }
             ],
@@ -9260,6 +10101,7 @@
           },
           sumarizacao: {
             center: "Sumarização",
+            centerSub: "UMA ROTA · VÁRIAS REDES", flashTag: "Sumarização de rotas",
             entryNote: "13 telas visuais com diagramas interativos e exercícios rápidos, " +
               "do prefixo comum no binário ao alinhamento que evita anunciar rede alheia.",
             figures: [
@@ -9267,23 +10109,37 @@
               { after: 1, html: doublingHtml },
               { after: 1, html: commonPrefixHtml },
               { after: 2, html: pairAlignHtml },
-              { after: 3, html: lpmFlowHtml }
+              { after: 3, html: lpmFlowHtml },
+              { after: 3, html: sumTopoHtml }
             ],
             mindmap: [
               { title: "A ideia", cat: "cat-a", section: 0,
+                color: "#3fc1f0",
+                desc: "Sumarizar é o caminho inverso do fatiamento: anunciar várias redes vizinhas como uma rota só, com prefixo menor. A tabela fica menor e estável — uma rede interna que cai não muda o anúncio.",
                 items: ["juntar, não fatiar", "uma rota p/ várias redes", "tabela menor e estável"] },
               { title: "Devolver bits", cat: "cat-b", section: 1,
+                color: "#2ee6a8",
+                desc: "Cada bit devolvido da parte de rede dobra o alcance da rota: 2 redes /24 viram /23, 4 viram /22, 8 viram /21. Um bit a mais anuncia o dobro, inclusive redes alheias.",
                 items: ["prefixo diminui", "cada bit dobra", "2→/23 · 4→/22 · 8→/21"] },
               { title: "Prefixo comum", cat: "cat-a", section: 1,
+                color: "#f6b81e",
+                desc: "Escreva em binário o octeto que muda entre as redes e conte os bits iniciais iguais em todas. Esse é o prefixo comum mais longo — e a rota resumida é a primeira rede com esse prefixo.",
                 items: ["binário do octeto que muda", "bits iniciais iguais", "o mais longo possível"] },
               { title: "Alinhamento", cat: "cat-c", section: 2,
+                color: "#ff8a7a",
+                desc: "O início do bloco resumido precisa ser múltiplo do seu tamanho: pares /23 começam em número par. O par 1–2 cruza a fronteira e não resume sozinho; planejamento hierárquico evita o problema.",
                 items: ["início múltiplo do bloco", "pares /23 em número par", "planejamento hierárquico"] },
               { title: "Na prática", cat: "cat-d", section: 3,
+                color: "#b18cff",
+                desc: "Resumir usando só parte do bloco cria buracos: a rota nula descarta o que não tem destino. E entre rotas que combinam, vence sempre o prefixo mais longo.",
                 items: ["resumo com buracos", "rota nula", "prefixo mais longo vence"] },
               { title: "Onde aparece", cat: "cat-b", section: 3,
+                color: "#ff7ab6",
+                desc: "OSPF e EIGRP resumem nas bordas de áreas e domínios, provedores agregam blocos de clientes no BGP e a rota padrão 0.0.0.0/0 é o resumo máximo: qualquer destino.",
                 items: ["OSPF e EIGRP", "BGP dos provedores", "rota padrão 0.0.0.0/0"] }
             ],
             summaryHtml:
+              '<div class="pilot-summary"><span class="pilot-tag">Resumo · prefixo comum</span>' +
               '<div class="summary-chain" aria-label="Cadeia da sumarização: listar as redes, binário do octeto que muda, bits comuns, rota resumida, conferir o alinhamento">' +
               '<div class="sc-step"><strong>Listar as redes</strong><span>192.168.8–11.0/24</span></div>' +
               '<span class="sc-arrow" aria-hidden="true">→</span>' +
@@ -9305,42 +10161,42 @@
               '<div class="summary-box"><h5>Buracos e rota padrão</h5>' +
               '<p>Anunciar /22 usando só 3 redes atrai pacotes para a quarta: a rota nula descarta ' +
               'o que não tem destino. E <code>0.0.0.0/0</code> é o resumo máximo: qualquer destino.</p></div>' +
-              "</div>",
+              "</div></div>",
             flashcards: [
-              { q: "O que é sumarização de rotas?",
+              { tag: "Conceito", q: "O que é sumarização de rotas?",
                 a: "Anunciar várias redes vizinhas como uma rota só, com um prefixo menor que cobre todas.",
                 why: "Também chamada de agregação ou supernetting, é o caminho inverso do fatiamento: 192.168.0.0/24 até 192.168.3.0/24 viram 192.168.0.0/22 — uma linha na tabela em vez de quatro." },
-              { q: "Quatro redes /24 contíguas e alinhadas resumem em qual prefixo?",
+              { tag: "Bits devolvidos", q: "Quatro redes /24 contíguas e alinhadas resumem em qual prefixo?",
                 a: "Um /22 (máscara 255.255.252.0).",
                 why: "Sumarizar devolve bits: 2 redes devolvem 1 bit (/23), 4 devolvem 2 bits (/22), 8 devolvem 3 (/21). Cada bit devolvido dobra o alcance." },
-              { q: "192.168.1.0/25 e 192.168.1.128/25 resumem em quê?",
+              { tag: "Resumir metades", q: "192.168.1.0/25 e 192.168.1.128/25 resumem em quê?",
                 a: "Em 192.168.1.0/24 — as duas metades formam o /24 inteiro.",
                 why: "No 4º octeto, uma metade começa com bit 0 e a outra com bit 1: esse bit varia e sai do prefixo. Resumir também funciona dentro do último octeto." },
-              { q: "Qual é o método confiável para achar a rota resumida?",
+              { tag: "Método do binário", q: "Qual é o método confiável para achar a rota resumida?",
                 a: "Escrever em binário o octeto que muda e contar os bits iniciais iguais em todas as redes.",
                 why: "Esse é o prefixo comum mais longo. A rota resumida é a primeira rede com esse prefixo menor — e ainda é preciso conferir o alinhamento do início." },
-              { q: "Resuma 192.168.8.0/24 até 192.168.11.0/24.",
+              { tag: "Prefixo comum", q: "Resuma 192.168.8.0/24 até 192.168.11.0/24.",
                 a: "192.168.8.0/22, máscara 255.255.252.0.",
                 why: "8–11 em binário: 00001000 a 00001011. Os 6 primeiros bits são iguais, então o prefixo é 16 + 6 = /22, cobrindo exatamente as 4 redes." },
-              { q: "Por que 192.168.1.0/24 e 192.168.2.0/24 não resumem num /23?",
+              { tag: "Alinhamento", q: "Por que 192.168.1.0/24 e 192.168.2.0/24 não resumem num /23?",
                 a: "O par 1–2 está desalinhado: pares /23 começam em número par (0–1, 2–3, 4–5…).",
                 why: "1 = 00000001 e 2 = 00000010 diferem já no 7º bit; o prefixo comum é /22, que cobre 0–3 e incluiria redes que não são suas." },
-              { q: "O que é o alinhamento de um bloco resumido?",
+              { tag: "Alinhamento", q: "O que é o alinhamento de um bloco resumido?",
                 a: "O endereço inicial precisa ser múltiplo do tamanho do bloco.",
                 why: "Bloco de 4 redes /24 só começa em múltiplos de 4 no 3º octeto (0, 4, 8, 12…); de 2 redes, em múltiplos de 2. Sem alinhamento, o resumo vaza para redes alheias." },
-              { q: "A tabela tem 192.168.0.0/22 e 192.168.1.0/24. Para onde vai um pacote para 192.168.1.50?",
+              { tag: "Prefixo mais longo", q: "A tabela tem 192.168.0.0/22 e 192.168.1.0/24. Para onde vai um pacote para 192.168.1.50?",
                 a: "Segue a rota /24 — a mais específica vence.",
                 why: "É o longest prefix match (prefixo mais longo): a /24 descreve o destino com mais precisão. O resumo continua valendo para as outras redes do bloco." },
-              { q: "O que é a rota padrão 0.0.0.0/0?",
+              { tag: "Rota padrão", q: "O que é a rota padrão 0.0.0.0/0?",
                 a: "O resumo máximo: prefixo zero, nenhum bit precisa coincidir — “qualquer destino”.",
                 why: "É a rota que a casa usa para a internet. Só é escolhida quando nenhuma outra rota combina, justamente por ser a menos específica de todas." },
-              { q: "Você anuncia 192.168.0.0/22 mas só usa três das quatro redes. Qual é o risco e a proteção?",
+              { tag: "Buracos e rota nula", q: "Você anuncia 192.168.0.0/22 mas só usa três das quatro redes. Qual é o risco e a proteção?",
                 a: "Pacotes para a quarta rede também vêm para você; a rota nula descarta o que não tem destino mais específico.",
                 why: "Sem o descarte limpo, esses pacotes poderiam ficar circulando. O resumo com buracos é comum — desde que acompanhado da rota nula (discard)." },
-              { q: "Por que o planejamento hierárquico de endereços facilita a sumarização?",
+              { tag: "Planejamento hierárquico", q: "Por que o planejamento hierárquico de endereços facilita a sumarização?",
                 a: "Blocos alinhados por filial permitem anunciar uma rota só por filial.",
                 why: "Filial A com 10.1.0.0/16 e filial B com 10.2.0.0/16: a matriz enxerga o mapa inteiro em poucas linhas. Endereçamento bagunçado obriga a anunciar cada rede separadamente para sempre." },
-              { q: "Onde a sumarização aparece nos protocolos de roteamento?",
+              { tag: "Protocolos de roteamento", q: "Onde a sumarização aparece nos protocolos de roteamento?",
                 a: "OSPF e EIGRP resumem nas bordas de áreas e domínios; no BGP, provedores agregam os blocos dos clientes.",
                 why: "OSPF (Open Shortest Path First), EIGRP (Enhanced Interior Gateway Routing Protocol) e BGP (Border Gateway Protocol) mudam o mecanismo, mas a conta do prefixo comum é a mesma deste módulo." }
             ],
@@ -9472,7 +10328,7 @@
                 html: '<p>Nem todo conjunto de vizinhas resume numa rota só. O par 1–2 cruza a ' +
                   'fronteira entre dois blocos /23:</p>',
                 figure: pairAlignHtml },
-              { kicker: "Desenvolvimento visual", title: "Planejamento hierárquico",
+              { kicker: "Desenvolvimento visual", title: "Planejamento hierárquico", figure: sumTopoHtml,
                 html: '<p>É por isso que endereçamento bem planejado vale tanto: entregando blocos ' +
                   'alinhados para cada filial — filial A com <code>10.1.0.0/16</code>, filial B com ' +
                   '<code>10.2.0.0/16</code> — cada uma anuncia uma rota só, e a matriz enxerga o mapa ' +
@@ -9518,6 +10374,7 @@
           },
           ipv6: {
             center: "IPv6",
+            centerSub: "128 BITS · 8 HEXTETOS", flashTag: "IPv6",
             entryNote: "14 telas visuais com diagramas interativos e exercícios rápidos, " +
               "da escrita hexadecimal ao SLAAC e às sub-redes /64.",
             figures: [
@@ -9526,26 +10383,42 @@
               { after: 2, html: abbrevLabHtml },
               { after: 3, html: v6TypeGridHtml },
               { after: 4, html: v6StructHtml },
+              { after: 4, html: v6TopoHtml },
               { after: 5, html: slaacFlowHtml },
               { after: 5, html: eui64Html }
             ],
             mindmap: [
               { title: "Por que IPv6", cat: "cat-a", section: 0,
+                color: "#3fc1f0",
+                desc: "Com 128 bits, o IPv6 acaba com a escassez que obrigou o NAT a existir e aposenta o broadcast: quem alcança muitos de uma vez é o multicast.",
                 items: ["128 bits", "fim da escassez", "sem broadcast"] },
               { title: "Escrita hexadecimal", cat: "cat-b", section: 1,
+                color: "#2ee6a8",
+                desc: "São 8 hextetos de 16 bits em hexadecimal (0–9 e a–f), separados por dois-pontos. Cada dígito hexadecimal representa 4 bits — e hexteto é sempre hex, nunca decimal.",
                 items: ["8 hextetos de 16 bits", "0–9 e a–f", "1 dígito = 4 bits"] },
               { title: "Abreviação", cat: "cat-a", section: 2,
+                color: "#f6b81e",
+                desc: "Zeros à esquerda de cada grupo somem e a maior sequência de grupos 0000 vira ::, uma única vez e nunca para um grupo só. No empate, comprime-se a primeira sequência.",
                 items: ["zeros à esquerda somem", ":: uma única vez", "maior sequência de zeros"] },
               { title: "Tipos de endereço", cat: "cat-c", section: 3,
+                color: "#ff8a7a",
+                desc: "O tipo se reconhece pelo começo: global começa com 2 ou 3, link-local com fe80, unique local com fd e multicast com ff. E de enlace, d de dentro, f de fan-out.",
                 items: ["global 2000::/3", "link-local fe80", "unique local fd", "multicast ff"] },
               { title: "Estrutura e /64", cat: "cat-b", section: 4,
+                color: "#b18cff",
+                desc: "O site recebe um bloco como /48 e o 4º hexteto numera as sub-redes /64: são 65.536 redes locais, cada uma com 64 bits de interface para os equipamentos.",
                 items: ["/48 do site", "4º hexteto = sub-rede", "65.536 redes /64"] },
               { title: "SLAAC e EUI-64", cat: "cat-d", section: 5,
+                color: "#ff7ab6",
+                desc: "No SLAAC o roteador anuncia o prefixo /64 e cada host completa os 64 bits finais sozinho — historicamente pelo EUI-64, que insere ff:fe no meio do MAC e inverte o 7º bit.",
                 items: ["roteador anuncia prefixo", "ff:fe no meio do MAC", "inverter o 7º bit"] },
               { title: "NDP e dual stack", cat: "cat-d", section: 5,
+                color: "#2dd4bf",
+                desc: "O NDP descobre o MAC do vizinho com multicast, aposentando o ARP e o broadcast. Em dual stack, IPv4 e IPv6 convivem no mesmo equipamento durante a transição.",
                 items: ["multicast no lugar do ARP", "IPv4 + IPv6 juntos", "ff02::1 todos os nós"] }
             ],
             summaryHtml:
+              '<div class="pilot-summary"><span class="pilot-tag">Resumo · estrutura /64</span>' +
               '<div class="summary-chain" aria-label="Cadeia das sub-redes IPv6: prefixo recebido, bits de sub-rede, sub-redes /64, identificador de interface">' +
               '<div class="sc-step"><strong>Prefixo do site</strong><span>ex.: 2001:db8:abcd::/48</span></div>' +
               '<span class="sc-arrow" aria-hidden="true">→</span>' +
@@ -9569,42 +10442,42 @@
               '<div class="summary-box"><h5>Endereço sem servidor</h5>' +
               '<p>No SLAAC, o roteador anuncia o prefixo e o host completa os 64 bits finais. ' +
               'O NDP descobre o MAC do vizinho com multicast, aposentando o ARP.</p></div>' +
-              "</div>",
+              "</div></div>",
             flashcards: [
-              { q: "Quantos bits tem um endereço IPv6 e como ele é dividido?",
+              { tag: "Estrutura do endereço", q: "Quantos bits tem um endereço IPv6 e como ele é dividido?",
                 a: "128 bits, em 8 grupos de 16 bits (hextetos) escritos em hexadecimal e separados por “:”.",
                 why: "Cada hexteto tem 4 dígitos hexadecimais e cada dígito representa 4 bits. Comparado aos 32 bits do IPv4, são 340 undecilhões de endereços." },
-              { q: "A sub-rede número 26 se escreve como no hexteto?",
+              { tag: "Hexadecimal", q: "A sub-rede número 26 se escreve como no hexteto?",
                 a: "1a — porque 26 em decimal é 1 × 16 + 10, e 10 em hex é a letra a.",
                 why: "Escrever 26 no hexteto seria outro valor: 26 em hexadecimal vale 38 em decimal. Hexteto é sempre hexadecimal." },
-              { q: "Abrevie 2001:0db8:0000:0000:0000:ff00:0042:8329.",
+              { tag: "Abreviação", q: "Abrevie 2001:0db8:0000:0000:0000:ff00:0042:8329.",
                 a: "2001:db8::ff00:42:8329",
                 why: "Primeiro somem os zeros à esquerda de cada grupo; depois, a sequência de três grupos zero vira ::. Conferindo: 5 grupos visíveis + 3 escondidos = 8." },
-              { q: "O :: pode aparecer duas vezes no mesmo endereço?",
+              { tag: "Regra do ::", q: "O :: pode aparecer duas vezes no mesmo endereço?",
                 a: "Não — uma única vez, na maior sequência de grupos 0000, e nunca para um grupo zero sozinho.",
                 why: "Com dois ::, ninguém saberia quantos zeros cada um esconde e a expansão não teria resposta única. No empate entre sequências, comprime-se a primeira." },
-              { q: "Como expandir 2001:db8:abcd:1::1?",
+              { tag: "Expansão", q: "Como expandir 2001:db8:abcd:1::1?",
                 a: "2001:0db8:abcd:0001:0000:0000:0000:0001",
                 why: "Conte os grupos visíveis (5), complete com grupos 0000 onde está o :: até dar 8 e preencha cada grupo com zeros à esquerda até 4 dígitos." },
-              { q: "Um endereço começa com fe80. Que tipo é ele?",
+              { tag: "Link-local", q: "Um endereço começa com fe80. Que tipo é ele?",
                 a: "Link-local: válido só no enlace local, nunca atravessa roteador.",
                 why: "Toda interface IPv6 tem um link-local gerado automaticamente — é com ele que os equipamentos falam com o roteador local antes de terem endereço global." },
-              { q: "Como diferenciar fd, fe80 e ff no começo do endereço?",
+              { tag: "Tipos pelo começo", q: "Como diferenciar fd, fe80 e ff no começo do endereço?",
                 a: "fd é unique local (privado), fe80 é link-local (enlace) e ff é multicast (para muitos).",
                 why: "Guarde pela letra: e de enlace, d de dentro (rede interna) e f de fan-out. São os três começos que mais confundem." },
-              { q: "O endereço 2001:db8:abcd:1::50 é global de verdade?",
+              { tag: "Documentação", q: "O endereço 2001:db8:abcd:1::50 é global de verdade?",
                 a: "É global unicast de documentação: 2001:db8::/32 é reservado para exemplos.",
                 why: "Global unicast é 2000::/3 (começa com 2 ou 3), mas o bloco 2001:db8::/32 foi reservado para documentação — é o “192.0.2.x” do IPv6, usado neste treino." },
-              { q: "Quantas sub-redes /64 saem de um bloco /48? E de um /56?",
+              { tag: "Sub-redes /64", q: "Quantas sub-redes /64 saem de um bloco /48? E de um /56?",
                 a: "65.536 do /48 (2^16) e 256 do /56 (2^8).",
                 why: "Sub-redes = 2^(64 − prefixo recebido). É o 4º hexteto que numera cada rede local: 2001:db8:abcd:1::/64, :2::/64, e assim por diante." },
-              { q: "Monte a sub-rede número 26 de um site que recebeu 2001:db8:abcd::/48.",
+              { tag: "Numerar a sub-rede", q: "Monte a sub-rede número 26 de um site que recebeu 2001:db8:abcd::/48.",
                 a: "2001:db8:abcd:1a::/64",
                 why: "Os três primeiros hextetos são do provedor; o 4º numera a sub-rede. 26 em decimal é 1a em hexadecimal, e os 64 bits de interface ficam zerados no endereço de rede." },
-              { q: "O que é SLAAC e como o host monta o endereço?",
+              { tag: "SLAAC", q: "O que é SLAAC e como o host monta o endereço?",
                 a: "Autoconfiguração sem estado: o roteador anuncia o prefixo /64 e o host completa os 64 bits finais sozinho.",
                 why: "SLAAC é Stateless Address Autoconfiguration. Também existe DHCPv6, mas o SLAAC é o comportamento padrão na maioria das redes — sem servidor distribuindo endereços." },
-              { q: "Quais são os passos do EUI-64 a partir do MAC 00:1a:2b:3c:4d:5e?",
+              { tag: "EUI-64", q: "Quais são os passos do EUI-64 a partir do MAC 00:1a:2b:3c:4d:5e?",
                 a: "Inserir ff:fe no meio, inverter o 7º bit do primeiro byte e agrupar: 021a:2bff:fe3c:4d5e.",
                 why: "00:1a:2b:ff:fe:3c:4d:5e com o primeiro byte 00 virando 02 (somar 02). Colado num prefixo link-local: fe80::21a:2bff:fe3c:4d5e. Hoje os sistemas preferem identificadores aleatórios, por privacidade." }
             ],
@@ -9729,7 +10602,7 @@
                 html: '<p>A rede local padrão é sempre <code>/64</code>. Entre o bloco do site e o ' +
                   '/64 ficam os bits que numeram cada rede local:</p>',
                 figure: v6StructHtml },
-              { kicker: "Exemplo comentado", title: "Montar a sub-rede número 26",
+              { kicker: "Exemplo comentado", title: "Montar a sub-rede número 26", figure: v6TopoHtml,
                 html: '<ol class="steps">' +
                   '<li>O site recebeu <code>2001:db8:abcd::/48</code>: os três primeiros hextetos são do provedor; o 4º é nosso.</li>' +
                   '<li>26 em decimal = <code>1a</code> em hexadecimal (1 × 16 + 10).</li>' +
@@ -9820,37 +10693,122 @@
           wireFigures(els.lesson);
 
           els.moduleClosing.hidden = false;
+          var mindHtml = mindmapPilotHtml(visual);
           els.moduleClosing.innerHTML =
             '<section class="card closing-card" aria-label="Fechamento do módulo: mapa mental, resumo visual e flashcards">' +
             "<h3>Fechamento do módulo</h3>" +
             '<p class="closing-note">Relacione, resuma e revise antes das questões — ou volte aqui ' +
             "depois do gabarito para fixar o que errou.</p>" +
-            "<h4>Mapa mental — toque num ramo para ir à seção</h4>" +
-            '<div class="mindmap"><div class="mind-center">' + visual.center + '</div><div class="mind-branches">' +
-            visual.mindmap.map(function (branch) {
-              return '<button type="button" class="mind-branch ' + branch.cat +
-                '" data-section="' + branch.section + '">' +
-                '<span class="mb-title">' + branch.title + '</span><span class="mb-items">' +
-                branch.items.map(function (item) {
-                  return '<span class="mb-item">' + item + "</span>";
-                }).join("") + '</span><span class="mb-go">Ir para a seção ↓</span></button>';
-            }).join("") + "</div></div>" +
+            "<h4>Mapa mental — toque num ramo para ver a explicação</h4>" +
+            mindHtml +
             "<h4>Resumo visual</h4>" + visual.summaryHtml +
             "<h4>Flashcards de revisão</h4>" + flashHtml(m, visual) +
             "</section>";
-          els.moduleClosing.querySelectorAll(".mind-branch").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var h = els.lesson.querySelectorAll("h3")[Number(btn.getAttribute("data-section"))];
-              if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
-            });
+          wireMindmapPilot(els.moduleClosing, visual, function (section) {
+            var h = els.lesson.querySelectorAll("h3")[section];
+            if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
           });
           wireFlashcards(m, visual);
+        }
+
+        /* ---------- mapa mental interativo ----------
+           Nós em pílulas coloridas com faixa de título; tocar num ramo
+           abre o painel com explicação e pontos-chave, e o botão do
+           painel leva à seção da teoria. Expandir/Recolher mostra ou
+           esconde os itens de cada ramo. */
+        function mindmapPilotHtml(visual) {
+          return '<div class="pilot-mind" data-mindmap-pilot>' +
+            '<div class="mm-head"><span class="pilot-tag">Mapa mental · toque num ramo</span>' +
+            '<span class="mm-tools">' +
+            '<button type="button" class="mm-tool" data-mm-expand aria-pressed="true">Expandir</button>' +
+            '<button type="button" class="mm-tool" data-mm-collapse aria-pressed="false">Recolher</button>' +
+            "</span></div>" +
+            '<div class="mm-center">' + visual.center + "<small>" + visual.centerSub + "</small></div>" +
+            '<div class="mm-branches">' +
+            visual.mindmap.map(function (branch, i) {
+              return '<button type="button" class="mm-branch" data-mm-branch="' + i +
+                '" aria-pressed="' + String(i === 0) + '" style="--bc:' + branch.color + '">' +
+                '<span class="mm-title"><span class="mm-dot"></span>' + branch.title + "</span>" +
+                '<span class="mm-items">' + branch.items.map(function (item) {
+                  return '<span class="mm-item">' + item + "</span>";
+                }).join("") + "</span></button>";
+            }).join("") + "</div>" +
+            '<div class="mm-detail" data-mm-detail aria-live="polite"></div></div>';
+        }
+        function wireMindmapPilot(root, visual, onGo) {
+          var box = root.querySelector("[data-mindmap-pilot]");
+          if (!box) return;
+          var detail = box.querySelector("[data-mm-detail]");
+          function select(i) {
+            var branch = visual.mindmap[i];
+            box.querySelectorAll("[data-mm-branch]").forEach(function (btn) {
+              btn.setAttribute("aria-pressed",
+                String(Number(btn.getAttribute("data-mm-branch")) === i));
+            });
+            detail.style.setProperty("--bc", branch.color);
+            detail.innerHTML =
+              '<span class="pilot-tag" style="color:' + branch.color +
+              ";border-color:" + branch.color + '">Tópico ' + visual.center + "</span>" +
+              "<h5>" + branch.title + "</h5>" +
+              '<p class="mm-desc">' + branch.desc + "</p>" +
+              '<p class="mm-keys-label">Pontos-chave</p><ul>' +
+              branch.items.map(function (item) { return "<li>" + item + "</li>"; }).join("") +
+              "</ul>" +
+              '<button type="button" class="mm-go" data-mm-go>Ir para a seção ↓</button>';
+            detail.querySelector("[data-mm-go]").addEventListener("click", function () {
+              onGo(branch.section);
+            });
+          }
+          box.querySelectorAll("[data-mm-branch]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              select(Number(btn.getAttribute("data-mm-branch")));
+            });
+          });
+          var expandBtn = box.querySelector("[data-mm-expand]");
+          var collapseBtn = box.querySelector("[data-mm-collapse]");
+          function setCollapsed(collapsed) {
+            box.classList.toggle("is-collapsed", collapsed);
+            expandBtn.setAttribute("aria-pressed", String(!collapsed));
+            collapseBtn.setAttribute("aria-pressed", String(collapsed));
+          }
+          expandBtn.addEventListener("click", function () { setCollapsed(false); });
+          collapseBtn.addEventListener("click", function () { setCollapsed(true); });
+          select(0);
         }
 
         /* ---------- flashcards ---------- */
         function flashState(m) {
           if (!visualState.flash[m.id]) visualState.flash[m.id] = { index: 0, marks: {} };
           return visualState.flash[m.id];
+        }
+        /* Destaque de valores no flashcard: IP/máscara/IPv6 em mono
+           ciano, prefixo em âmbar, binário de 8 bits em mono — sempre
+           inteiros numa linha. Texto escapado antes do destaque. */
+        function flashValueHtml(text) {
+          var esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return esc.replace(
+            /\b[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,}(?:\/\d{1,3})?\b|\b\d{1,3}(?:\.\d{1,3}){3}(?:\/\d{1,2})?\b|\b[01]{8}\b|\/\d{1,3}\b/g,
+            function (match) {
+              var slash = match.indexOf("/");
+              if (slash > 0) {
+                return '<span class="fc-val">' + match.slice(0, slash) +
+                  '<span class="fc-prefix">' + match.slice(slash) + "</span></span>";
+              }
+              if (slash === 0) {
+                return '<span class="fc-val"><span class="fc-prefix">' + match + "</span></span>";
+              }
+              return '<span class="fc-val">' + match + "</span>";
+            });
+        }
+        function flashBitsHtml(binary) {
+          var weights = [128, 64, 32, 16, 8, 4, 2, 1];
+          return '<span class="fc-bits-label">Octeto em binário · pesos 128 a 1</span>' +
+            '<span class="fc-bits">' + weights.map(function (w, i) {
+              var on = binary.charAt(i) === "1";
+              return '<span class="fc-bit' + (on ? " on" : "") + '">' +
+                '<span class="fc-bv">' + binary.charAt(i) + '</span>' +
+                '<span class="fc-bw">' + w + "</span></span>";
+            }).join("") + "</span>";
         }
         function flashHtml(m, visual) {
           /* Sem aria-label no cartão — ele substituía o conteúdo e
@@ -9859,15 +10817,19 @@
              (lado + pergunta/resposta + dica) e aria-pressed indica
              se está virado. */
           var cardAttrs = ' aria-pressed="false"';
-          return '<div class="flash-wrap">' +
+          var marks = '<span class="flash-domain-label">Meu domínio:</span>' +
+            '<button type="button" class="flash-mark review" data-flash-mark="review" aria-pressed="false">Revisar</button>' +
+            '<button type="button" class="flash-mark good" data-flash-mark="good" aria-pressed="false">Bom</button>' +
+            '<button type="button" class="flash-mark know" data-flash-mark="know" aria-pressed="false">Dominado</button>';
+          return '<div class="flash-wrap pilot-flash">' +
             '<button type="button" class="flash-card" data-flash-card' + cardAttrs + '>' +
-            '<span class="flash-side" data-flash-side>Pergunta</span>' +
+            '<span class="pilot-tag" data-flash-tag>' + visual.flashTag + "</span>" +
+            '<span class="flash-side" data-flash-side>Frente · Pergunta</span>' +
             '<span class="flash-text" data-flash-text></span>' +
+            '<span data-flash-bits hidden></span>' +
             '<span class="flash-why" data-flash-why hidden></span>' +
             '<span class="flash-hint" data-flash-hint>Toque no cartão para ver a resposta comentada</span></button>' +
-            '<div class="flash-mark-row">' +
-            '<button type="button" class="flash-mark know" data-flash-mark="know" aria-pressed="false">✓ Já sei</button>' +
-            '<button type="button" class="flash-mark review" data-flash-mark="review" aria-pressed="false">↻ Revisar depois</button></div>' +
+            '<div class="flash-mark-row">' + marks + "</div>" +
             '<div class="flash-controls">' +
             '<button type="button" class="btn-ghost" data-flash-prev>← Anterior</button>' +
             '<button type="button" class="btn-ghost" data-flash-next>Próximo →</button>' +
@@ -9890,29 +10852,54 @@
             }).map(Number).sort(function (a, b) { return a - b; });
           }
           var cardBtn = root.querySelector("[data-flash-card]");
+          var pilotFlash = root.classList.contains("pilot-flash");
           function render() {
             var card = cards[st.index];
             cardBtn.classList.toggle("is-back", flipped);
             /* estado virado exposto ao leitor de tela */
             cardBtn.setAttribute("aria-pressed", String(flipped));
-            root.querySelector("[data-flash-side]").textContent = flipped ? "Resposta comentada" : "Pergunta";
-            root.querySelector("[data-flash-text]").textContent = flipped ? card.a : card.q;
+            root.querySelector("[data-flash-side]").textContent = pilotFlash
+              ? (flipped ? "Verso · Solução" : "Frente · Pergunta")
+              : (flipped ? "Resposta comentada" : "Pergunta");
+            var tagEl = root.querySelector("[data-flash-tag]");
+            if (tagEl) {
+              tagEl.textContent = flipped ? "Resposta verificada" : (card.tag || visual.flashTag);
+              tagEl.classList.toggle("amber", flipped);
+            }
+            var textEl = root.querySelector("[data-flash-text]");
+            if (pilotFlash) textEl.innerHTML = flashValueHtml(flipped ? card.a : card.q);
+            else textEl.textContent = flipped ? card.a : card.q;
+            var bitsEl = root.querySelector("[data-flash-bits]");
+            if (bitsEl) {
+              var showBits = flipped && /^[01]{8}$/.test(card.a);
+              bitsEl.hidden = !showBits;
+              bitsEl.innerHTML = showBits ? flashBitsHtml(card.a) : "";
+            }
             var why = root.querySelector("[data-flash-why]");
             why.hidden = !flipped;
-            why.textContent = flipped ? card.why : "";
-            root.querySelector("[data-flash-hint]").textContent = flipped
-              ? "Toque para voltar à pergunta" : "Toque no cartão para ver a resposta comentada";
+            if (pilotFlash && flipped) why.innerHTML = flashValueHtml(card.why);
+            else why.textContent = flipped ? card.why : "";
+            root.querySelector("[data-flash-hint]").textContent = pilotFlash
+              ? (flipped ? "Voltar à pergunta" : "Ver resposta ↻")
+              : (flipped ? "Toque para voltar à pergunta"
+                         : "Toque no cartão para ver a resposta comentada");
             root.querySelector("[data-flash-count]").textContent =
               "Cartão " + (st.index + 1) + " de " + cards.length;
-            var know = 0, review = 0;
+            var know = 0, review = 0, good = 0;
             Object.keys(st.marks).forEach(function (k) {
               if (st.marks[k] === "know") know += 1;
               else if (st.marks[k] === "review") review += 1;
+              else if (st.marks[k] === "good") good += 1;
             });
-            root.querySelector("[data-flash-note]").textContent =
-              know + " marcados como “já sei”, " + review + " para revisar, " +
-              (cards.length - know - review) + " ainda sem marca. As marcas ficam salvas neste navegador." +
-              (queueMode ? " Fila de revisão ativa: Anterior/Próximo percorrem só os marcados." : "");
+            root.querySelector("[data-flash-note]").textContent = pilotFlash
+              ? review + " para revisar, " + good + " bons, " + know + " dominados, " +
+                (cards.length - know - review - good) +
+                " ainda sem marca. As marcas ficam salvas neste navegador." +
+                (queueMode ? " Fila de revisão ativa: Anterior/Próximo percorrem só os marcados para revisar." : "")
+              : know + " marcados como “já sei”, " + review + " para revisar, " +
+                (cards.length - know - review - good) +
+                " ainda sem marca. As marcas ficam salvas neste navegador." +
+                (queueMode ? " Fila de revisão ativa: Anterior/Próximo percorrem só os marcados." : "");
             var queueBtn = root.querySelector("[data-flash-queue]");
             queueBtn.textContent = queueMode
               ? "Sair da fila de revisão" : "Revisar marcados (" + review + ")";
@@ -10073,19 +11060,12 @@
           els.aulaKicker.textContent = slide.kicker;
           els.aulaCount.textContent = (aula.index + 1) + " de " + total;
           els.aulaProgressFill.style.width = ((aula.index + 1) / total * 100) + "%";
-          var html = '<div class="aula-slide aula-enter"><h2 tabindex="-1">' + slide.title +
+          var html = '<div class="aula-slide aula-enter pilot-aula">' +
+            '<h2 tabindex="-1">' + slide.title +
             "</h2>" + slide.html;
           if (slide.figure) html += slide.figure();
           if (slide.mindmap) {
-            html += '<div class="mindmap"><div class="mind-center">' + visual.center + '</div><div class="mind-branches">' +
-              visual.mindmap.map(function (branch) {
-                return '<button type="button" class="mind-branch ' + branch.cat +
-                  '" data-aula-section="' + branch.section + '">' +
-                  '<span class="mb-title">' + branch.title + '</span><span class="mb-items">' +
-                  branch.items.map(function (item) {
-                    return '<span class="mb-item">' + item + "</span>";
-                  }).join("") + '</span><span class="mb-go">Ir para a seção ↓</span></button>';
-              }).join("") + "</div></div>";
+            html += mindmapPilotHtml(visual);
           }
           if (slide.quiz) {
             html += slide.quiz.map(function (quiz, qi) { return quizHtml(quiz, qi); }).join("") +
@@ -10095,13 +11075,13 @@
           els.aulaBody.innerHTML = html;
           els.aulaBody.scrollTop = 0;
           wireFigures(els.aulaBody);
-          els.aulaBody.querySelectorAll("[data-aula-section]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var h = els.lesson.querySelectorAll("h3")[Number(btn.getAttribute("data-aula-section"))];
+          if (slide.mindmap) {
+            wireMindmapPilot(els.aulaBody, visual, function (section) {
+              var h = els.lesson.querySelectorAll("h3")[section];
               closeAula();
               if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
             });
-          });
+          }
           if (slide.quiz) {
             if (!visualState.quiz[aula.module.id]) visualState.quiz[aula.module.id] = {};
             var quizAnswers = visualState.quiz[aula.module.id];
