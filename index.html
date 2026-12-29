@@ -604,12 +604,12 @@
         :root:not([data-theme="light"]) .btn-danger { color: #2a0f0c; }
       }
 
-      /* celular: o mesmo layout de duas colunas do computador, em escala
-         menor — lateral esquerda fixa (ordem de estudo, placar, progresso
-         geral e referência rápida) e coluna principal à direita. Fontes e
-         espaçamentos encolhem para caber sem rolagem horizontal; IP,
-         máscara e binário continuam inteiros numa linha (ver fitValues) e
-         os alvos de toque seguem com pelo menos 44px de altura. */
+      /* escala compacta antiga do celular (coluna estreita): mantida
+         como base de componentes, mas a estrutura final — coluna
+         única na largura toda — é a camada "adaptação PC × celular"
+         no fim desta folha, que sobrescreve o que muda. IP, máscara e
+         binário continuam inteiros numa linha (ver fitValues) e os
+         alvos de toque seguem com pelo menos 44px de altura. */
       @media (max-width: 639px) {
         .shell { padding: 0 8px 40px; }
         .topbar { flex-wrap: nowrap; gap: 8px; padding: 10px 0 8px; }
@@ -1764,6 +1764,212 @@
       .si-check p { margin: 0; }
       .subnet-info .alloc-legend { margin-top: 7px; }
 
+      /* --- matriz interativa CIDR (tema Sub-redes, Nível 4) ---
+         Linhas = bloco disponível (/32 a /16), colunas = sub-rede
+         desejada (/32 a /16), célula = quantas sub-redes da coluna
+         cabem no bloco da linha: 2^(coluna − linha). A matriz rola
+         só por dentro do cartão (cabeçalhos fixos), sem rolagem
+         lateral da página — na coluna estreita do celular, os
+         seletores e a leitura ao vivo fazem o trabalho sem arrastar.
+         Vermelho = referência /24; azul + anel âmbar = seleção. */
+      .cidr-matrix { min-width: 0; max-width: 100%; overflow: hidden; }
+      .cidr-matrix > * { min-width: 0; }
+      .cidr-matrix .mx-sr {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      .mx-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 10px; }
+      .mx-btn {
+        min-height: 44px; padding: 9px 14px; border-radius: 999px;
+        border: 1px solid var(--p-line); background: rgba(6, 14, 28, 0.72);
+        color: var(--p-ink); font: inherit; font-weight: 700; font-size: 0.9rem;
+        cursor: pointer; text-align: center;
+      }
+      .mx-btn:hover { border-color: var(--p-cyan); }
+      .mx-btn:focus-visible, .mx-select:focus-visible,
+      .mx-hit:focus-visible, .mx-head-hit:focus-visible {
+        outline: 3px solid var(--p-amber); outline-offset: 2px;
+      }
+      .mx-btn.mx-ref-on { background: #c81010; border-color: #ff8a7a; color: #ffffff; }
+      .mx-btn.mx-usable-on { background: #1d4ed8; border-color: #93c5fd; color: #ffffff; }
+      .mx-selectors {
+        display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin: 0 0 10px;
+      }
+      .mx-selectors label {
+        flex: 1 1 118px; min-width: 0; font-size: 0.82rem; font-weight: 700;
+        letter-spacing: 0.04em; text-transform: uppercase; color: var(--p-muted);
+      }
+      .mx-select {
+        display: block; width: 100%; min-height: 48px; margin-top: 5px;
+        border-radius: 12px; border: 1px solid var(--p-line);
+        background: rgba(6, 14, 28, 0.85); color: var(--p-ink);
+        font: inherit; font-size: 1rem; font-weight: 700; padding: 10px 12px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .mx-arrow { font-weight: 700; color: var(--p-amber); padding-bottom: 12px; }
+      .mx-readout {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 14px; padding: 12px 14px; margin: 0 0 12px;
+      }
+      .mx-readout .mx-result-label {
+        display: block; font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-muted);
+      }
+      .mx-readout .mx-title {
+        display: block; font-size: 1.22rem; font-weight: 700; line-height: 1.3;
+        color: var(--p-ink); margin: 2px 0 9px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .mx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .mx-chip {
+        background: var(--p-card); border: 1px solid var(--p-line);
+        border-radius: 10px; padding: 7px 11px; font-size: 0.9rem;
+        color: var(--p-muted); min-width: 0;
+      }
+      .mx-chip strong {
+        color: var(--p-ink); margin-left: 5px; white-space: nowrap;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .mx-chip .mx-formula { color: var(--p-green); white-space: normal; }
+      .mx-legend {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+        font-size: 0.86rem; color: var(--p-muted); margin: 0 0 9px;
+      }
+      .mx-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+      .mx-legend .lg-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+      .mx-legend .lg-valid { background: rgba(46, 230, 168, 0.35); border: 1px solid rgba(46, 230, 168, 0.6); }
+      .mx-legend .lg-ref { background: #c81010; }
+      .mx-legend .lg-diag { background: #5b6b7c; }
+      .mx-legend .lg-sel { background: #1d4ed8; box-shadow: 0 0 0 2px var(--p-amber); }
+      .mx-lock {
+        margin-left: auto; font-weight: 700; color: #bcd8ff;
+        background: rgba(29, 78, 216, 0.22); border: 1px solid rgba(147, 197, 253, 0.55);
+        border-radius: 999px; padding: 4px 12px; text-align: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.84rem;
+      }
+      .mx-scroll {
+        overflow-x: auto; overflow-y: hidden; max-width: 100%;
+        border: 1px solid var(--p-line); border-radius: 14px;
+        background: rgba(6, 14, 28, 0.5); padding: 8px;
+        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+        scrollbar-width: thin; scrollbar-color: var(--p-line) transparent;
+      }
+      .mx-scroll::-webkit-scrollbar { height: 8px; }
+      .mx-scroll::-webkit-scrollbar-thumb { background: var(--p-line); border-radius: 4px; }
+      .mx-hint { font-size: 0.84rem; color: var(--p-muted); margin: 7px 0 0; }
+      table.mx-table {
+        width: 100%; min-width: 862px; margin: 0; table-layout: fixed;
+        border-collapse: separate; border-spacing: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .mx-table-note {
+        color: var(--p-muted); font-size: 0.86rem; font-weight: 600; margin: 0 0 8px;
+      }
+      .mx-table th, .mx-table td {
+        padding: 0; text-align: center; border: 0; border-radius: 6px;
+        width: 46px; height: 44px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+        transition: background-color 0.12s ease, color 0.12s ease,
+          box-shadow 0.12s ease, transform 0.08s ease;
+      }
+      .mx-table thead th { text-transform: none; letter-spacing: 0; }
+      .mx-table .mx-head {
+        background: #0f3552; color: #bfe9ff; font-weight: 700;
+        position: sticky; z-index: 2;
+      }
+      .mx-table .mx-head-top { top: 0; }
+      .mx-table .mx-head-left { left: 0; z-index: 3; box-shadow: 4px 0 8px rgba(4, 12, 24, 0.45); }
+      .mx-table .mx-corner {
+        background: #0a2740; color: var(--p-muted); font-size: 0.72rem;
+        position: sticky; top: 0; left: 0; z-index: 4;
+        box-shadow: 4px 0 8px rgba(4, 12, 24, 0.45);
+      }
+      .mx-head-hit, .mx-hit {
+        display: block; width: 100%; height: 100%; min-height: 44px;
+        background: transparent; border: 0; color: inherit; font: inherit;
+        padding: 0 2px; cursor: pointer; border-radius: 6px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mx-table .mx-head.header-active {
+        background: var(--p-cyan); color: #06283a;
+        box-shadow: inset 0 0 0 2px var(--p-amber);
+      }
+      .mx-table td.cell-even { background: rgba(46, 230, 168, 0.15); color: #d9fff1; }
+      .mx-table td.cell-odd { background: rgba(46, 230, 168, 0.3); color: #eafff6; }
+      .mx-table td.cell-diag { background: #5b6b7c; color: #ffffff; }
+      .mx-table td.cell-empty {
+        cursor: not-allowed;
+        background:
+          repeating-linear-gradient(45deg, rgba(174, 196, 220, 0.07) 0 6px, transparent 6px 12px),
+          rgba(6, 14, 28, 0.55);
+      }
+      .mx-table.highlight-24 td.cell-ref24 { background: #c81010; color: #ffffff; }
+      .mx-table td.cell-valid { cursor: pointer; }
+      .mx-table td.cell-crosshair {
+        box-shadow: inset 0 0 0 2px rgba(63, 193, 240, 0.85);
+        filter: brightness(1.18);
+      }
+      .mx-table.highlight-24 td.cell-ref24.cell-crosshair {
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+        filter: brightness(1.12);
+      }
+      .mx-table td.cell-hover,
+      .mx-table.highlight-24 td.cell-ref24.cell-hover {
+        background: #2563eb; color: #ffffff;
+        box-shadow: inset 0 0 0 2px #93c5fd; position: relative; z-index: 4;
+      }
+      .mx-table td.cell-selected,
+      .mx-table.highlight-24 td.cell-ref24.cell-selected {
+        background: #1d4ed8; color: #ffffff;
+        box-shadow: 0 0 0 2px var(--p-amber), 0 2px 8px rgba(0, 0, 0, 0.4);
+        transform: scale(1.07); position: relative; z-index: 5;
+      }
+      .cidr-matrix .mx-subhead {
+        font-size: 1rem; font-weight: 700; color: var(--p-ink); margin: 16px 0 4px;
+      }
+      .cidr-matrix .mx-caption { color: var(--p-muted); font-size: 0.9rem; margin: 0 0 8px; }
+      .cidr-matrix .mx-bar { margin: 0 0 4px; }
+      .cidr-matrix .mx-bar .alloc-seg {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap;
+      }
+      .cidr-matrix .pe-cell .pe-data { font-family: "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; font-size: 0.98rem; }
+      .cidr-matrix .pe-cell .pe-note { display: block; color: var(--p-muted); font-size: 0.86rem; margin-top: 2px; }
+      .cidr-matrix .mx-detail-row-mask, .cidr-matrix .mx-detail-col-mask {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        white-space: nowrap; font-size: 0.84rem;
+      }
+      .cidr-matrix .si-why-box { border-top: 4px solid var(--sc, var(--p-cyan)); }
+      .cidr-matrix .si-why-box h6 { margin: 0 0 4px; font-size: 0.95rem; color: var(--p-ink); }
+      .cidr-matrix .si-why-box p + p { margin-top: 7px; }
+      .cidr-matrix .mx-dyn {
+        background: rgba(6, 14, 28, 0.72); border: 1px solid var(--p-line);
+        border-radius: 10px; padding: 9px 11px; color: var(--p-ink);
+      }
+      @media (max-width: 639px) {
+        /* coluna estreita do celular: nada força a largura do cartão */
+        .mx-readout .mx-title { font-size: 1.02rem; }
+        .mx-lock { flex: 1 1 100%; margin-left: 0; }
+        .mx-btn { flex: 1 1 100%; }
+        .mx-arrow { display: none; }
+        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.68rem; padding: 0 2px; overflow: hidden; }
+        .cidr-matrix .pilot-tag { font-size: 0.66rem; letter-spacing: 0.04em; }
+      }
+      @media (min-width: 1024px) {
+        /* no computador a matriz inteira cabe na coluna de leitura */
+        table.mx-table { min-width: 736px; }
+        .mx-table th, .mx-table td { width: 39px; height: 40px; font-size: 0.7rem; letter-spacing: -0.02em; }
+        .mx-head-hit, .mx-hit { min-height: 40px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mx-table th, .mx-table td { transition: none; }
+        .mx-table td.cell-selected { transform: none; }
+      }
+      @media print {
+        .mx-scroll { overflow: visible; }
+        .mx-controls, .mx-selectors, .mx-hint { display: none !important; }
+      }
+
       /* --- tema Sub-redes (níveis, cartões e exercícios resolvidos) --- */
       .sn-index {
         display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px;
@@ -1828,6 +2034,393 @@
         .subnet-info .alloc-seg { font-size: 0.56rem; }
         .si-step .si-value { font-size: 0.94rem; }
         .sn-ex { padding: 11px; }
+      }
+      /* ================= adaptação PC × celular =================
+         Três faixas de verdade, cada uma desenhada para o aparelho:
+         - computador (≥1024px): lateral fixa com trilha, placar e
+           referência + coluna de leitura larga; a matriz CIDR aparece
+           inteira, sem rolar, em telas a partir de 1280px;
+         - tablet (768–1023px): coluna única centrada, temas em grade
+           de 3, diagramas em 2–3 colunas;
+         - celular (≤767px): coluna única na largura toda — temas em
+           grade tocável no topo, teoria e questões em fonte legível,
+           IP/máscara/binário inteiros numa linha sem encolher a ponto
+           de sumir, alvos de toque de 44px+, abas fixas enxutas e
+           placar/progresso/referência depois do conteúdo.
+         Esta camada vem por último e sobrescreve as escalas antigas
+         de coluna estreita; conteúdo, gabaritos e progresso intactos. */
+      html, body { overflow-x: clip; }
+      img, video { max-width: 100%; height: auto; }
+      svg { max-width: 100%; }
+      button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      input, select { font-size: 16px; } /* sem zoom automático ao focar no celular */
+
+      /* ----- abaixo do computador: uma coluna, ordem de leitura ----- */
+      @media (max-width: 1023px) {
+        /* coluna única na largura toda: align-items stretch é o que
+           impede o conteúdo de encolher para a largura do maior
+           elemento interno e vazar da tela */
+        .layout { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+        .sidebar {
+          position: static; max-height: none; overflow: visible;
+          min-width: 0; padding-right: 0;
+        }
+        .path-label { margin: 0 0 8px; }
+        .path { margin-bottom: 0; }
+        .content { min-width: 0; max-width: 100%; font-size: 1rem; }
+        /* placar, progresso, padrões e ações moram aqui embaixo do
+           conteúdo (o JS move os blocos conforme a largura) */
+        .after-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+        .after-content:empty { display: none; }
+        .side-actions { margin: 0; }
+        .progress-io-note { margin: 0; }
+        .side-block { margin-bottom: 0; }
+        .score { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .stat + .stat { border-left: 1px solid var(--line); }
+        .stat:nth-child(3) { border-left: 1px solid var(--line); }
+        .stat:nth-child(n+3) { border-top: 0; }
+        .module-tabs { top: 0; }
+        section[id], .lesson h3[id], .module-head, #referencia { scroll-margin-top: 68px; }
+      }
+
+      /* ----- celular ----- */
+      @media (max-width: 767px) {
+        .shell { padding: 0 12px calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .topbar { flex-wrap: wrap; gap: 10px; padding: 14px 0 12px; }
+        .brand { flex: 1 1 100%; gap: 10px; }
+        .brand-mark { width: 38px; height: 38px; }
+        .brand h1 { font-size: 1.3rem; white-space: normal; }
+        .brand .subtitle { font-size: 0.85rem; }
+        .topbar-actions { flex: 1 1 100%; margin-left: 0; justify-content: space-between; gap: 8px; }
+        .score-summary { padding: 8px 12px; font-size: 0.88rem; }
+        .score-summary .hide-sm { display: none; }
+        .theme-btn { padding: 8px 14px; }
+        .theme-btn span { display: inline; }
+
+        /* temas em grade de 2: ícone, nome, estado e progresso */
+        .path-label { font-size: 0.82rem; }
+        .path { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .module-btn {
+          grid-template-columns: 30px minmax(0, 1fr);
+          grid-template-areas: "icon name" "icon status" "bar bar";
+          column-gap: 9px; row-gap: 1px; padding: 10px 12px;
+          min-height: 68px; border-radius: 14px;
+        }
+        .module-btn .mod-icon { width: 28px; height: 28px; border-radius: 8px; }
+        .module-btn .mod-icon svg { width: 16px; height: 16px; }
+        .module-btn .name {
+          font-size: 0.95rem; line-height: 1.2;
+          overflow-wrap: normal; word-break: normal; hyphens: none;
+        }
+        .module-btn .sub { display: none; }
+        .module-btn .mod-status { font-size: 0.74rem; margin-top: 1px; }
+        .module-btn .progress { margin-top: 7px; }
+
+        .intro { font-size: 0.95rem; line-height: 1.55; margin: 2px 0 12px; }
+        .module-head h2 { font-size: 1.42rem; }
+        .module-kicker { font-size: 0.84rem; }
+        .module-goal { font-size: 0.95rem; line-height: 1.5; }
+        .module-tabs { flex-wrap: nowrap; gap: 6px; padding: 8px 0; margin-bottom: 12px; }
+        .tab-btn { flex: 1 1 0; min-height: 46px; padding: 9px 6px; font-size: 0.92rem; }
+        .module-tabs .go-questions { display: none; }
+
+        .card { padding: 16px 14px; border-radius: 16px; margin-bottom: 16px; }
+        .lesson { line-height: 1.6; }
+        .lesson h3 { font-size: 1.1rem; margin: 16px 0 6px; }
+        .lesson h4 { font-size: 1rem; }
+        .formula, .example, .pitfalls { padding: 12px 13px; border-radius: 12px; }
+        .steps li { padding-left: 34px; }
+        .steps li::before { width: 24px; height: 24px; font-size: 0.82rem; }
+        .theory-index { padding: 8px 14px; border-radius: 14px; }
+        .theory-index a { font-size: 0.92rem; }
+        .visual-entry { padding: 14px; border-radius: 16px; }
+        .visual-entry .btn-primary { flex: 1 1 100%; min-height: 52px; }
+        .btn-secondary { min-height: 50px; font-size: 0.95rem; }
+
+        /* questões: valor grande, alternativas tocáveis */
+        .ip-display { padding: 16px 10px 13px; }
+        .ip-addr { font-size: clamp(1.3rem, 7vw, 2rem); }
+        .scenario { font-size: 0.95rem; }
+        .question { font-size: 1.12rem; }
+        .choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+        .choices.wide { grid-template-columns: minmax(0, 1fr); }
+        .choice-btn { min-height: 52px; padding: 12px 10px; font-size: 0.98rem; }
+        .answer-input { min-height: 56px; }
+        .actions { flex-wrap: wrap; }
+        .btn-primary { flex: 1 1 auto; min-height: 54px; }
+        .btn-ghost { min-height: 54px; }
+        .segmented button { font-size: 0.92rem; padding: 8px 8px; }
+        .feedback { padding: 14px; }
+        .tier-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .tier-box { display: block; text-align: center; padding: 10px 6px; }
+        .tier-box .tier-name { font-size: 0.8rem; }
+        .tier-box .tier-score { margin: 2px 0 0; font-size: 1.05rem; }
+        .tier-box .tier-detail { font-size: 0.74rem; }
+        .gabarito .gab-text { flex-basis: 170px; }
+        .module-nav button { flex: 1 1 140px; min-height: 52px; }
+
+        /* diagramas na largura toda */
+        .figure { padding: 14px; border-radius: 14px; }
+        .figure.pilot-dark, .figure.topo-pilot { padding: 14px; border-radius: 16px; }
+        .figure .fig-note { font-size: 0.9rem; }
+        .bit-lab { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+        .bit-toggle { min-height: 54px; padding: 6px 0; }
+        .bit-toggle .bv { font-size: 1.05rem; }
+        .bit-toggle .bw { font-size: 0.72rem; }
+        .pilot-dark .bit-toggle { min-height: 56px; }
+        .pe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .prefix-explorer .pe-value, .pilot-dark .pe-value { font-size: 1.65rem; }
+        .type-grid, .mind-branches, .summary-grid, .flow-branches { grid-template-columns: minmax(0, 1fr); }
+        .pilot-mind, .pilot-summary { padding: 14px; border-radius: 16px; }
+        .mm-branch { padding: 0 13px 12px; }
+        .mm-branch .mm-item { white-space: normal; font-size: 0.8rem; letter-spacing: 0; padding: 2px 9px; }
+        .mm-item .mm-item-full { display: inline; }
+        .mm-item .mm-item-short { display: none; }
+        .alloc-seg { font-size: 0.72rem; min-height: 36px; }
+        .pilot-dark .alloc-seg { font-size: 0.68rem; min-height: 36px; letter-spacing: -0.01em; }
+        .hextet-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+        .hextet { font-size: 0.78rem; padding: 7px 0; }
+        .bin-bits { font-size: 1rem; letter-spacing: 0.1em; }
+        .pilot-ip { font-size: clamp(1.05rem, 5vw, 1.35rem); padding: 12px 8px; }
+        .pilot-ip.long { font-size: clamp(0.9rem, 4.2vw, 1.15rem); }
+        .flash-card { min-height: 200px; padding: 16px; }
+        .pilot-flash .flash-card { min-height: 220px; padding: 18px; }
+        .pilot-flash .flash-text { font-size: 1.14rem; }
+        .pilot-flash .flash-mark { font-size: 0.9rem; padding: 10px 4px; }
+        .lab-step, .case-item { padding: 13px 14px; }
+        .si-calc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .si-step .si-value { font-size: 1rem; }
+        .si-row { flex-direction: row; gap: 12px; }
+        .si-row dd { text-align: right; }
+        .si-row .si-op { display: inline; }
+        .si-row dd code { font-size: 0.96rem; }
+        .subnet-info .alloc-seg { font-size: 0.68rem; }
+        .sn-ex { padding: 14px; }
+        .sn-index a { font-size: 0.88rem; padding: 8px 12px; }
+
+        /* matriz CIDR: seletores e leitura primeiro, tabela rolando
+           só por dentro com cabeçalhos fixos e células de 44px */
+        .mx-controls { gap: 8px; }
+        .mx-btn { flex: 1 1 140px; min-height: 48px; }
+        .mx-selectors label { flex: 1 1 130px; }
+        .mx-arrow { display: block; }
+        .mx-readout .mx-title { font-size: 1.15rem; }
+        .mx-lock { flex: none; margin-left: auto; }
+        .mx-scroll { padding: 6px; }
+        table.mx-table { min-width: 830px; }
+        .mx-table th, .mx-table td { width: 44px; height: 46px; font-size: 0.82rem; }
+        .mx-head-hit, .mx-hit { min-height: 46px; }
+        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.72rem; }
+        .cidr-matrix .pilot-tag { font-size: 0.72rem; letter-spacing: 0.06em; }
+
+        /* placar, progresso e ações depois do conteúdo */
+        .score { border-radius: 16px; }
+        .stat { padding: 11px 2px 9px; }
+        .stat .value { font-size: 1.3rem; }
+        .stat .label { font-size: 0.68rem; letter-spacing: 0.02em; }
+        .overall { padding: 14px 16px; border-radius: 16px; }
+        .overall-head .overall-label { font-size: 0.95rem; }
+        .overall-head .overall-count { font-size: 1rem; }
+        .overall .overall-note { font-size: 0.88rem; }
+        .pattern-panel { padding: 14px 16px; border-radius: 16px; }
+        .pattern-title { font-size: 0.95rem; }
+        .pattern-note { font-size: 0.88rem; }
+        .pattern-row-name { font-size: 0.9rem; }
+        .side-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .side-actions .link-btn {
+          min-height: 50px; padding: 10px 8px; text-align: center; font-size: 0.9rem;
+          background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .progress-io-note { font-size: 0.86rem; }
+        .ref { padding: 16px 14px; border-radius: 16px; margin-bottom: 0; }
+        .ref h2 { font-size: 1.12rem; }
+        .ref .ref-note { font-size: 0.92rem; }
+        .ref .method { font-size: 0.92rem; }
+        caption { font-size: 0.88rem; padding: 8px 10px; }
+        table { font-size: 0.92rem; }
+        th, td { padding: 0.6em 0.5em; }
+
+        /* aula visual, confirmação e topologia em tela cheia */
+        .aula-head { padding: 12px 14px 8px; }
+        .aula-body { padding: 18px 16px 24px; }
+        .aula-slide h2 { font-size: clamp(1.45rem, 6vw, 2rem); }
+        .aula-slide p, .aula-slide ul { font-size: 1.02rem; }
+        .aula-dots { display: none; }
+        .aula-foot { gap: 8px; padding-left: 14px; padding-right: 14px; }
+        .aula-foot .btn-ghost { flex: none; padding: 12px 14px; }
+        .modal-backdrop { align-items: flex-end; padding: 0; }
+        .modal {
+          max-width: none; border-radius: 20px 20px 0 0;
+          padding: 22px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+        .modal-actions { flex-direction: column-reverse; }
+        .modal-actions button { width: 100%; min-height: 52px; }
+        .topo-lb-bar { flex-wrap: wrap; }
+        .topo-lb-title { flex: 1 1 100%; }
+        #topo-lb-close { margin-left: auto; }
+      }
+      @media (max-width: 359px) {
+        .stat .label { font-size: 0.62rem; }
+        .module-btn .name { font-size: 0.9rem; }
+        .hextet { font-size: 0.72rem; }
+      }
+      /* celular grande / paisagem curta: grade de 3 e diagramas em 2 */
+      @media (min-width: 560px) and (max-width: 767px) {
+        .shell { padding-left: 16px; padding-right: 16px; }
+        .path { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .module-btn .sub { display: block; grid-area: sub; font-size: 0.78rem; margin: 0; }
+        .module-btn {
+          grid-template-areas: "icon name" "icon status" "sub sub" "bar bar";
+        }
+        .type-grid, .mind-branches, .summary-grid, .flow-branches {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-height: 540px) {
+        .aula-dots { display: none; }
+        .aula-body { padding-top: 12px; }
+      }
+
+      /* ----- tablet ----- */
+      @media (min-width: 768px) and (max-width: 1023px) {
+        .shell { max-width: 880px; padding: 0 24px 56px; }
+        .topbar { padding: 18px 2px 14px; }
+        .brand h1 { font-size: 1.4rem; }
+        .path-label { font-size: 0.84rem; }
+        .path { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .module-btn { padding: 12px 14px; }
+        .module-btn .name { font-size: 0.95rem; overflow-wrap: normal; word-break: normal; }
+        .module-btn .mod-status { font-size: 0.72rem; }
+        .intro { font-size: 1rem; }
+        .module-head h2 { font-size: 1.65rem; }
+        .card { padding: 22px; }
+        .lesson { line-height: 1.6; }
+        .figure { padding: 16px; }
+        .stat { padding: 12px 4px 10px; }
+        .stat .value { font-size: 1.4rem; }
+        .stat .label { font-size: 0.74rem; }
+        .overall, .pattern-panel { padding: 16px 18px; }
+        .side-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .side-actions .link-btn {
+          min-height: 50px; padding: 10px 8px; text-align: center; font-size: 0.9rem;
+          background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .ref { padding: 18px; margin-bottom: 0; }
+        table.mx-table { min-width: 760px; }
+        .mx-table th, .mx-table td { width: 40px; height: 44px; font-size: 0.78rem; }
+        .mx-head-hit, .mx-hit { min-height: 44px; }
+        .aula-body { padding: 24px 22px 28px; }
+      }
+
+      /* ----- computador ----- */
+      @media (min-width: 1024px) {
+        .shell { max-width: 1360px; padding: 0 28px 64px; }
+        .topbar { padding: 20px 2px 16px; }
+        .brand-mark { width: 44px; height: 44px; }
+        .brand h1 { font-size: 1.45rem; }
+        .brand .subtitle { font-size: 0.95rem; }
+        .layout { grid-template-columns: 304px minmax(0, 1fr); gap: 28px; }
+        .sidebar { top: 20px; max-height: calc(100vh - 40px); }
+        .content { max-width: 920px; }
+        .intro { font-size: 1.02rem; max-width: 46em; }
+        .module-head h2 { font-size: 1.85rem; }
+        .module-tabs { padding: 10px 0; }
+        .card { padding: 24px; }
+        .lesson { font-size: 1.02rem; line-height: 1.62; }
+        .lesson h3 { font-size: 1.18rem; }
+        .figure { padding: 18px; }
+        .choices { gap: 10px; }
+        .aula-head, .aula-body, .aula-foot { max-width: 920px; }
+        table.mx-table { min-width: 760px; }
+        .mx-table th, .mx-table td { width: 40px; height: 44px; font-size: 0.78rem; letter-spacing: 0; }
+        .mx-head-hit, .mx-hit { min-height: 44px; }
+      }
+      /* PC largo: a matriz inteira cabe na coluna, sem rolar por dentro */
+      @media (min-width: 1280px) {
+        table.mx-table { min-width: 0; width: 100%; }
+        .mx-table th, .mx-table td { width: auto; height: 44px; font-size: 0.84rem; }
+      }
+      @media (min-width: 1600px) {
+        .shell { max-width: 1440px; }
+        .layout { grid-template-columns: 320px minmax(0, 1fr); }
+        .content { max-width: 960px; }
+        .mx-table th, .mx-table td { height: 46px; font-size: 0.9rem; }
+      }
+      @media (min-width: 1024px) {
+        .after-content { display: none; }
+      }
+
+      /* matriz ampliada em tela cheia (como as topologias): o cartão
+         inteiro se move para cá — seletores, leitura e tabela seguem
+         funcionando — e o zoom escala a tabela sem tocar na lógica */
+      .mx-zoom-btn {
+        display: flex; width: 100%; min-height: 48px; align-items: center;
+        justify-content: center; gap: 8px; margin: 10px 0 2px;
+        border: 1px solid var(--p-line); background: rgba(63, 193, 240, 0.12);
+        color: var(--p-cyan); border-radius: 12px; font: inherit;
+        font-weight: 700; font-size: 0.94rem; cursor: pointer; padding: 11px 14px;
+      }
+      .mx-zoom-btn svg { flex: none; width: 18px; height: 18px; }
+      .mx-zoom-btn:hover { border-color: var(--p-cyan); }
+      .mx-zoom-btn:focus-visible, .mx-lb-btn:focus-visible {
+        outline: 3px solid var(--p-amber); outline-offset: 2px;
+      }
+      .mx-lightbox {
+        position: fixed; inset: 0; z-index: 90; background: var(--p-bg);
+        color: var(--p-ink); display: flex; flex-direction: column;
+        max-width: 100vw; --mx-zoom: 1;
+      }
+      .mx-lb-bar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px;
+        max-width: 1240px; width: 100%; margin: 0 auto;
+      }
+      .mx-lb-title {
+        flex: 1 1 auto; min-width: 0; margin: 0; font-weight: 700;
+        font-size: 1rem; line-height: 1.3;
+      }
+      .mx-lb-btn {
+        flex: none; min-height: 44px; min-width: 44px; border-radius: 999px;
+        border: 1px solid var(--p-line); background: var(--p-panel);
+        color: var(--p-ink); font: inherit; font-weight: 700;
+        padding: 9px 14px; cursor: pointer;
+      }
+      .mx-lb-btn.mx-lb-step { padding: 9px 0; font-size: 1.25rem; line-height: 1; }
+      .mx-lb-btn:disabled { opacity: 0.4; cursor: default; }
+      .mx-lb-level {
+        flex: none; min-width: 54px; text-align: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.88rem; font-weight: 600; color: var(--p-muted);
+      }
+      .mx-lb-stage {
+        flex: 1 1 auto; min-height: 0; overflow: auto;
+        overscroll-behavior: contain; padding: 4px 12px 12px;
+      }
+      .mx-lb-slot { max-width: 1180px; margin: 0 auto; }
+      .mx-lb-slot .cidr-matrix { margin: 0; }
+      .mx-lightbox .mx-zoom-btn { display: none; }
+      .mx-lightbox table.mx-table {
+        width: max(100%, calc(830px * var(--mx-zoom)));
+        min-width: max(100%, calc(830px * var(--mx-zoom)));
+      }
+      .mx-lightbox .mx-table th, .mx-lightbox .mx-table td {
+        width: auto; height: calc(46px * var(--mx-zoom));
+        font-size: calc(0.84rem * var(--mx-zoom));
+      }
+      .mx-lightbox .mx-head-hit, .mx-lightbox .mx-hit {
+        min-height: calc(46px * var(--mx-zoom));
+      }
+      .mx-lb-hint {
+        margin: 0; text-align: center; font-size: 0.86rem; color: var(--p-muted);
+        padding: 9px 14px calc(9px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (max-width: 767px) {
+        .mx-lb-title { flex: 1 1 100%; }
+        #mx-lb-close { margin-left: auto; }
+        .mx-lb-stage { padding: 4px 8px 10px; }
+      }
+      @media print {
+        .mx-zoom-btn, .mx-lightbox { display: none !important; }
       }
       @media print {
         .pilot-dark, .pilot-mind, .pilot-summary, .pilot-flash .flash-card,
@@ -2040,6 +2633,11 @@
             </section>
           </div>
         </main>
+
+        <!-- no celular/tablet, placar, progresso, padrões e ações são
+             movidos para cá (abaixo do conteúdo); no computador ficam
+             na lateral e este contêiner some -->
+        <div class="after-content" id="after-content"></div>
       </div>
     </div>
 
@@ -2089,6 +2687,24 @@
       </div>
       <p class="topo-lb-hint">Arraste para mover · pinça ou +/− para zoom ·
         toque duas vezes para alternar · vire o celular para ver mais largo</p>
+    </div>
+
+    <div class="mx-lightbox" id="mx-lightbox" role="dialog" aria-modal="true"
+      aria-labelledby="mx-lb-title" hidden>
+      <div class="mx-lb-bar">
+        <p class="mx-lb-title" id="mx-lb-title">Matriz interativa CIDR IPv4 (/32 a /16)</p>
+        <button type="button" class="mx-lb-btn mx-lb-step" id="mx-lb-out"
+          aria-label="Diminuir zoom da matriz">−</button>
+        <span class="mx-lb-level" id="mx-lb-level" aria-live="polite"></span>
+        <button type="button" class="mx-lb-btn mx-lb-step" id="mx-lb-in"
+          aria-label="Aumentar zoom da matriz">+</button>
+        <button type="button" class="mx-lb-btn" id="mx-lb-close">Fechar ✕</button>
+      </div>
+      <div class="mx-lb-stage" id="mx-lb-stage">
+        <div class="mx-lb-slot" id="mx-lb-slot"></div>
+      </div>
+      <p class="mx-lb-hint">Arraste a tabela para o lado · +/− para zoom ·
+        vire o celular para ver mais colunas · seletores e leitura funcionam aqui dentro</p>
     </div>
     <script>
       (function () {
@@ -2749,8 +3365,9 @@
               <div class="formula">
                 <p><strong>Como estudar este tema:</strong> aqui é <strong>só CIDR</strong> — o
                 sistema de prefixos que define o tamanho e as pontas de um bloco de endereços.
-                Dividir um bloco em sub-redes (FLSM) é o próximo tema, Sub-redes; dar um tamanho
-                diferente para cada demanda (VLSM) é o tema seguinte. Se você terminar este tema
+                Dividir um bloco em sub-redes (FLSM) é o próximo tema, Sub-redes — lá, a matriz
+                interativa mostra quantas sub-redes de cada tamanho cabem em qualquer bloco;
+                dar um tamanho diferente para cada demanda (VLSM) é o tema seguinte. Se você terminar este tema
                 sabendo olhar para <code>192.168.10.130/26</code> e enxergar máscara, bloco, rede,
                 broadcast e faixa de hosts sem calculadora, ele cumpriu o papel.</p>
               </div>
@@ -3416,6 +4033,17 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               renumerar. Se um setor tem 50 equipamentos hoje e está contratando, o /26 (62 hosts)
               aperta em meses; às vezes o /25 é a escolha profissional, mesmo “desperdiçando”
               endereços no papel. Eficiência é importante, mas plano que não cresce vira retrabalho.</p>
+              <p><strong>Juntando os dois lados numa tabela só.</strong> Até aqui, o bloco base
+              era quase sempre um /24. A matriz abaixo generaliza a conta para qualquer bloco:
+              a <strong>linha</strong> é o bloco que você tem, a <strong>coluna</strong> é a
+              sub-rede que você quer, e a célula diz <strong>quantas sub-redes da coluna cabem
+              no bloco da linha</strong> — sempre 2<sup>coluna − linha</sup>, os bits
+              emprestados do Nível 3. Confira nela os exemplos deste nível: quantas sub-redes
+              /28 saem de um /24 (linha /24, coluna /28: 16) e quantos /24 cabem num /22 (4).
+              Toque numa célula para fixar a seleção; a linha e a coluna /24 vêm destacadas em
+              vermelho porque são a referência mais comum, e a coluna /32 mostra o total de IPs
+              de cada bloco — ou os hosts utilizáveis, pelo botão.</p>
+              <div id="sn-fig-matrix"></div>
 
               <span class="sn-level">Nível 5 · Ponte</span>
               <h3 id="sn-vlsm">Ponte para o VLSM: quando tamanhos iguais não servem</h3>
@@ -10060,13 +10688,44 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             els.theoryIndexList.appendChild(li);
           });
         }
-        /* referência rápida sempre na lateral esquerda, como no computador;
-           o índice da teoria também começa aberto em qualquer largura */
-        function placeRef() {
-          if (els.referencia.parentNode !== els.refSlot) {
-            els.refSlot.appendChild(els.referencia);
+        /* adaptação PC × celular: no computador, placar, progresso,
+           padrões, ações e referência vivem na lateral; no celular e
+           no tablet, os temas ficam no topo, o conteúdo vem logo em
+           seguida e esses blocos descem para depois dele (a referência
+           no fim do conteúdo, onde a aba Referência rola até ela).
+           O índice da teoria começa aberto do tablet para cima e
+           recolhido no celular, para a teoria começar logo. */
+        var desktopLayout = window.matchMedia("(min-width: 1024px)");
+        function placeLayout() {
+          var after = document.getElementById("after-content");
+          var sidebar = els.refSlot.parentNode;
+          var blocks = [
+            document.querySelector(".score-card"),
+            document.querySelector(".overall"),
+            els.patternPanel,
+            document.querySelector(".side-actions"),
+            els.progressIoNote
+          ];
+          blocks.forEach(function (block) {
+            if (!block) return;
+            if (desktopLayout.matches) {
+              if (block.parentNode !== sidebar) {
+                sidebar.insertBefore(block, els.refSlot);
+              }
+            } else if (after && block.parentNode !== after) {
+              after.appendChild(block);
+            }
+          });
+          var target = desktopLayout.matches ? els.refSlot : els.refHome;
+          if (els.referencia.parentNode !== target) {
+            target.appendChild(els.referencia);
           }
-          els.theoryIndex.open = true;
+          els.theoryIndex.open = window.innerWidth >= 768;
+        }
+        if (desktopLayout.addEventListener) {
+          desktopLayout.addEventListener("change", placeLayout);
+        } else if (desktopLayout.addListener) {
+          desktopLayout.addListener(placeLayout);
         }
 
         /* ---------- valores sempre inteiros, numa linha só ----------
@@ -11604,6 +12263,412 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             '<code>192.168.1.128/26</code>, na metade livre.</p></div>';
         }
 
+        /* Matriz interativa CIDR IPv4 (/32 a /16), no Nível 4 do tema
+           Sub-redes: linhas = bloco disponível, colunas = sub-rede
+           desejada, célula = quantas sub-redes da coluna cabem no
+           bloco da linha, 2^(coluna − linha). Destaque da linha/coluna
+           /24, coluna /32 alternando total de IPs × hosts utilizáveis
+           (exceções /31 RFC 3021 e /32 host único), seletores rápidos,
+           leitura ao vivo, crosshair, barra proporcional, cartões de
+           detalhe e explicação em 4 pontos. */
+        function cidrMatrixHtml() {
+          var prefixes = [];
+          for (var p = 32; p >= 16; p--) prefixes.push(p);
+          function totalIps(prefix) { return Math.pow(2, 32 - prefix); }
+          function options(selected) {
+            return prefixes.map(function (prefix) {
+              return '<option value="' + prefix + '"' +
+                (prefix === selected ? " selected" : "") + ">/" + prefix +
+                " (" + fmt(totalIps(prefix)) + " IPs)</option>";
+            }).join("");
+          }
+          var head = '<tr><th class="mx-corner" title="Linha = Bloco disponível | Coluna = Sub-rede desejada">L \\ C' +
+            '<span class="mx-sr">: linha é o bloco disponível, coluna é a sub-rede desejada</span></th>' +
+            prefixes.map(function (col) {
+              return '<th scope="col" class="mx-head mx-head-top" data-col="' + col + '">' +
+                '<button type="button" class="mx-head-hit" data-head-col="' + col + '" tabindex="-1" ' +
+                'title="Coluna /' + col + " — Máscara " + dotted(maskOctets(col)) + '" ' +
+                'aria-label="Coluna /' + col + ", máscara " + dotted(maskOctets(col)) +
+                '. Toque para escolher esta sub-rede.">/' + col + "</button></th>";
+            }).join("") + "</tr>";
+          var body = prefixes.map(function (row, rIdx) {
+            var cells = prefixes.map(function (col) {
+              if (col < row) {
+                return '<td class="cell-empty" data-row="' + row + '" data-col="' + col + '" ' +
+                  'title="Inválido: um bloco /' + col + " é maior que /" + row + '">' +
+                  '<span class="mx-sr">não cabe: /' + col + " é maior que /" + row + "</span></td>";
+              }
+              var count = Math.pow(2, col - row);
+              var cls = (col === row ? "cell-diag" : (rIdx % 2 === 0 ? "cell-even" : "cell-odd")) +
+                " cell-valid" + (row === 24 || col === 24 ? " cell-ref24" : "");
+              var label = count === 1
+                ? "Bloco /" + row + ", sub-rede /" + col + ": mesmo tamanho, 1 bloco"
+                : "Bloco /" + row + ", sub-rede /" + col + ": " + fmt(count) + " sub-redes";
+              return '<td class="' + cls + '" data-row="' + row + '" data-col="' + col + '">' +
+                '<button type="button" class="mx-hit" data-cell-row="' + row + '" data-cell-col="' + col + '" ' +
+                'tabindex="' + (row === 22 && col === 24 ? "0" : "-1") + '" aria-pressed="false" ' +
+                'title="/' + row + " contém " + fmt(count) + " bloco(s) /" + col + '" ' +
+                'aria-label="' + label + '. Toque para fixar a seleção.">' +
+                (count >= 1000 ? fmt(count) : String(count)) + "</button></td>";
+            }).join("");
+            return '<tr><th scope="row" class="mx-head mx-head-left" data-row="' + row + '">' +
+              '<button type="button" class="mx-head-hit" data-head-row="' + row + '" tabindex="-1" ' +
+              'title="Linha /' + row + " — Máscara " + dotted(maskOctets(row)) + '" ' +
+              'aria-label="Linha /' + row + ", máscara " + dotted(maskOctets(row)) +
+              '. Toque para escolher este bloco.">/' + row + "</button></th>" + cells + "</tr>";
+          }).join("");
+          return '<div class="figure pilot-dark cidr-matrix">' +
+            '<span class="pilot-tag">Matriz interativa · /32 a /16</span>' +
+            "<h4>Matriz interativa CIDR IPv4 (/32 a /16)</h4>" +
+            '<p class="fig-note">Passe o mouse ou clique em qualquer célula para ver quantas ' +
+            "sub-redes cabem em um bloco maior, a fórmula e as máscaras equivalentes. " +
+            "No teclado, use as setas para andar pela matriz e Enter para fixar a seleção.</p>" +
+            '<div class="mx-controls">' +
+            '<button type="button" class="mx-btn mx-toggle-ref mx-ref-on" aria-pressed="true">Destacar /24: Ativo</button>' +
+            '<button type="button" class="mx-btn mx-toggle-usable" aria-pressed="false">Coluna /32: Total de IPs</button>' +
+            '<button type="button" class="mx-btn mx-reset">Exemplo (/22 ÷ /24)</button></div>' +
+            '<div class="mx-selectors">' +
+            '<label>Bloco (linha)<select class="mx-select mx-select-row">' + options(22) + "</select></label>" +
+            '<span class="mx-arrow" aria-hidden="true">→</span>' +
+            '<label>Sub-rede (coluna)<select class="mx-select mx-select-col">' + options(24) + "</select></label></div>" +
+            '<div class="mx-readout" aria-live="polite">' +
+            '<span class="mx-result-label">Resultado</span>' +
+            '<span class="mx-title">1 bloco /22 = 4 sub-redes /24</span>' +
+            '<div class="mx-chips">' +
+            '<span class="mx-chip">Fórmula:<strong class="mx-formula">2^(24−22) = 2^2 = 4</strong></span>' +
+            '<span class="mx-chip">IPs / sub-rede:<strong class="mx-ips">256</strong></span>' +
+            '<span class="mx-chip">Hosts utilizáveis:<strong class="mx-hosts">254</strong></span>' +
+            "</div></div>" +
+            '<p class="mx-legend">' +
+            '<span class="lg"><span class="lg-sw lg-valid"></span>Subdivisão válida</span>' +
+            '<span class="lg"><span class="lg-sw lg-ref"></span>Referência /24</span>' +
+            '<span class="lg"><span class="lg-sw lg-diag"></span>Mesmo tamanho (1)</span>' +
+            '<span class="lg"><span class="lg-sw lg-sel"></span>Selecionada</span>' +
+            '<span class="mx-lock">Seleção fixada: /22 → /24</span></p>' +
+            '<p class="mx-table-note" id="mx-table-note">Linha = bloco disponível · ' +
+            "coluna = sub-rede desejada · célula = quantas sub-redes da coluna cabem " +
+            "no bloco da linha</p>" +
+            '<div class="mx-scroll"><table class="mx-table highlight-24" ' +
+            'aria-label="Matriz de subdivisão CIDR IPv4" aria-describedby="mx-table-note">' +
+            "<thead>" + head + "</thead><tbody>" + body + "</tbody></table></div>" +
+            '<p class="mx-hint">A matriz rola só por dentro do cartão: arraste para o lado ' +
+            "para ver as outras colunas — a linha e a coluna de cabeçalho ficam fixas. " +
+            "Sem arrastar, os seletores Bloco → Sub-rede chegam a qualquer combinação.</p>" +
+            '<h5 class="mx-subhead">Visualização da divisão selecionada</h5>' +
+            '<p class="mx-caption">Um bloco /22 dividido em 4 sub-redes /24</p>' +
+            '<div class="alloc-row mx-bar" role="img" aria-label="Um bloco /22 dividido em 4 sub-redes /24"></div>' +
+            '<div class="pe-grid">' +
+            '<div class="pe-cell"><span class="pe-label">Bloco maior (linha)</span>' +
+            '<span class="pe-data mx-detail-row-prefix">/22</span>' +
+            '<span class="pe-note mx-detail-row-mask">255.255.252.0</span></div>' +
+            '<div class="pe-cell"><span class="pe-label">Sub-rede desejada (coluna)</span>' +
+            '<span class="pe-data mx-detail-col-prefix">/24</span>' +
+            '<span class="pe-note mx-detail-col-mask">255.255.255.0</span></div>' +
+            '<div class="pe-cell"><span class="pe-label">Bits emprestados</span>' +
+            '<span class="pe-data mx-detail-bits">2 bits</span>' +
+            '<span class="pe-note mx-detail-bits-desc">2^2 = 4 sub-redes</span></div>' +
+            '<div class="pe-cell"><span class="pe-label">Wildcard da sub-rede</span>' +
+            '<span class="pe-data mx-detail-wildcard">0.0.0.255</span>' +
+            '<span class="pe-note mx-detail-total">Total no bloco: 1.024 IPs</span></div>' +
+            "</div>" +
+            '<h5 class="mx-subhead">Como entender e usar esta tabela</h5>' +
+            '<div class="si-why">' +
+            '<div class="si-why-box" style="--sc:#2ee6a8"><h6>1. A regra principal</h6>' +
+            "<p>Cada número indica <strong>quantos blocos da coluna cabem dentro do bloco da " +
+            "linha</strong>, usando a fórmula <code>2^(coluna − linha)</code>. " +
+            "Quanto maior o prefixo (ex.: <code>/28</code>), menor é a rede; quanto menor o " +
+            "prefixo (ex.: <code>/20</code>), maior é o bloco.</p>" +
+            '<p class="mx-dyn"></p></div>' +
+            '<div class="si-why-box" style="--sc:#ff8a7a"><h6>2. Por que o /24 está em vermelho?</h6>' +
+            "<p>O <strong>/24</strong> (antiga Classe C, com 256 endereços) é a referência mais " +
+            "comum em IPv4. A <strong>linha vermelha</strong> mostra como fatiar um " +
+            "<code>/24</code> em sub-redes menores (até <code>/32</code>), enquanto a " +
+            "<strong>coluna vermelha</strong> mostra quantos <code>/24</code> existem em um " +
+            "bloco sumarizado maior (de <code>/23</code> a <code>/16</code>), muito usado em " +
+            "BGP e agregação de rotas.</p></div>" +
+            '<div class="si-why-box" style="--sc:#3fc1f0"><h6>3. Coluna /32: IPs totais vs. hosts utilizáveis</h6>' +
+            "<p>A coluna <strong>/32</strong> traz o total de endereços do prefixo, pois cada " +
+            "<code>/32</code> equivale a 1 IP. Para saber quantos <strong>hosts " +
+            "utilizáveis</strong> existem em redes até <code>/30</code>, subtraia " +
+            "<strong>2</strong> (endereço de rede e broadcast). Use o botão " +
+            "<em>“Coluna /32”</em> no topo para alternar a exibição diretamente na tabela.</p>" +
+            "<p>Exceções: <code>/31</code> tem 2 IPs utilizáveis em links ponto a ponto " +
+            "(RFC 3021), e <code>/32</code> representa um único endereço de host.</p></div>" +
+            '<div class="si-why-box" style="--sc:#b18cff"><h6>4. Diagonal cinza e parte superior vazia</h6>' +
+            "<p>Na diagonal principal o valor é sempre <strong>1</strong> porque a linha e a " +
+            "coluna têm exatamente o mesmo tamanho. A área cinza superior direita fica vazia " +
+            "porque <strong>não é possível encaixar um bloco maior dentro de um menor</strong> " +
+            "(por exemplo, não cabe um <code>/22</code> dentro de um <code>/24</code>).</p></div>" +
+            "</div></div>";
+        }
+        function wireCidrMatrix(root) {
+          root.querySelectorAll(".cidr-matrix").forEach(function (box) {
+            if (box.getAttribute("data-mx-wired")) return;
+            box.setAttribute("data-mx-wired", "1");
+            var state = {
+              selectedRow: 22, selectedCol: 24,
+              hoverRow: null, hoverCol: null,
+              highlight24: true, showUsableIn32: false
+            };
+            var table = box.querySelector(".mx-table");
+            var scroller = box.querySelector(".mx-scroll");
+            var selRow = box.querySelector(".mx-select-row");
+            var selCol = box.querySelector(".mx-select-col");
+            var btnRef = box.querySelector(".mx-toggle-ref");
+            var btnUsable = box.querySelector(".mx-toggle-usable");
+            function totalIps(prefix) { return Math.pow(2, 32 - prefix); }
+            function usableHosts(prefix) {
+              if (prefix === 32) return 1;
+              if (prefix === 31) return 2;
+              return Math.max(0, totalIps(prefix) - 2);
+            }
+            function wildcardStr(prefix) {
+              return dotted(intToOctets((~ipToInt(maskOctets(prefix))) >>> 0));
+            }
+            function syncSelectors() {
+              selRow.value = String(state.selectedRow);
+              selCol.value = String(state.selectedCol);
+            }
+            function cellButton(row, col) {
+              return box.querySelector('[data-cell-row="' + row + '"][data-cell-col="' + col + '"]');
+            }
+            function setRoving(row, col) {
+              box.querySelectorAll(".mx-hit").forEach(function (btn) {
+                btn.tabIndex = (Number(btn.getAttribute("data-cell-row")) === row &&
+                  Number(btn.getAttribute("data-cell-col")) === col) ? 0 : -1;
+              });
+            }
+            function scrollSelectedIntoView() {
+              var btn = cellButton(state.selectedRow, state.selectedCol);
+              if (!btn || scroller.scrollWidth <= scroller.clientWidth) return;
+              var cellRect = btn.parentNode.getBoundingClientRect();
+              var boxRect = scroller.getBoundingClientRect();
+              var target = scroller.scrollLeft + (cellRect.left - boxRect.left) -
+                (boxRect.width - cellRect.width) / 2;
+              scroller.scrollLeft = Math.max(0, target);
+            }
+            function updateTableCellTexts() {
+              box.querySelectorAll("td.cell-valid").forEach(function (td) {
+                var row = Number(td.getAttribute("data-row"));
+                var col = Number(td.getAttribute("data-col"));
+                var btn = td.querySelector(".mx-hit");
+                if (col === 32 && state.showUsableIn32) {
+                  btn.textContent = fmt(usableHosts(row));
+                  btn.title = "Hosts utilizáveis em /" + row + " (" +
+                    (row === 31 ? "RFC 3021" : row === 32 ? "host único" : "total − 2") + ")";
+                  btn.setAttribute("aria-label", "Bloco /" + row + ", coluna /32: " +
+                    fmt(usableHosts(row)) + " hosts utilizáveis" +
+                    (row === 31 ? " (RFC 3021)" : row === 32 ? " (host único)" : "") +
+                    ". Toque para fixar a seleção.");
+                } else {
+                  var val = Math.pow(2, col - row);
+                  btn.textContent = val >= 1000 ? fmt(val) : String(val);
+                  btn.title = "/" + row + " contém " + fmt(val) + " bloco(s) /" + col;
+                  btn.setAttribute("aria-label", (val === 1
+                    ? "Bloco /" + row + ", sub-rede /" + col + ": mesmo tamanho, 1 bloco"
+                    : "Bloco /" + row + ", sub-rede /" + col + ": " + fmt(val) + " sub-redes") +
+                    ". Toque para fixar a seleção.");
+                }
+              });
+            }
+            function updateReadout(row, col) {
+              var diff = col - row;
+              var count = Math.pow(2, diff);
+              var labelSub = count === 1 ? "bloco" : "sub-redes";
+              box.querySelector(".mx-title").textContent =
+                "1 bloco /" + row + " = " + fmt(count) + " " + labelSub + " /" + col;
+              box.querySelector(".mx-formula").textContent =
+                "2^(" + col + "−" + row + ") = 2^" + diff + " = " + fmt(count);
+              box.querySelector(".mx-ips").textContent = fmt(totalIps(col));
+              box.querySelector(".mx-hosts").textContent =
+                col === 31 ? "2 (RFC 3021)" : fmt(usableHosts(col));
+              box.querySelector(".mx-lock").textContent = state.hoverRow !== null
+                ? "Visualizando: /" + row + " → /" + col
+                : "Seleção fixada: /" + state.selectedRow + " → /" + state.selectedCol;
+              box.querySelector(".mx-detail-row-prefix").textContent = "/" + row;
+              box.querySelector(".mx-detail-row-mask").textContent = dotted(maskOctets(row));
+              box.querySelector(".mx-detail-col-prefix").textContent = "/" + col;
+              box.querySelector(".mx-detail-col-mask").textContent = dotted(maskOctets(col));
+              box.querySelector(".mx-detail-bits").textContent =
+                diff === 1 ? "1 bit" : diff + " bits";
+              box.querySelector(".mx-detail-bits-desc").textContent =
+                "2^" + diff + " = " + fmt(count) + " " + labelSub;
+              box.querySelector(".mx-detail-wildcard").textContent = wildcardStr(col);
+              box.querySelector(".mx-detail-total").textContent =
+                "Total no bloco: " + fmt(totalIps(row)) + " IPs";
+              var dynEx = box.querySelector(".mx-dyn");
+              if (diff === 0) {
+                dynEx.innerHTML = "<strong>No seu exemplo (/" + row + " → /" + col +
+                  "):</strong> como linha e coluna são iguais, a diferença de bits é 0 " +
+                  "(<code>2^0 = 1</code>).";
+              } else {
+                dynEx.innerHTML = "<strong>No seu exemplo (/" + row + " → /" + col +
+                  "):</strong> subtraindo " + col + " − " + row + " = <strong>" + diff +
+                  " bits</strong>. Logo, <code>2^" + diff + " = " + fmt(count) +
+                  "</code> sub-redes <code>/" + col + "</code> cabem dentro de um <code>/" +
+                  row + "</code>.";
+              }
+            }
+            function updateVisualBar(row, col) {
+              var bar = box.querySelector(".mx-bar");
+              var caption = box.querySelector(".mx-caption");
+              var count = Math.pow(2, col - row);
+              var text = count === 1
+                ? "Um bloco /" + row + " inteiro (sem subdivisão)"
+                : "Um bloco /" + row + " dividido em " + fmt(count) + " sub-redes /" + col +
+                  " (" + fmt(totalIps(col)) + " IPs cada)";
+              caption.textContent = text;
+              bar.setAttribute("aria-label", text);
+              var maxVisible = 16;
+              var toRender = Math.min(count, maxVisible);
+              var html = "";
+              for (var i = 0; i < toRender; i++) {
+                var label = count <= 8 ? "#" + (i + 1) + " /" + col
+                  : count <= 16 ? String(i + 1) : "";
+                html += '<span class="alloc-seg ' + (i % 2 === 0 ? "seg-a" : "seg-b") +
+                  '" style="flex:1 1 0" title="Sub-rede #' + (i + 1) + " — /" + col +
+                  " (" + fmt(totalIps(col)) + ' IPs)">' + label + "</span>";
+              }
+              if (count > maxVisible) {
+                html += '<span class="alloc-seg seg-dim" style="flex:none;padding:0 12px">+ ' +
+                  fmt(count - maxVisible) + " restantes</span>";
+              }
+              bar.innerHTML = html;
+            }
+            function updateHighlightsAndReadout() {
+              var activeRow = state.hoverRow !== null ? state.hoverRow : state.selectedRow;
+              var activeCol = state.hoverCol !== null ? state.hoverCol : state.selectedCol;
+              box.querySelectorAll("th[data-row]").forEach(function (th) {
+                th.classList.toggle("header-active",
+                  Number(th.getAttribute("data-row")) === activeRow);
+              });
+              box.querySelectorAll("th[data-col]").forEach(function (th) {
+                th.classList.toggle("header-active",
+                  Number(th.getAttribute("data-col")) === activeCol);
+              });
+              box.querySelectorAll("tbody td").forEach(function (td) {
+                var r = Number(td.getAttribute("data-row"));
+                var c = Number(td.getAttribute("data-col"));
+                var isSelected = r === state.selectedRow && c === state.selectedCol;
+                var isHover = state.hoverRow === r && state.hoverCol === c && !isSelected;
+                var inCross = (r === activeRow && c <= activeCol && c >= r) ||
+                  (c === activeCol && r <= activeRow && c >= r);
+                td.classList.toggle("cell-selected", isSelected);
+                td.classList.toggle("cell-hover", isHover);
+                td.classList.toggle("cell-crosshair", inCross && !isSelected && !isHover);
+                var btn = td.querySelector(".mx-hit");
+                if (btn) btn.setAttribute("aria-pressed", String(isSelected));
+              });
+              updateReadout(activeRow, activeCol);
+              updateVisualBar(activeRow, activeCol);
+            }
+            function renderAll() {
+              table.classList.toggle("highlight-24", state.highlight24);
+              btnRef.textContent = "Destacar /24: " + (state.highlight24 ? "Ativo" : "Desativado");
+              btnRef.classList.toggle("mx-ref-on", state.highlight24);
+              btnRef.setAttribute("aria-pressed", String(state.highlight24));
+              btnUsable.textContent = "Coluna /32: " +
+                (state.showUsableIn32 ? "Hosts utilizáveis" : "Total de IPs");
+              btnUsable.classList.toggle("mx-usable-on", state.showUsableIn32);
+              btnUsable.setAttribute("aria-pressed", String(state.showUsableIn32));
+              updateTableCellTexts();
+              updateHighlightsAndReadout();
+            }
+            function fixSelection(row, col) {
+              state.selectedRow = row;
+              state.selectedCol = col;
+              syncSelectors();
+              setRoving(row, col);
+              renderAll();
+              scrollSelectedIntoView();
+            }
+            btnRef.addEventListener("click", function () {
+              state.highlight24 = !state.highlight24;
+              renderAll();
+            });
+            btnUsable.addEventListener("click", function () {
+              state.showUsableIn32 = !state.showUsableIn32;
+              renderAll();
+            });
+            box.querySelector(".mx-reset").addEventListener("click", function () {
+              fixSelection(22, 24);
+            });
+            selRow.addEventListener("change", function () {
+              var r = Number(selRow.value);
+              state.selectedRow = r;
+              if (state.selectedCol < r) state.selectedCol = r;
+              fixSelection(state.selectedRow, state.selectedCol);
+            });
+            selCol.addEventListener("change", function () {
+              var c = Number(selCol.value);
+              state.selectedCol = c;
+              if (state.selectedRow > c) state.selectedRow = c;
+              fixSelection(state.selectedRow, state.selectedCol);
+            });
+            box.querySelectorAll("[data-head-row]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var row = Number(btn.getAttribute("data-head-row"));
+                fixSelection(row, Math.max(state.selectedCol, row));
+              });
+            });
+            box.querySelectorAll("[data-head-col]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var col = Number(btn.getAttribute("data-head-col"));
+                fixSelection(Math.min(state.selectedRow, col), col);
+              });
+            });
+            box.querySelectorAll(".mx-hit").forEach(function (btn) {
+              var row = Number(btn.getAttribute("data-cell-row"));
+              var col = Number(btn.getAttribute("data-cell-col"));
+              btn.addEventListener("mouseenter", function () {
+                state.hoverRow = row;
+                state.hoverCol = col;
+                updateHighlightsAndReadout();
+              });
+              btn.addEventListener("mouseleave", function () {
+                state.hoverRow = null;
+                state.hoverCol = null;
+                updateHighlightsAndReadout();
+              });
+              btn.addEventListener("focus", function () {
+                state.hoverRow = row;
+                state.hoverCol = col;
+                setRoving(row, col);
+                updateHighlightsAndReadout();
+              });
+              btn.addEventListener("blur", function () {
+                if (state.hoverRow === row && state.hoverCol === col) {
+                  state.hoverRow = null;
+                  state.hoverCol = null;
+                  updateHighlightsAndReadout();
+                }
+              });
+              btn.addEventListener("click", function () { fixSelection(row, col); });
+              btn.addEventListener("keydown", function (event) {
+                var nextRow = row, nextCol = col;
+                if (event.key === "ArrowRight") nextCol = col - 1;
+                else if (event.key === "ArrowLeft") nextCol = col + 1;
+                else if (event.key === "ArrowDown") nextRow = row - 1;
+                else if (event.key === "ArrowUp") nextRow = row + 1;
+                else return;
+                event.preventDefault();
+                nextRow = Math.max(16, Math.min(32, nextRow));
+                nextCol = Math.max(16, Math.min(32, nextCol));
+                if (nextCol < nextRow) {
+                  if (event.key === "ArrowUp") nextCol = nextRow;
+                  else return;
+                }
+                var target = cellButton(nextRow, nextCol);
+                if (target) target.focus();
+              });
+            });
+            renderAll();
+            if (window.requestAnimationFrame) {
+              window.requestAnimationFrame(scrollSelectedIntoView);
+            }
+          });
+        }
+
         /* tema VLSM — VLSM */
         function vlsmCompareHtml() {
           return '<div class="figure pilot-dark"><span class="pilot-tag">VLSM · iguais × variável</span>' +
@@ -12127,6 +13192,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           wirePrefixExplorer(root);
           wireBorrowBits(root);
           wireSubnetFinder(root);
+          wireCidrMatrix(root);
           wireVlsmAllocator(root);
           wireCommonPrefix(root);
           wireHexLab(root);
@@ -13863,6 +14929,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           var lessonFigs = [
             ["sn-fig-borrow", borrowBitsHtml],
             ["sn-fig-demand", demandBarsHtml],
+            ["sn-fig-matrix", cidrMatrixHtml],
             ["sn-fig-topo", cidrTopoHtml],
             ["sn-fig-overlap", overlapHtml]
           ];
@@ -15508,10 +16575,113 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             .observe(document.body, { childList: true, subtree: true });
         }
 
+        /* matriz CIDR ampliada em tela cheia, como as topologias: o
+           cartão inteiro se move para o palco (seletores, leitura,
+           tabela e explicação seguem funcionando, sem tocar na lógica
+           nem nos textos) e volta ao lugar ao fechar. O zoom só
+           escala a tabela pela variável --mx-zoom. */
+        var mxLb = {
+          box: document.getElementById("mx-lightbox"),
+          stage: document.getElementById("mx-lb-stage"),
+          slot: document.getElementById("mx-lb-slot"),
+          level: document.getElementById("mx-lb-level"),
+          btnIn: document.getElementById("mx-lb-in"),
+          btnOut: document.getElementById("mx-lb-out"),
+          btnClose: document.getElementById("mx-lb-close"),
+          zoom: 1, figure: null, placeholder: null,
+          returnFocus: null, prevOverflow: ""
+        };
+        function mxLbApply() {
+          mxLb.box.style.setProperty("--mx-zoom", String(mxLb.zoom));
+          mxLb.level.textContent = Math.round(mxLb.zoom * 100) + "%";
+          mxLb.btnOut.disabled = mxLb.zoom <= 0.76;
+          mxLb.btnIn.disabled = mxLb.zoom >= 1.99;
+        }
+        function openMxZoom(figure) {
+          if (!figure || mxLb.figure) return;
+          mxLb.figure = figure;
+          mxLb.placeholder = document.createComment("matriz ampliada");
+          figure.parentNode.insertBefore(mxLb.placeholder, figure);
+          mxLb.slot.appendChild(figure);
+          mxLb.returnFocus = figure.querySelector(".mx-zoom-btn") ||
+            document.activeElement;
+          mxLb.prevOverflow = document.body.style.overflow;
+          mxLb.box.hidden = false;
+          document.body.style.overflow = "hidden";
+          mxLb.zoom = 1;
+          mxLbApply();
+          mxLb.stage.scrollTop = 0;
+          mxLb.btnClose.focus();
+        }
+        function closeMxZoom() {
+          if (!mxLb.figure) return;
+          if (mxLb.placeholder && mxLb.placeholder.parentNode) {
+            mxLb.placeholder.parentNode.insertBefore(mxLb.figure, mxLb.placeholder);
+            mxLb.placeholder.parentNode.removeChild(mxLb.placeholder);
+          } else if (mxLb.figure.parentNode) {
+            mxLb.figure.parentNode.removeChild(mxLb.figure);
+          }
+          mxLb.figure = null;
+          mxLb.placeholder = null;
+          mxLb.box.hidden = true;
+          document.body.style.overflow = mxLb.prevOverflow;
+          if (mxLb.returnFocus && mxLb.returnFocus.focus &&
+              document.contains(mxLb.returnFocus)) {
+            mxLb.returnFocus.focus();
+          }
+          mxLb.returnFocus = null;
+          scheduleFit();
+        }
+        mxLb.btnClose.addEventListener("click", closeMxZoom);
+        mxLb.btnIn.addEventListener("click", function () {
+          mxLb.zoom = Math.min(2, mxLb.zoom * 1.25);
+          mxLbApply();
+        });
+        mxLb.btnOut.addEventListener("click", function () {
+          mxLb.zoom = Math.max(0.75, mxLb.zoom / 1.25);
+          mxLbApply();
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && !mxLb.box.hidden) closeMxZoom();
+        });
+        function enhanceMatrix() {
+          document.querySelectorAll(".cidr-matrix:not([data-mx-zoom])")
+            .forEach(function (figure) {
+              var hint = figure.querySelector(".mx-hint");
+              if (!hint) return;
+              figure.setAttribute("data-mx-zoom", "1");
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "mx-zoom-btn";
+              btn.setAttribute("aria-label",
+                "Ampliar matriz interativa CIDR em tela cheia");
+              btn.innerHTML =
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" ' +
+                'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+                'stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>' +
+                "Ampliar matriz em tela cheia";
+              hint.insertAdjacentElement("afterend", btn);
+            });
+        }
+        document.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!target.closest) return;
+          var btn = target.closest(".mx-zoom-btn");
+          if (!btn) return;
+          var figure = btn.closest(".cidr-matrix");
+          if (figure) openMxZoom(figure);
+        });
+        enhanceMatrix();
+        if (window.MutationObserver) {
+          new MutationObserver(enhanceMatrix)
+            .observe(document.body, { childList: true, subtree: true });
+        }
+
         loadState();
         applyThemeUI();
         applyLevelUI(state.level);
-        placeRef();
+        placeLayout();
         renderScore();
         setModule(state.moduleIndex, false);
         fitValues();
