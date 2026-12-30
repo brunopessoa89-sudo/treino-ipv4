@@ -17578,11 +17578,14 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           calcUi.returnFocus = document.activeElement;
           calcUi.box.hidden = false;
           document.body.style.overflow = "hidden";
+          /* botão Voltar do celular fecha a janela (camadas do histórico) */
+          if (typeof openBackLayer === "function") openBackLayer(calcClose);
           calcShow(key, true);
         }
         function calcClose() {
           calcUi.box.hidden = true;
           document.body.style.overflow = "";
+          if (typeof closeBackLayer === "function") closeBackLayer(calcClose);
           if (calcUi.returnFocus) calcUi.returnFocus.focus();
         }
         var CALC_EXAMPLES = {
