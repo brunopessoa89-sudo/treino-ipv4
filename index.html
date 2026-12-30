@@ -2395,6 +2395,7 @@
       .mx-lb-stage {
         flex: 1 1 auto; min-height: 0; overflow: auto;
         overscroll-behavior: contain; padding: 4px 12px 12px;
+        touch-action: pan-x pan-y; /* a pinça amplia a tabela, não a página */
       }
       .mx-lb-slot { max-width: 1180px; margin: 0 auto; }
       .mx-lb-slot .cidr-matrix { margin: 0; }
@@ -2703,7 +2704,7 @@
       <div class="mx-lb-stage" id="mx-lb-stage">
         <div class="mx-lb-slot" id="mx-lb-slot"></div>
       </div>
-      <p class="mx-lb-hint">Arraste a tabela para o lado · +/− para zoom ·
+      <p class="mx-lb-hint">Arraste a tabela para o lado · pinça ou +/− para zoom ·
         vire o celular para ver mais colunas · seletores e leitura funcionam aqui dentro</p>
     </div>
     <script>
@@ -10590,11 +10591,73 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           applyThemeUI();
         });
 
+        /* ---------- botão Voltar (Android e navegador) ----------
+           Cada janela aberta (aula, topologia, matriz, confirmação)
+           ganha uma entrada no histórico: Voltar fecha a de cima e só
+           sai do app quando não há nenhuma. Fechar pela tela ou por Esc
+           devolve a entrada, então não sobra Voltar "vazio". Como
+           history.go() é assíncrono, syncBackLayers só age com o
+           histórico parado e acerta a diferença ao fim de cada volta. */
+        var backLayers = [];
+        var backSettling = false;
+        var backSettledCallback = null;
+        function historyDepth() {
+          return (window.history.state && window.history.state.treinoLayer) || 0;
+        }
+        function syncBackLayers() {
+          if (backSettling) return;
+          try {
+            while (historyDepth() < backLayers.length) {
+              /* "manual" na entrada de baixo: voltar a ela não pode
+                 desfazer a rolagem feita ao fechar a janela */
+              window.history.scrollRestoration = "manual";
+              window.history.pushState({ treinoLayer: historyDepth() + 1 }, "");
+              window.history.scrollRestoration = "auto";
+            }
+            if (historyDepth() > backLayers.length) {
+              backSettling = true;
+              window.history.go(backLayers.length - historyDepth());
+            }
+          } catch (e) { backSettling = false; }
+        }
+        function openBackLayer(close) {
+          backLayers.push(close);
+          syncBackLayers();
+        }
+        function closeBackLayer(close) {
+          var i = backLayers.indexOf(close);
+          if (i === -1) return;
+          backLayers.splice(i, 1);
+          syncBackLayers();
+        }
+        /* recarregar com uma volta pendente cancelaria uma das duas */
+        function whenBackSettled(callback) {
+          if (backSettling) backSettledCallback = callback;
+          else callback();
+        }
+        window.addEventListener("popstate", function () {
+          if (backSettling) {
+            backSettling = false;
+          } else {
+            while (backLayers.length > historyDepth()) backLayers.pop()();
+          }
+          if (historyDepth() === 0) window.history.scrollRestoration = "auto";
+          syncBackLayers();
+          if (!backSettling && backSettledCallback) {
+            var callback = backSettledCallback;
+            backSettledCallback = null;
+            callback();
+          }
+        });
+        /* página recarregada com uma janela aberta: descarta a sobra */
+        window.addEventListener("load", syncBackLayers);
+
         /* confirmação em página para ações que apagam progresso */
         var confirmCallback = null;
         var confirmReturnFocus = null;
         function closeConfirm(returnFocus) {
           els.confirmModal.hidden = true;
+          closeBackLayer(closeConfirm);
           confirmCallback = null;
           if (returnFocus !== false && confirmReturnFocus) confirmReturnFocus.focus();
           confirmReturnFocus = null;
@@ -10606,6 +10669,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           els.confirmText.textContent = text;
           els.confirmOk.textContent = okLabel;
           els.confirmModal.hidden = false;
+          openBackLayer(closeConfirm);
           els.confirmCancel.focus();
         }
         els.confirmCancel.addEventListener("click", function () { closeConfirm(true); });
@@ -15491,11 +15555,13 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           aula.index = 0;
           aula.returnFocus = document.activeElement;
           els.aulaVisual.hidden = false;
+          openBackLayer(closeAula);
           document.body.style.overflow = "hidden";
           renderSlide();
         }
         function closeAula() {
           els.aulaVisual.hidden = true;
+          closeBackLayer(closeAula);
           document.body.style.overflow = "";
           if (aula.returnFocus && aula.returnFocus.focus) aula.returnFocus.focus();
         }
@@ -16330,7 +16396,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     "Não foi possível salvar o progresso importado neste navegador.";
                   return;
                 }
-                window.location.reload();
+                whenBackSettled(function () { window.location.reload(); });
               });
           }).catch(function () {
             els.progressIoNote.textContent =
@@ -16441,6 +16507,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             document.activeElement;
           topoLb.prevOverflow = document.body.style.overflow;
           topoLb.box.hidden = false;
+          openBackLayer(closeTopoZoom);
           document.body.style.overflow = "hidden";
           /* no celular já abre ampliado: os rótulos nascem legíveis e
              o desenho se explora arrastando; no computador, encaixado */
@@ -16453,6 +16520,10 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
         }
         function closeTopoZoom() {
           topoLb.box.hidden = true;
+          closeBackLayer(closeTopoZoom);
+          /* fechar com o dedo na tela não pode deixar toque pendurado */
+          topoPointers = {};
+          topoGestureStart();
           topoLb.inner.innerHTML = "";
           document.body.style.overflow = topoLb.prevOverflow;
           if (topoLb.returnFocus && topoLb.returnFocus.focus) {
@@ -16492,23 +16563,30 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
         var topoPointers = {};
         var topoPinch = null;
         var topoPan = null;
-        topoLb.stage.addEventListener("pointerdown", function (event) {
-          topoPointers[event.pointerId] = { x: event.clientX, y: event.clientY };
-          try { topoLb.stage.setPointerCapture(event.pointerId); } catch (e) {}
+        /* recomeça o gesto a partir dos dedos que estão na tela agora:
+           um arrasta, dois fazem pinça. Vale ao encostar e ao soltar,
+           para o arraste seguir com o dedo que sobra da pinça */
+        function topoGestureStart() {
           var ids = Object.keys(topoPointers);
+          topoPinch = null;
+          topoPan = null;
           if (ids.length === 2) {
             var a = topoPointers[ids[0]], b = topoPointers[ids[1]];
             topoPinch = {
               dist: Math.hypot(a.x - b.x, a.y - b.y), scale: topoLb.scale
             };
-            topoPan = null;
           } else if (ids.length === 1) {
             topoPan = {
-              x: event.clientX, y: event.clientY,
+              x: topoPointers[ids[0]].x, y: topoPointers[ids[0]].y,
               left: topoLb.stage.scrollLeft, top: topoLb.stage.scrollTop
             };
-            topoLb.stage.classList.add("is-panning");
           }
+          topoLb.stage.classList.toggle("is-panning", ids.length > 0);
+        }
+        topoLb.stage.addEventListener("pointerdown", function (event) {
+          topoPointers[event.pointerId] = { x: event.clientX, y: event.clientY };
+          try { topoLb.stage.setPointerCapture(event.pointerId); } catch (e) {}
+          topoGestureStart();
         });
         topoLb.stage.addEventListener("pointermove", function (event) {
           if (!topoPointers[event.pointerId]) return;
@@ -16524,12 +16602,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           }
         });
         function topoPointerEnd(event) {
+          if (!topoPointers[event.pointerId]) return;
           delete topoPointers[event.pointerId];
-          if (!Object.keys(topoPointers).length) {
-            topoPinch = null;
-            topoPan = null;
-            topoLb.stage.classList.remove("is-panning");
-          }
+          topoGestureStart();
         }
         topoLb.stage.addEventListener("pointerup", topoPointerEnd);
         topoLb.stage.addEventListener("pointercancel", topoPointerEnd);
@@ -16607,6 +16682,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             document.activeElement;
           mxLb.prevOverflow = document.body.style.overflow;
           mxLb.box.hidden = false;
+          openBackLayer(closeMxZoom);
           document.body.style.overflow = "hidden";
           mxLb.zoom = 1;
           mxLbApply();
@@ -16624,6 +16700,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           mxLb.figure = null;
           mxLb.placeholder = null;
           mxLb.box.hidden = true;
+          closeBackLayer(closeMxZoom);
+          mxPinch = null;
           document.body.style.overflow = mxLb.prevOverflow;
           if (mxLb.returnFocus && mxLb.returnFocus.focus &&
               document.contains(mxLb.returnFocus)) {
@@ -16641,6 +16719,58 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           mxLb.zoom = Math.max(0.75, mxLb.zoom / 1.25);
           mxLbApply();
         });
+        /* pinça na matriz: dois dedos escalam a tabela e o ponto entre
+           eles fica parado. Um dedo segue com a rolagem do navegador;
+           depois da pinça, o dedo que sobra continua o arraste aqui. */
+        var mxPinch = null;
+        function mxTouchMiddle(touches) {
+          var a = touches[0], b = touches[1] || touches[0];
+          return {
+            x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2,
+            dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+          };
+        }
+        function mxGestureStart(event) {
+          var touches = event.touches;
+          if (!mxLb.figure || !touches.length ||
+              (touches.length === 1 && !mxPinch)) {
+            mxPinch = null;
+            return;
+          }
+          var table = mxLb.figure.querySelector(".mx-table");
+          var rect = table.getBoundingClientRect();
+          var mid = mxTouchMiddle(touches);
+          /* fora da tabela, ancora na borda mais próxima dela */
+          var ax = Math.min(rect.right, Math.max(rect.left, mid.x));
+          var ay = Math.min(rect.bottom, Math.max(rect.top, mid.y));
+          mxPinch = {
+            table: table, scroller: mxLb.figure.querySelector(".mx-scroll"),
+            fingers: touches.length, dist: mid.dist, zoom: mxLb.zoom,
+            fx: (ax - rect.left) / rect.width, fy: (ay - rect.top) / rect.height,
+            offX: mid.x - ax, offY: mid.y - ay
+          };
+        }
+        mxLb.stage.addEventListener("touchstart", function (event) {
+          if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+          mxGestureStart(event);
+        }, { passive: false });
+        mxLb.stage.addEventListener("touchmove", function (event) {
+          if (!mxPinch || event.touches.length !== mxPinch.fingers) return;
+          if (event.cancelable) event.preventDefault();
+          var mid = mxTouchMiddle(event.touches);
+          if (mxPinch.fingers === 2 && mxPinch.dist > 0) {
+            mxLb.zoom = Math.min(2, Math.max(0.75,
+              mxPinch.zoom * mid.dist / mxPinch.dist));
+            mxLbApply();
+          }
+          var rect = mxPinch.table.getBoundingClientRect();
+          mxPinch.scroller.scrollLeft +=
+            rect.left + mxPinch.fx * rect.width + mxPinch.offX - mid.x;
+          mxLb.stage.scrollTop +=
+            rect.top + mxPinch.fy * rect.height + mxPinch.offY - mid.y;
+        }, { passive: false });
+        mxLb.stage.addEventListener("touchend", mxGestureStart);
+        mxLb.stage.addEventListener("touchcancel", mxGestureStart);
         document.addEventListener("keydown", function (event) {
           if (event.key === "Escape" && !mxLb.box.hidden) closeMxZoom();
         });
