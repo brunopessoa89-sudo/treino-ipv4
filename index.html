@@ -2840,7 +2840,7 @@
           var octetValue = 256 - Math.pow(2, 8 - rest);
           return "/" + prefix + " = " + full * 8 + " bits dos octetos cheios (<code>255</code>) mais " +
             rest + (rest === 1 ? " bit" : " bits") + " no " + (full + 1) + "º octeto: <code>" +
-            bits + "</code> = " + parts.join(" + ") + " = <code>" + octetValue +
+            bits + "</code> = " + (parts.length > 1 ? parts.join(" + ") + " = " : "") + "<code>" + octetValue +
             "</code>. Os octetos seguintes são <code>0</code>.";
         }
         function rangeStep(c) {
@@ -3053,8 +3053,10 @@
               Como o total é 32, sobram 32 − 26 = 6 bits de host. Prefixo e máscara são a mesma
               informação em dois formatos: <code>/26</code> = <code>255.255.255.192</code>.</p>
               <div class="formula">
-                <p><strong>Analogia:</strong> pense na máscara como o CEP da sua rua. O CEP diz a
-                região (rede); o número da casa diz o morador (host). Dois endereços com o mesmo
+                <p><strong>Analogia:</strong> o endereço IP junta duas informações, como um
+                endereço postal: o CEP diz a região (rede) e o número da casa diz o morador
+                (host). A máscara é a regra que mostra onde termina o CEP e começa o número
+                da casa. Dois endereços com o mesmo
                 CEP estão na mesma rua e se falam direto; CEPs diferentes exigem passar pelo
                 correio — na rede, pelo <strong>roteador</strong> (o gateway).</p>
               </div>
@@ -3203,8 +3205,8 @@
               <tr><td>/31</td><td>255.255.255.254</td><td>2</td><td>2</td><td>Enlace ponto a ponto (RFC 3021)</td></tr>
               <tr><td>/32</td><td>255.255.255.255</td><td>1</td><td>1</td><td>Rota de host, loopback de roteador</td></tr>
               </tbody></table></div>
-              <p>Resumo da exceção: o “− 2” só se aplica de <code>/30</code> para baixo.
-              Em <code>/31</code> e <code>/32</code>, todos os endereços do bloco são
+              <p>Resumo da exceção: o “− 2” vale até o <code>/30</code> (<code>/30</code>,
+              <code>/29</code>, <code>/28</code>…). Em <code>/31</code> e <code>/32</code>, todos os endereços do bloco são
               utilizáveis.</p>
               <p>Um cuidado prático: o <code>/31</code> só faz sentido ligando
               <strong>exatamente dois</strong> equipamentos, um em cada ponta do enlace.
@@ -3279,7 +3281,8 @@
                 <li><strong>Documentação</strong>: <code>192.0.2.0/24</code>,
                 <code>198.51.100.0/24</code> e <code>203.0.113.0/24</code> são reservados para
                 exemplos em textos e treinamentos — nunca aparecem numa rede real.</li>
-                <li><strong>Público</strong>: o que sobra fora de todas as faixas especiais acima.
+                <li><strong>Público</strong>: o que sobra fora das faixas especiais, tanto
+                as acima quanto as reservadas que aparecem na tabela a seguir.
                 É roteável na internet e precisa ser único no mundo inteiro — por isso provedores
                 e empresas os recebem de registros oficiais e os tratam como recurso escasso.</li>
               </ul>
@@ -3294,7 +3297,8 @@
               <tr><td>224–239</td><td>Multicast</td><td>Um emissor, muitos receptores</td></tr>
               <tr><td>100.64–127</td><td>CGNAT</td><td>Faixa do provedor, não é público de verdade</td></tr>
               <tr><td>192.0.2. · 198.51.100. · 203.0.113.</td><td>Documentação</td><td>Só existe em exemplos e textos</td></tr>
-              <tr><td>Todo o resto</td><td>Público</td><td>Roteável na internet, único no mundo</td></tr>
+              <tr><td>0. · 192.0.0. · 198.18–19. · 240–255</td><td>Reservado</td><td>Uso especial e testes; não vale na internet</td></tr>
+              <tr><td>Fora das faixas acima</td><td>Público</td><td>Roteável na internet, único no mundo</td></tr>
               </tbody></table></div>
               <p>E os serviços que trabalham com esses endereços, sem trocar os papéis:</p>
               <div class="ref-table-wrap"><table><caption>Quem faz o quê na rede local</caption><thead><tr><th scope="col">Serviço</th>
@@ -3760,9 +3764,10 @@
                   500 equipamentos, todos ouvem tudo; fatiada em sub-redes, cada grupo só ouve o
                   seu tráfego de broadcast.</p></div>
                 <div class="sn-card"><h4>Controle e segurança</h4>
-                  <p>Entre sub-redes, o tráfego passa pelo roteador ou firewall: dá para permitir
-                  que as Vendas acessem o servidor, mas impedir que o Wi-Fi de visitantes enxergue
-                  o Financeiro.</p></div>
+                  <p>Entre sub-redes, o tráfego passa pelo roteador ou firewall, e ali uma
+                  regra pode permitir que as Vendas acessem o servidor e impedir que o Wi-Fi
+                  de visitantes alcance o Financeiro. Sem essa regra, o roteador encaminha
+                  tudo: dividir cria o ponto de controle, não o bloqueio.</p></div>
                 <div class="sn-card"><h4>Economia de endereços</h4>
                   <p>Endereço IPv4 é recurso escasso. Subdividir no tamanho certo evita entregar um
                   bloco de 256 endereços para um setor de 10 pessoas e travar o restante.</p></div>
@@ -4093,8 +4098,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 <div class="sn-card"><h4>Casa e laboratório de estudos</h4>
                   <p>Mesmo em casa vale segmentar: computadores numa sub-rede, dispositivos
                   inteligentes e visitas em outra, laboratório numa terceira. O roteador
-                  decide o que atravessa — e um equipamento comprometido não enxerga o
-                  resto.</p></div>
+                  encaminha entre elas por padrão; para um equipamento comprometido não
+                  alcançar o resto, é preciso criar regras de bloqueio (ACL ou firewall).</p></div>
                 <div class="sn-card"><h4>Quando o cenário pede tamanhos diferentes</h4>
                   <p>Departamentos de tamanhos muito diferentes, servidores isolados e
                   links entre roteadores pedem um tamanho por demanda: é o cenário do
@@ -4719,8 +4724,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 CEP para encaminhar ao centro de distribuição certo. Só lá, perto do destino, é
                 que os detalhes importam. Sumarizar é anunciar o “CEP da região” em vez de cada rua.</p>
               </div>
-              <p>Por que isso importa? Tabelas de roteamento menores são mais rápidas de consultar
-              e mais estáveis: se uma sub-rede interna cai e volta, o anúncio resumido para fora
+              <p>Por que isso importa? Tabelas de roteamento menores ocupam menos memória,
+              dão menos trabalho aos roteadores e são mais estáveis: se uma sub-rede interna cai e volta, o anúncio resumido para fora
               não muda, e o resto da rede nem percebe. Na internet, a sumarização é o que mantém
               as tabelas globais viáveis — sem ela, cada redezinha do planeta precisaria ser
               anunciada individualmente para todos os roteadores do mundo.</p>
@@ -4735,9 +4740,13 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 valores dele em binário.</li>
                 <li>Conte quantos bits iniciais são <strong>iguais em todas</strong> as redes —
                 esse é o prefixo comum mais longo.</li>
-                <li>A rota resumida é o endereço da primeira rede com esse prefixo menor.</li>
-                <li>Confira o <strong>alinhamento</strong>: o início precisa ser múltiplo do
-                tamanho do bloco resumido. Sem isso, o resumo “vaza” e inclui redes que não são suas.</li>
+                <li>Mantenha esses bits comuns e <strong>zere todos os outros</strong>: esse
+                é o endereço da rota resumida. Ele só coincide com a primeira rede da lista
+                quando ela já está alinhada: 1 e 2 têm prefixo comum /22, e o resumo é
+                <code>192.168.0.0/22</code>, não <code>192.168.1.0/22</code>.</li>
+                <li>Confira a <strong>cobertura</strong>: liste as redes que o resumo
+                alcança e compare com as suas. Se o conjunto não estiver alinhado, o resumo
+                “vaza” e inclui redes que não são suas.</li>
               </ol>
               <div class="example">
                 <h4>Exemplo resolvido: resumir 192.168.8.0/24 até 192.168.11.0/24</h4>
@@ -4775,8 +4784,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               <p>Nem todo conjunto de redes vizinhas resume numa rota só. <code>192.168.1.0/24</code>
               e <code>192.168.2.0/24</code> são vizinhas, mas os pares que formam um /23 são
               0–1, 2–3, 4–5… — sempre começando em número <strong>par</strong>. O par 1–2 está
-              “desalinhado”: um /23 a partir de 0 incluiria a rede 0 (que não é sua), e um /22
-              incluiria 0 e 3. Em binário dá para ver: 1 = <code>00000001</code> e
+              “desalinhado”: um /23 a partir de 0 incluiria a rede 0 (que não é sua) e
+              deixaria a 2 de fora, e um /22 cobriria as duas, mas incluiria também 0 e 3. Em binário dá para ver: 1 = <code>00000001</code> e
               2 = <code>00000010</code> diferem já no 7º bit, então o prefixo comum é /22, que
               cobre 4 redes.</p>
               <p>É por isso que o <strong>planejamento hierárquico</strong> de endereços é tão
@@ -4789,9 +4798,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               <ul>
                 <li><strong>Resumo com buracos:</strong> se você anuncia <code>192.168.0.0/22</code>
                 mas só usa três das quatro redes /24, pacotes para a quarta rede também virão para
-                você — e morrerão aí. Para evitar que eles fiquem circulando, roteadores costumam
-                criar uma <strong>rota nula</strong> (discard) para o resumo: o que não tiver
-                destino mais específico é descartado de forma limpa.</li>
+                você — e morrerão aí. E há um risco a mais: se o seu roteador tem uma rota
+                padrão de volta para quem recebeu o anúncio, ele devolve o pacote, que volta
+                de novo pelo resumo. É um loop. A <strong>rota nula</strong> (discard) para
+                o resumo evita isso: o que não tiver destino mais específico é descartado na
+                hora.</li>
                 <li><strong>A rota mais específica vence:</strong> quando duas rotas combinam com
                 um destino, o roteador escolhe a de <strong>prefixo mais longo</strong>
                 (<em>longest prefix match</em>). Se a tabela tem <code>192.168.0.0/22</code> e
@@ -4804,7 +4815,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 provedor. Só é usada quando nenhuma outra rota combina, justamente por ser a menos específica.</li>
                 <li><strong>Onde aparece:</strong> protocolos de roteamento como OSPF
                 (<em>Open Shortest Path First</em>) e EIGRP (<em>Enhanced Interior Gateway
-                Routing Protocol</em>) permitem resumir nas bordas de áreas e domínios; no BGP
+                Routing Protocol</em>) permitem resumir: o OSPF nas bordas entre áreas e o
+                EIGRP em qualquer interface; no BGP
                 (<em>Border Gateway Protocol</em>), provedores agregam os
                 blocos dos clientes. Em todos os casos, a conta é a mesma que você está treinando aqui.</li>
               </ul>
@@ -4858,8 +4870,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   <li>Rota resumida: <code>192.168.4.0/22</code>, máscara
                   <code>255.255.252.0</code> — uma rota no lugar de quatro.</li>
                   <li><strong>Pegadinha:</strong> se as redes fossem .5, .6, .7 e .8, o
-                  /22 não serviria: começando em .4 cobriria uma rede alheia (.4) e
-                  começando em .8 deixaria três de fora. Sumarização exige contiguidade
+                  /22 não serviria: começando em .4 cobriria uma rede alheia (.4) e deixaria
+                  a .8 de fora, e começando em .8 deixaria três de fora. Sumarização exige contiguidade
                   <em>e</em> alinhamento.</li>
                 </ol>
               </div>
@@ -4901,7 +4913,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 destino interno mais específico, é descartado de forma limpa em vez de
                 circular entre roteadores.</li>
                 <li><strong>Não anuncie o que não é seu:</strong> resumo que “vaza” para
-                redes alheias atrai tráfego dos outros e quebra a entrega deles. Confira
+                redes alheias não vence a rota mais específica do dono, mas passa a atrair o
+                tráfego delas quando essa rota não existe ou cai. Confira
                 alinhamento e alcance antes de anunciar — cada bit devolvido dobra o
                 alcance.</li>
                 <li><strong>Resumo parcial é honesto:</strong> quando o conjunto não fecha
@@ -5020,9 +5033,10 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               <ul>
                 <li><strong>Global unicast</strong> (<code>2000::/3</code>, começa com
                 <code>2</code> ou <code>3</code>): o endereço público e roteável na internet,
-                equivalente ao IPv4 público. Atenção: <code>2001:db8::/32</code> é reservado para
-                <strong>documentação e exemplos</strong> — é o que usamos neste treino, como o
-                “192.0.2.x” dos exemplos de IPv4. Repare: <code>2001:db8::/32</code> fica
+                equivalente ao IPv4 público. Atenção: <code>2001:db8::/32</code> é reservado
+                para <strong>documentação e exemplos</strong> — é o que usamos neste treino,
+                como o “192.0.2.x” dos exemplos de IPv4. Em 2024, a RFC 9637 reservou também
+                <code>3fff::/20</code> para o mesmo fim. Repare: <code>2001:db8::/32</code> fica
                 <strong>dentro</strong> de <code>2000::/3</code>; a classificação mais específica
                 (documentação) é a que vale, e ele não é um endereço real de internet.</li>
                 <li><strong>Link-local</strong> (<code>fe80::/10</code>, na prática começa com
@@ -5042,8 +5056,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 127.0.0.1). <strong>Não especificado</strong>: <code>::</code> (“ainda não tenho endereço”).</li>
               </ul>
               <p>Os começos que mais confundem são <code>fe80</code> (link-local),
-              <code>fd</code> (unique local) e <code>ff</code> (multicast). Leia a primeira letra
-              com calma: <strong>e</strong> de enlace, <strong>d</strong> de dentro (privado),
+              <code>fd</code> (unique local) e <code>ff</code> (multicast). Os três começam
+              com f; leia a segunda letra com calma: <strong>e</strong> de enlace, <strong>d</strong> de dentro (privado),
               <strong>f</strong> de fan-out (para muitos).</p>
 
               <h3>A estrutura de um endereço global e as sub-redes /64</h3>
@@ -5051,8 +5065,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               (o bloco que o provedor entrega ao site, comumente um <code>/48</code>), o
               <strong>identificador de sub-rede</strong> (os bits que você usa para fatiar o bloco
               em redes locais) e o <strong>identificador de interface</strong> (os últimos 64 bits,
-              que identificam o equipamento). A rede local padrão é sempre
-              <strong>/64</strong>: 64 bits de rede e 64 de interface.</p>
+              que identificam o equipamento). Na rede local, o padrão é
+              <strong>/64</strong>: 64 bits de rede e 64 de interface. As exceções não são
+              redes locais: enlaces ponto a ponto entre roteadores podem usar
+              <strong>/127</strong> (RFC 6164), e a loopback de um roteador,
+              <strong>/128</strong>.</p>
               <p>De um <code>/48</code> até <code>/64</code> sobram 16 bits de sub-rede, ou seja,
               2<sup>16</sup> = <strong>65.536 sub-redes /64</strong> para um único site — é o
               <strong>4º hexteto</strong> que numera cada uma: <code>2001:db8:abcd:1::/64</code>,
@@ -5082,9 +5099,12 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               <p>Historicamente, os 64 bits finais eram derivados do endereço MAC
               (<em>Media Access Control</em>, o endereço físico da placa de rede) pelo método
               <strong>EUI-64</strong> (<em>Extended Unique Identifier</em> de 64 bits): parte-se o MAC no meio, insere-se <code>ff:fe</code> e
-              inverte-se o 7º bit do primeiro byte. Hoje, por privacidade, os sistemas costumam
-              gerar identificadores aleatórios e temporários — mas o EUI-64 continua sendo a base
-              para entender endereços link-local e aparece em qualquer material de fundamentos.</p>
+              inverte-se o 7º bit do primeiro byte. O problema é que o MAC fica exposto no
+              endereço e permite seguir o equipamento de uma rede para outra. Por isso a
+              recomendação atual (RFC 8064) é usar um identificador estável, diferente em
+              cada rede e sem o MAC (RFC 7217), e muitos sistemas somam a ele endereços
+              temporários. O EUI-64 ainda aparece em roteadores e em provas, então vale
+              saber reconhecê-lo.</p>
               <div class="example">
                 <h4>Exemplo resolvido: EUI-64 a partir do MAC 00:1a:2b:3c:4d:5e</h4>
                 <ol class="steps">
@@ -5102,7 +5122,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               <strong>NDP</strong> (<em>Neighbor Discovery Protocol</em>), usando mensagens
               multicast em vez de broadcast. E durante a transição, a maioria das redes roda os
               dois protocolos ao mesmo tempo — o chamado <strong>dual stack</strong>: o mesmo
-              equipamento tem um endereço IPv4 e um IPv6, e usa o que estiver disponível.</p>
+              equipamento tem um endereço IPv4 e um IPv6. Quando o destino também tem os
+              dois, os sistemas normalmente preferem o IPv6 (RFC 6724) e usam o IPv4 se ele
+              não funcionar.</p>
 
               <div class="pitfalls">
                 <h4>Pegadinhas</h4>
@@ -5112,7 +5134,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   (que em hex vale 38!).</li>
                   <li>Confundir <code>fe80</code> (link-local) com <code>fd</code> (unique local) e
                   <code>ff</code> (multicast).</li>
-                  <li>Procurar broadcast ou máscara decimal no IPv6: não existem. Rede local é /64 e pronto.</li>
+                  <li>Procurar broadcast ou máscara decimal no IPv6: não existem. Rede local
+                  é /64; /127 e /128 ficam para enlaces entre roteadores e loopbacks.</li>
                   <li>Usar o total errado de bits: IPv6 tem <strong>128</strong> bits — não 32 (IPv4) nem 64.</li>
                   <li>Esquecer de inverter o 7º bit no EUI-64, ou inserir o <code>ff:fe</code> fora do meio do MAC.</li>
                 </ul>
@@ -5238,7 +5261,28 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
              "cenario5", "validoIPv6", "interfaceId", "nextSubnet", "expand", "type"]
           )
         };
+        /* Concordância dos textos montados com números: “1 bit(s)” vira
+           “1 bit” e “3 octeto(s) cheio(s)” vira “3 octetos cheios”. */
+        function concordar(text) {
+          return String(text)
+            .replace(/(\d+)((?: [\wÀ-ÿ-]+\(s\))+)/g, function (_, n, words) {
+              return n + words.replace(/\(s\)/g, n === "1" ? "" : "s");
+            })
+            .replace(/foram devolvidos (?=1 bit\b)/g, "foi devolvido ")
+            .replace(/([Ss])obram (?=1 (?:bit|endereço|host)\b)/g, "$1obra ")
+            .replace(/Aqui são (?=1 octeto\b)/g, "Aqui é ")
+            .replace(/: são (?=1 bit\b)/g, ": é ")
+            .replace(/só 1 bit são/g, "só 1 bit é");
+        }
         function generateFor(moduleId, slot, level, seed) {
+          var ex = generateRaw(moduleId, slot, level, seed);
+          var diagnose = ex.diagnose;
+          ex.steps = ex.steps.map(concordar);
+          if (ex.hint) ex.hint = concordar(ex.hint);
+          if (diagnose) ex.diagnose = function (user) { return concordar(diagnose.call(ex, user)); };
+          return ex;
+        }
+        function generateRaw(moduleId, slot, level, seed) {
           if (moduleId === "ipv4") return genIPv4(slot.kind, slot.tier, slot.n, seed);
           if (moduleId === "cidr") return genCIDR(slot.kind, slot.tier, level, slot.n, seed);
           if (moduleId === "subredes") return genSubRedes(slot.kind, slot.tier, level, slot.n, seed);
@@ -5667,7 +5711,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 "Os primeiros " + fIdx * 8 + " bits enchem os octetos anteriores com 255. " +
                   "No " + (fIdx + 1) + "º octeto sobram " + fRest + " bit(s) de rede.",
                 "Bits de rede são <code>1</code> à esquerda e bits de host são <code>0</code> " +
-                  "à direita: " + fRest + " um(ns) seguidos de " + (8 - fRest) + " zero(s).",
+                  "à direita: " + (fRest === 1 ? "um 1 seguido" : fRest + " uns seguidos") + " de " +
+                  (8 - fRest === 1 ? "um 0." : (8 - fRest) + " zeros."),
                 '<span class="answer-line">Binário: <code>' + bin8(fValue) +
                   "</code> (= " + fValue + " em decimal)</span>"
               ],
@@ -5841,9 +5886,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             var conceito1Bank = [
               { pattern: "mascara", q: "Para que serve a máscara de sub-rede?",
                 choices: ["Separar a parte de rede da parte de host do endereço",
-                  "Criptografar os pacotes da rede local",
+                  "Criptografar os pacotes trocados dentro da rede local",
                   "Definir a velocidade da conexão",
-                  "Traduzir nomes de sites em endereços"],
+                  "Traduzir nomes de sites em endereços que o computador entende"],
                 answer: "Separar a parte de rede da parte de host do endereço",
                 steps: ["Os bits 1 da máscara marcam a parte de rede (a “rua”, igual para todos) e os bits 0 marcam a parte de host (o “número da casa”).",
                   "É comparando a parte de rede do destino com a sua que o equipamento decide entre entregar direto ou mandar ao gateway."],
@@ -5851,55 +5896,55 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 hint: "Pense na analogia da rua e do número da casa.",
                 why: "A máscara separa rede de host." },
               { pattern: "broadcast-host", q: "O que é o endereço de broadcast de uma rede?",
-                choices: ["O último endereço do bloco, que entrega a mensagem a todos os equipamentos da rede",
+                choices: ["O último endereço do bloco, que alcança todos os equipamentos",
                   "O endereço do roteador de saída",
                   "O primeiro endereço do bloco, que nomeia a rede",
                   "Um endereço público reservado ao provedor"],
-                answer: "O último endereço do bloco, que entrega a mensagem a todos os equipamentos da rede",
+                answer: "O último endereço do bloco, que alcança todos os equipamentos",
                 steps: ["O broadcast é o último endereço da faixa: tudo que é enviado para ele chega a todos os equipamentos da rede de uma vez.",
                   "É por isso que ele é reservado e nunca vai para um computador — e é assim que um equipamento sem IP “grita” procurando o servidor DHCP."],
                 others: "o roteador de saída é o gateway (um host válido comum); o primeiro endereço do bloco é o endereço de rede; e broadcast não tem relação com endereços do provedor.",
                 hint: "É o “megafone” da rede — e fica numa das pontas do bloco.",
                 why: "O broadcast é o último endereço do bloco e fala com todos." },
               { pattern: "classe", q: "Por que as classes A, B e C deixaram de ser usadas para projetar redes?",
-                choices: ["Os tamanhos fixos desperdiçavam endereços: ou sobrava demais, ou faltava",
+                choices: ["Os tamanhos fixos desperdiçavam endereços",
                   "As máscaras de classe foram proibidas pelos fabricantes",
                   "Redes sem fio não aceitam endereços de classe",
-                  "O IPv4 passou a ter mais de 32 bits"],
-                answer: "Os tamanhos fixos desperdiçavam endereços: ou sobrava demais, ou faltava",
+                  "O IPv4 passou a ter mais de 32 bits e as classes não cabiam nele"],
+                answer: "Os tamanhos fixos desperdiçavam endereços",
                 steps: ["Com classes, a rede tinha 254, 65.534 ou 16 milhões de hosts — nada no meio. Uma empresa com 500 computadores era obrigada a pegar uma classe B e desperdiçar quase tudo.",
                   "O CIDR resolveu permitindo prefixos de qualquer tamanho, do tamanho exato da necessidade."],
                 others: "ninguém proibiu as máscaras antigas, elas só ficaram obsoletas; Wi-Fi usa IPv4 normalmente; e o IPv4 continua com 32 bits — quem tem mais bits é o IPv6.",
                 hint: "Lembre do exemplo da empresa com 500 computadores.",
                 why: "Tamanhos fixos desperdiçavam endereços escassos." },
               { pattern: "servicos", q: "Qual é a função do servidor DHCP numa rede local?",
-                choices: ["Distribuir automaticamente endereço IP, máscara, gateway e DNS aos equipamentos",
+                choices: ["Distribuir IP, máscara, gateway e DNS aos equipamentos",
                   "Rotear o tráfego para a internet",
-                  "Traduzir endereços privados em públicos",
-                  "Converter nomes de sites em endereços IP"],
-                answer: "Distribuir automaticamente endereço IP, máscara, gateway e DNS aos equipamentos",
+                  "Traduzir endereços privados em públicos na saída para a internet",
+                  "Converter nomes de sites em endereços IP para os equipamentos"],
+                answer: "Distribuir IP, máscara, gateway e DNS aos equipamentos",
                 steps: ["Quando um equipamento entra na rede, ele pede um endereço em broadcast e o DHCP responde com IP, máscara, gateway e DNS — sem ninguém digitar nada.",
                   "Isso evita conflitos de IP e erros de digitação que a configuração manual costuma causar."],
                 others: "quem roteia para fora é o gateway/roteador; traduzir privados em públicos é o NAT; e converter nomes é o DNS.",
                 hint: "É quem “entrega a chave” do endereço quando o equipamento chega.",
                 why: "O DHCP distribui a configuração de rede automaticamente." },
               { pattern: "tipos", q: "Um endereço privado (por exemplo, 192.168.1.50) pode ser acessado diretamente da internet?",
-                choices: ["Não: endereços privados não são roteáveis na internet; quem faz a ponte é o NAT do roteador",
-                  "Sim, basta conhecer o endereço",
+                choices: ["Não: endereços privados não são roteáveis na internet",
+                  "Sim, basta conhecer o endereço e ter uma rota padrão configurada",
                   "Sim, mas só em redes sem fio",
-                  "Não, porque endereços privados só existem no IPv6"],
-                answer: "Não: endereços privados não são roteáveis na internet; quem faz a ponte é o NAT do roteador",
+                  "Não, porque endereços privados só existem no IPv6, com o começo fd"],
+                answer: "Não: endereços privados não são roteáveis na internet",
                 steps: ["As faixas privadas da RFC 1918 são reutilizadas em milhões de redes internas ao mesmo tempo — por isso nenhum roteador da internet sabe para qual delas entregar um pacote.",
                   "O NAT do roteador traduz os endereços privados para o IP público da rede ao sair, e desfaz a tradução nas respostas."],
                 others: "conhecer o endereço não basta, porque ele não é único no mundo; o tipo de conexão (cabo ou Wi-Fi) não muda isso; e endereços privados existem justamente no IPv4 — no IPv6, o equivalente é o unique local.",
                 hint: "O mesmo 192.168.1.50 existe em milhões de casas ao mesmo tempo.",
                 why: "Privados não são roteáveis; o NAT faz a ponte." },
               { pattern: "servicos", q: "Qual é o papel do gateway padrão configurado num computador?",
-                choices: ["Ser o endereço do roteador para onde vão os pacotes destinados a outras redes",
+                choices: ["Ser o roteador que recebe os pacotes destinados a outras redes",
                   "Ser o servidor que traduz nomes de sites",
                   "Ser o endereço de broadcast da rede local",
                   "Ser o switch que conecta os cabos da sala"],
-                answer: "Ser o endereço do roteador para onde vão os pacotes destinados a outras redes",
+                answer: "Ser o roteador que recebe os pacotes destinados a outras redes",
                 steps: ["Se o destino está na mesma rede, o computador entrega direto. Se está em outra rede, ele entrega ao gateway padrão e o roteador cuida do resto do caminho.",
                   "Sem gateway (ou com gateway errado), a rede local funciona, mas nada de fora é alcançável."],
                 others: "traduzir nomes é o DNS; broadcast é o último endereço do bloco, não um equipamento; e o switch conecta equipamentos da mesma rede, sem rotear para fora.",
@@ -6097,7 +6142,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               steps: [
                 "Primeiro octeto " + classIp[0] + " → faixa " + cls.min + "–" + cls.max +
                   " → <strong>" + cls.label + "</strong>.",
-                "A máscara padrão da " + cls.label + " é <code>" + cls.mask + "</code> (" + cls.uso + ").",
+                "A máscara padrão da " + cls.label + " é <code>" + cls.mask + "</code>, usada em " +
+                  cls.uso.replace(/ \(.*/, "") + ".",
                 "Na prática atual, quem manda é o prefixo configurado (CIDR), que pode ser " +
                   "diferente do padrão da classe.",
                 '<span class="answer-line">Máscara padrão: <code>' + cls.mask + "</code></span>"
@@ -6237,8 +6283,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 question: "Qual é a causa mais provável?",
                 choices: ["O servidor DHCP não respondeu e o PC se autoconfigurou (APIPA)",
                   "O endereço é público e foi bloqueado pelo provedor",
-                  "A máscara de sub-rede está errada",
-                  "O gateway da empresa caiu para todo mundo"],
+                  "A máscara de sub-rede está errada e colocou o PC na faixa de outro setor",
+                  "O gateway da empresa caiu e o PC assumiu um endereço reserva"],
                 answer: "O servidor DHCP não respondeu e o PC se autoconfigurou (APIPA)",
                 steps: [
                   "O endereço começa com <code>169.254</code>: é a faixa APIPA/link-local.",
@@ -6256,9 +6302,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "impressora da sala, mas não abre nenhum site.",
                 question: "Qual configuração provavelmente está faltando ou errada?",
                 choices: ["O gateway padrão (roteador de saída)",
-                  "O endereço de broadcast",
+                  "O endereço de broadcast (último do bloco)",
                   "A classe do endereço",
-                  "A máscara curinga"],
+                  "A máscara curinga (inverso da máscara)"],
                 answer: "O gateway padrão (roteador de saída)",
                 steps: [
                   "A impressora está na mesma rede local, então o acesso é direto e funciona.",
@@ -6275,11 +6321,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Dois computadores da mesma sala foram configurados manualmente com o " +
                   "endereço 192.168.1.50. A conexão dos dois ficou instável, caindo e voltando.",
                 question: "O que está acontecendo?",
-                choices: ["Conflito de IP: dois equipamentos com o mesmo endereço na mesma rede",
+                choices: ["Conflito de IP: dois equipamentos usam o mesmo endereço",
                   "O endereço virou broadcast",
                   "A rede ficou sem hosts utilizáveis",
                   "O DHCP expirou para a sala inteira"],
-                answer: "Conflito de IP: dois equipamentos com o mesmo endereço na mesma rede",
+                answer: "Conflito de IP: dois equipamentos usam o mesmo endereço",
                 steps: [
                   "Na mesma rede, cada endereço precisa ser único — é assim que os pacotes sabem " +
                     "para qual equipamento ir.",
@@ -6296,11 +6342,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Num diagnóstico, o técnico roda ping 127.0.0.1 e recebe resposta, mas o " +
                   "computador continua sem acessar a rede.",
                 question: "O que esse teste comprovou?",
-                choices: ["A pilha de rede do próprio computador está funcionando; o problema está fora dela (cabo, Wi-Fi, DHCP…)",
+                choices: ["A pilha de rede do próprio computador funciona; a falha está fora dela",
                   "A internet está funcionando",
-                  "O gateway está respondendo",
-                  "O servidor DHCP está no ar"],
-                answer: "A pilha de rede do próprio computador está funcionando; o problema está fora dela (cabo, Wi-Fi, DHCP…)",
+                  "O gateway está respondendo; a falha está no caminho entre ele e a internet",
+                  "O servidor DHCP está no ar; falta apenas renovar o endereço"],
+                answer: "A pilha de rede do próprio computador funciona; a falha está fora dela",
                 steps: [
                   "<code>127.0.0.1</code> é o loopback: o computador falando consigo mesmo, " +
                     "sem usar cabo, Wi-Fi nem roteador.",
@@ -6316,11 +6362,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Na sua casa, celular, notebook, TV e videogame navegam ao mesmo tempo, " +
                   "mas o provedor entregou um único endereço IP público para a residência.",
                 question: "Que mecanismo torna isso possível?",
-                choices: ["NAT: o roteador traduz os endereços privados dos aparelhos para o IP público único",
-                  "Broadcast: todos compartilham o mesmo endereço",
-                  "APIPA: cada aparelho se dá um endereço público",
+                choices: ["NAT: o roteador traduz os endereços privados para o IP público",
+                  "Broadcast: todos compartilham o mesmo endereço e cada aparelho filtra o que é seu",
+                  "APIPA: cada aparelho se dá um endereço público quando o DHCP não responde",
                   "Multicast: um endereço para muitos aparelhos"],
-                answer: "NAT: o roteador traduz os endereços privados dos aparelhos para o IP público único",
+                answer: "NAT: o roteador traduz os endereços privados para o IP público",
                 steps: [
                   "Dentro de casa, cada aparelho tem um endereço privado (192.168.x.x), válido só na rede local.",
                   "Ao sair para a internet, o roteador troca o endereço de origem pelo IP público " +
@@ -6336,11 +6382,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Um notebook acabou de conectar no Wi-Fi e ainda não tem endereço IP. " +
                   "Mesmo assim, ele consegue “perguntar” à rede quem pode lhe dar um endereço.",
                 question: "Como essa primeira pergunta é enviada?",
-                choices: ["Em broadcast, para todos os equipamentos da rede local ouvirem (é o DHCP Discover)",
-                  "Para o gateway padrão, que ele já conhece",
+                choices: ["Em broadcast, para toda a rede local ouvir (DHCP Discover)",
+                  "Para o gateway padrão, que ele já conhece e que repassa ao servidor",
                   "Para o endereço 127.0.0.1",
                   "Em multicast para a internet inteira"],
-                answer: "Em broadcast, para todos os equipamentos da rede local ouvirem (é o DHCP Discover)",
+                answer: "Em broadcast, para toda a rede local ouvir (DHCP Discover)",
                 steps: [
                   "Sem endereço e sem conhecer ninguém, o notebook só tem um recurso: gritar para " +
                     "todos da rede local ao mesmo tempo — o <strong>broadcast</strong>.",
@@ -6357,11 +6403,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Um computador foi configurado manualmente com IP 192.168.1.10/24 e " +
                   "gateway 192.168.2.1. Ele acessa os colegas da sala, mas não sai para a internet.",
                 question: "Qual é o problema dessa configuração?",
-                choices: ["O gateway está fora da sub-rede do computador, então ele nem consegue alcançá-lo",
-                  "O endereço 192.168.1.10 é de broadcast",
-                  "A máscara /24 é inválida para redes privadas",
-                  "Falta um endereço multicast configurado"],
-                answer: "O gateway está fora da sub-rede do computador, então ele nem consegue alcançá-lo",
+                choices: ["O gateway está fora da sub-rede do computador",
+                  "O endereço 192.168.1.10 é o de broadcast dessa sub-rede",
+                  "A máscara /24 é inválida para redes privadas, que exigem /16",
+                  "Falta um endereço multicast configurado ao lado do IP"],
+                answer: "O gateway está fora da sub-rede do computador",
                 steps: [
                   "Com /24, a rede do computador é 192.168.1.0–192.168.1.255. O gateway " +
                     "192.168.2.1 está em outra rede.",
@@ -6379,11 +6425,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "O técnico estranha que eles não se falem direto, já que “os três primeiros " +
                   "octetos são iguais”.",
                 question: "Por que eles não estão na mesma sub-rede?",
-                choices: ["Com /25, a faixa 0–127 é uma sub-rede e 128–255 é outra; quem decide é a máscara, não a aparência",
-                  "Porque endereços terminados em .200 são reservados",
+                choices: ["Porque, com /25, 0–127 é uma sub-rede e 128–255 é outra",
+                  "Porque endereços terminados em .200 são reservados para os servidores da rede",
                   "Porque /25 só funciona com endereços públicos",
-                  "Porque falta configurar o broadcast nos dois"],
-                answer: "Com /25, a faixa 0–127 é uma sub-rede e 128–255 é outra; quem decide é a máscara, não a aparência",
+                  "Porque falta configurar o mesmo endereço de broadcast nos dois"],
+                answer: "Porque, com /25, 0–127 é uma sub-rede e 128–255 é outra",
                 steps: [
                   "Um /25 divide o último octeto em duas faixas: 0–127 e 128–255.",
                   "O .10 está na primeira e o .200, na segunda: sub-redes diferentes, mesmo com " +
@@ -6400,11 +6446,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "Ao configurar uma impressora manualmente, o técnico digitou o endereço " +
                   "192.168.1.255 com máscara /24. A impressora nunca aparece na rede.",
                 question: "O que há de errado?",
-                choices: ["192.168.1.255/24 é o endereço de broadcast da rede, que não pode ir para um equipamento",
+                choices: ["Com /24, o .255 é o broadcast da rede, não um host",
                   "Impressoras não aceitam endereços terminados em número ímpar",
                   "O endereço deveria ser público para a impressora funcionar",
                   "A máscara /24 não permite endereços acima de .200"],
-                answer: "192.168.1.255/24 é o endereço de broadcast da rede, que não pode ir para um equipamento",
+                answer: "Com /24, o .255 é o broadcast da rede, não um host",
                 steps: [
                   "Num /24, a faixa vai de .0 (rede) a .255 (broadcast); os hosts válidos são .1 a .254.",
                   "O .255 é o “megafone” da rede: nenhum equipamento pode usá-lo como endereço próprio.",
@@ -6420,11 +6466,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 text: "A impressora do escritório precisa sempre do mesmo endereço, mas o DHCP " +
                   "às vezes entrega o endereço dela para um notebook visitante, causando conflito.",
                 question: "Qual é a solução correta?",
-                choices: ["Reservar o endereço da impressora no DHCP (ou fixá-lo fora do intervalo distribuído)",
-                  "Colocar a impressora em outra classe de endereço",
+                choices: ["Reservar o endereço da impressora no servidor DHCP",
+                  "Colocar a impressora em outra classe de endereço, fora do DHCP",
                   "Configurar a impressora com o endereço de broadcast",
-                  "Desligar o DHCP da rede inteira"],
-                answer: "Reservar o endereço da impressora no DHCP (ou fixá-lo fora do intervalo distribuído)",
+                  "Desligar o DHCP da rede inteira e digitar todos os endereços à mão"],
+                answer: "Reservar o endereço da impressora no servidor DHCP",
                 steps: [
                   "Endereço fixo dentro do intervalo do DHCP é receita de conflito: um dia o " +
                     "servidor entrega aquele endereço a outro equipamento.",
@@ -6511,22 +6557,22 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             if (kind === "conceito2" || kind === "conceitoSub") {
               var conceito2Bank = [
                 { q: "O que o CIDR mudou em relação às classes históricas?",
-                  choices: ["Permitiu prefixos de qualquer tamanho, sem ficar preso aos tamanhos fixos das classes",
-                    "Aumentou o IPv4 para 64 bits",
-                    "Eliminou a necessidade de máscara de sub-rede",
-                    "Criou os endereços privados da RFC 1918"],
-                  answer: "Permitiu prefixos de qualquer tamanho, sem ficar preso aos tamanhos fixos das classes",
+                  choices: ["Permitiu prefixos de qualquer tamanho, no lugar dos tamanhos fixos",
+                    "Aumentou o endereço IPv4 para 64 bits, metade do tamanho do IPv6",
+                    "Eliminou a máscara de sub-rede, que passou a ser deduzida do primeiro octeto",
+                    "Criou os endereços privados da RFC 1918, para uso em redes internas"],
+                  answer: "Permitiu prefixos de qualquer tamanho, no lugar dos tamanhos fixos",
                   steps: ["Antes, a rede tinha o tamanho da classe (/8, /16 ou /24). Com o CIDR, o prefixo pode ser qualquer valor, e a rede ganha o tamanho exato da necessidade.",
                     "É isso que permite fatiar um /24 em sub-redes /27, /28 etc. e também juntar redes em rotas resumidas."],
                   others: "o IPv4 continua com 32 bits; a máscara continua existindo, só passou a ser escrita como prefixo; e os endereços privados são de outra norma (RFC 1918), não do CIDR.",
                   hint: "Pense no que significa “classless”: sem classes.",
                   why: "O CIDR libertou o prefixo dos tamanhos fixos das classes." },
                 { q: "Um endereço terminado em .0 pode ser um host válido?",
-                  choices: ["Sim, se ele não for o primeiro endereço do bloco (por exemplo, 172.16.45.0 num /22)",
-                    "Nunca: .0 é sempre endereço de rede",
-                    "Só em redes de classe A",
-                    "Só quando a máscara é /24"],
-                  answer: "Sim, se ele não for o primeiro endereço do bloco (por exemplo, 172.16.45.0 num /22)",
+                  choices: ["Sim, se não for o primeiro endereço do bloco, como 172.16.45.0 num /22",
+                    "Nunca: .0 é sempre endereço de rede, qualquer que seja o tamanho do prefixo",
+                    "Só em redes de classe A, que têm três octetos inteiros de host",
+                    "Só quando a máscara é /24, porque aí o último octeto é todo de host"],
+                  answer: "Sim, se não for o primeiro endereço do bloco, como 172.16.45.0 num /22",
                   steps: ["Quem é especial é o primeiro endereço do bloco, não o final .0 em si. Num /22, a faixa 172.16.44.0–172.16.47.255 tem hosts válidos de .44.1 a .47.254 — incluindo 172.16.45.0.",
                     "O .0 só é endereço de rede quando coincide com o início da faixa, como num /24."],
                   others: "a regra não é sobre o .0, e sim sobre a posição no bloco; classe não tem relação com isso; e é justamente fora do /24 que o .0 costuma ser host válido.",
@@ -6544,11 +6590,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   hint: "Inverta a máscara inteira: 255 menos cada octeto.",
                   why: "Curinga é o inverso da máscara: /26 vira 0.0.0.63." },
                 { q: "192.168.1.64/25 é o nome de um bloco válido?",
-                  choices: ["Não: blocos /25 começam em .0 e .128; o .64 é um host dentro do bloco 192.168.1.0/25",
+                  choices: ["Não: blocos /25 começam em .0 e .128, então o .64 é um host",
                     "Sim: qualquer endereço com prefixo nomeia um bloco",
-                    "Sim, porque .64 é múltiplo de 64",
-                    "Não, porque /25 só existe em redes públicas"],
-                  answer: "Não: blocos /25 começam em .0 e .128; o .64 é um host dentro do bloco 192.168.1.0/25",
+                    "Sim, porque .64 é múltiplo de 64 e todo bloco começa em múltiplo de 64",
+                    "Não, porque o /25 só existe em redes públicas entregues por provedores"],
+                  answer: "Não: blocos /25 começam em .0 e .128, então o .64 é um host",
                   steps: ["Bloco /25 tem 128 endereços e só começa em múltiplo de 128: .0 ou .128. No endereço de rede, os bits de host são todos 0.",
                     "O .64 tem bits de host diferentes de zero: é endereço de equipamento dentro da faixa .0–.127, não nome de bloco. É o alinhamento do CIDR."],
                   others: "prefixo sozinho não transforma host em rede; múltiplo de 64 é o alinhamento do /26, não do /25; e /25 é comum em rede privada.",
@@ -6559,53 +6605,53 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 { q: "Ao emprestar 1 bit a mais da parte de host para criar sub-redes, o que acontece?",
                   choices: ["O número de sub-redes dobra e os hosts de cada uma caem pela metade",
                     "O número de sub-redes e de hosts dobra ao mesmo tempo",
-                    "Nada muda: bits emprestados são apenas decorativos",
+                    "Nada muda até que as máscaras dos computadores sejam trocadas",
                     "A rede passa a ter o dobro de endereços no total"],
                   answer: "O número de sub-redes dobra e os hosts de cada uma caem pela metade",
                   steps: ["Sub-redes são 2 elevado aos bits emprestados: um bit a mais, o dobro de sub-redes.",
                     "Ao mesmo tempo, sobra um bit a menos para host em cada sub-rede: metade dos endereços por sub-rede. O total de endereços do bloco pai não muda — só é repartido."],
-                  others: "não dá para dobrar os dois lados com os mesmos 32 bits; o bit emprestado é justamente o que define as sub-redes; e o total de endereços é fixo, definido pelo bloco pai.",
+                  others: "não dá para dobrar os dois lados com os mesmos 32 bits; a divisão muda assim que o prefixo muda, e trocar as máscaras é parte de aplicar o plano; e o total de endereços é fixo, definido pelo bloco pai.",
                   hint: "É um equilíbrio: mais sub-redes, cada uma menor.",
                   why: "Cada bit emprestado dobra as sub-redes e corta os hosts pela metade." },
                 { q: "Por que duas sub-redes não podem se sobrepor?",
-                  choices: ["Um endereço pertenceria a duas redes ao mesmo tempo e o roteador não saberia para onde entregar",
+                  choices: ["Um mesmo endereço pertenceria a duas redes ao mesmo tempo",
                     "Porque a máscara ficaria inválida",
-                    "Porque o broadcast deixaria de funcionar em toda a empresa",
+                    "Porque o broadcast deixaria de funcionar na empresa",
                     "Porque sub-redes sobrepostas consomem o dobro de energia"],
-                  answer: "Um endereço pertenceria a duas redes ao mesmo tempo e o roteador não saberia para onde entregar",
+                  answer: "Um mesmo endereço pertenceria a duas redes ao mesmo tempo",
                   steps: ["Se 192.168.1.0/25 (0–127) e 192.168.1.64/26 (64–127) coexistem, o endereço .100 está nas duas faixas.",
-                    "Sem um dono único para cada endereço, o roteamento fica ambíguo e a comunicação quebra de forma intermitente, difícil de diagnosticar."],
+                    "O roteador escolhe a rota mais específica (/26), e quem usa o .100 na rede /25 fica inalcançável. No mesmo roteador, o Cisco IOS nem aceita a segunda interface."],
                   others: "as máscaras, isoladas, continuam válidas — o problema é a faixa repetida; o broadcast de cada rede continua existindo; e consumo de energia não tem relação com endereçamento.",
                   hint: "O que acontece com um endereço que está em duas faixas ao mesmo tempo?",
-                  why: "Sobreposição gera ambiguidade de roteamento." },
+                  why: "Sobreposição deixa um endereço com dois donos." },
                 { q: "O gateway de uma sub-rede precisa ser o primeiro host válido?",
-                  choices: ["Não é regra do protocolo: é uma convenção (primeiro ou último host) que deve ser documentada e seguida sempre",
-                    "Sim, o protocolo exige o primeiro host",
-                    "Sim, e o último host é proibido para qualquer uso",
+                  choices: ["Não: é uma convenção, que deve ser documentada e seguida",
+                    "Sim, o protocolo IP exige que o roteador fique no primeiro host",
+                    "Sim, e o último host fica reservado para um segundo roteador",
                     "Não, o gateway deve ser o endereço de broadcast"],
-                  answer: "Não é regra do protocolo: é uma convenção (primeiro ou último host) que deve ser documentada e seguida sempre",
+                  answer: "Não: é uma convenção, que deve ser documentada e seguida",
                   steps: ["Qualquer host válido pode ser o gateway. As convenções mais comuns são o primeiro (.1 num /24) ou o último host da faixa.",
                     "O que importa é documentar e manter o padrão, para qualquer técnico encontrar o gateway sem adivinhar."],
                   others: "o protocolo não impõe posição nenhuma; o último host é um endereço válido como outro qualquer; e broadcast nunca pode ser configurado num equipamento.",
                   hint: "Convenção de projeto não é regra de protocolo.",
                   why: "Gateway no primeiro host é convenção, não obrigação." },
                 { q: "Ao planejar sub-redes para um departamento com 50 computadores que está contratando, qual é a escolha mais profissional?",
-                  choices: ["Reservar folga para crescimento (por exemplo, um /25) em vez do tamanho exato de hoje",
+                  choices: ["Reservar folga para crescimento, como um /25",
                     "Usar o menor bloco possível, mesmo que fique cheio em meses",
-                    "Dar um endereço público para cada computador",
+                    "Dar um endereço público para cada computador contratado",
                     "Colocar todos os departamentos na mesma sub-rede para simplificar"],
-                  answer: "Reservar folga para crescimento (por exemplo, um /25) em vez do tamanho exato de hoje",
+                  answer: "Reservar folga para crescimento, como um /25",
                   steps: ["Um /26 comporta 62 hosts: serve hoje, mas uma rodada de contratações obriga a renumerar todo mundo.",
                     "Um /25 (126 hosts) custa endereços que sobram no bloco, mas evita uma migração dolorosa depois. Planejar é equilibrar eficiência e crescimento."],
                   others: "o tamanho exato de hoje vira problema amanhã; endereço público por computador é desperdício e exposição desnecessária; e juntar departamentos perde a segmentação e o controle de acesso entre eles.",
                   hint: "Renumerar uma rede inteira depois sai muito mais caro que sobrar endereço hoje.",
                   why: "Folga planejada evita renumeração futura." },
                 { q: "Ao dividir um /24 em sub-redes iguais, o que decide o novo prefixo?",
-                  choices: ["A quantidade de sub-redes pedida: bits emprestados são o menor b com 2^b ≥ sub-redes",
-                    "A quantidade de hosts do menor grupo",
+                  choices: ["A quantidade de sub-redes, que define os bits emprestados",
+                    "A quantidade de hosts do menor grupo, arredondada para cima",
                     "O primeiro octeto do endereço base",
-                    "A máscara padrão da classe do endereço"],
-                  answer: "A quantidade de sub-redes pedida: bits emprestados são o menor b com 2^b ≥ sub-redes",
+                    "A máscara padrão da classe do endereço, somada a 1 bit por sub-rede"],
+                  answer: "A quantidade de sub-redes, que define os bits emprestados",
                   steps: ["No FLSM, a pergunta é “quantas sub-redes?”: 4 sub-redes pedem 2 bits emprestados (2^2 = 4) e o /24 vira /26.",
                     "Depois confira o outro lado: os hosts que sobram por sub-rede precisam atender o maior grupo. Quantidade de sub-redes e hosts por sub-rede são as duas metades da conta."],
                   others: "hosts do menor grupo não dimensionam sub-rede igual; primeiro octeto e classe não mandam mais no tamanho — quem manda é a demanda.",
@@ -6622,11 +6668,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 { text: "Um técnico viu o endereço 172.16.45.0/22 num servidor e concluiu que a " +
                   "configuração estava errada, “porque endereço de host não termina em .0”.",
                 q: "O técnico está certo?",
-                choices: ["Não: num /22 a faixa é 172.16.44.0–172.16.47.255, e 172.16.45.0 é um host válido",
-                  "Sim: .0 é sempre endereço de rede, em qualquer prefixo",
+                choices: ["Não: num /22 a faixa é .44.0–.47.255, e 172.16.45.0 é um host válido",
+                  "Sim: .0 é sempre o endereço de rede, em qualquer prefixo, e nunca pode ir para um servidor",
                   "Sim: servidores só podem usar endereços terminados em .1",
                   "Não: o problema é que 172.16 é um endereço público"],
-                answer: "Não: num /22 a faixa é 172.16.44.0–172.16.47.255, e 172.16.45.0 é um host válido",
+                answer: "Não: num /22 a faixa é .44.0–.47.255, e 172.16.45.0 é um host válido",
                 steps: ["A fronteira do /22 cai no 3º octeto, com faixas de 4 em 4: 44–47. A rede é 172.16.44.0 e o broadcast, 172.16.47.255.",
                   "Os hosts válidos vão de 172.16.44.1 a 172.16.47.254, incluindo 172.16.45.0. Só o primeiro endereço do bloco é especial."],
                 others: "a regra do .0 só vale quando ele é o início do bloco; não existe regra de terminar em .1; e 172.16 está na faixa privada 172.16–31.",
@@ -6636,8 +6682,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 q: "Onde está o erro?",
                 choices: ["A curinga do /26 é 0.0.0.63; 0.0.0.127 libera 128 endereços, o dobro do bloco",
                   "Lista de acesso não aceita máscara curinga",
-                  "O bloco /26 deveria ser escrito como /25 na regra",
-                  "A curinga certa seria 255.255.255.192"],
+                  "O bloco deveria ser escrito como /25 na regra, porque a curinga trabalha com metades",
+                  "A curinga certa seria 255.255.255.192, a mesma máscara configurada na interface do /26"],
                 answer: "A curinga do /26 é 0.0.0.63; 0.0.0.127 libera 128 endereços, o dobro do bloco",
                 steps: ["Máscara do /26: 255.255.255.192. Curinga é o inverso: 255 − 192 = 63, ou seja, 0.0.0.63, que libera os 64 endereços do bloco .128–.191.",
                   "Com 0.0.0.127, a regra libera .128–.255: o bloco vizinho inteiro entrou junto. Em lista de acesso, curinga errada é permissão a mais."],
@@ -6649,11 +6695,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 { text: "No plano de endereçamento, a Rede A é 192.168.1.0/25 e a Rede B é " +
                   "192.168.1.64/26. Depois da implantação, alguns equipamentos ficaram inacessíveis.",
                 q: "Qual é o erro do plano?",
-                choices: ["As faixas se sobrepõem: B está dentro de A (64–127 pertence às duas)",
+                choices: ["As faixas se sobrepõem: 64–127 pertence às duas redes",
                   "O prefixo /26 é inválido em redes privadas",
-                  "Falta um endereço de broadcast para a Rede B",
-                  "As duas redes deveriam usar a mesma máscara"],
-                answer: "As faixas se sobrepõem: B está dentro de A (64–127 pertence às duas)",
+                  "Falta um endereço de broadcast para a Rede B, que ficou sem o seu próprio",
+                  "As duas redes deveriam usar a mesma máscara, porque são vizinhas"],
+                answer: "As faixas se sobrepõem: 64–127 pertence às duas redes",
                 steps: ["A Rede A cobre .0–.127 e a Rede B cobre .64–.127: a faixa de B está inteira dentro da de A.",
                   "Endereços entre .64 e .127 têm dois donos, e o roteador não sabe para qual rede entregar. A correção é redesenhar as faixas sem interseção."],
                 others: "/26 é um prefixo comum em qualquer rede; toda sub-rede já tem seu broadcast calculado, ele não é configurado à parte; e máscaras diferentes entre sub-redes são normais — o problema é a faixa repetida, não a máscara.",
@@ -6678,7 +6724,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 choices: ["192.168.1.191 é o broadcast da sub-rede, não um host válido",
                   "Gateways precisam terminar em .1 obrigatoriamente",
                   "O prefixo /26 não permite gateway",
-                  "O endereço deveria ser 192.168.1.128"],
+                  "O endereço deveria ser 192.168.1.128, o primeiro da sub-rede"],
                 answer: "192.168.1.191 é o broadcast da sub-rede, não um host válido",
                 steps: ["A faixa do /26 a partir de .128 vai até .191: rede .128, hosts .129–.190 e broadcast .191.",
                   "Broadcast não pode ser configurado em equipamento. O gateway deve ser um host válido, por exemplo .129 (primeiro) ou .190 (último), conforme a convenção da rede."],
@@ -6877,7 +6923,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 chip: "Papel do endereço", display: ipDisplay(roleAddr, np), bitsPrefix: np,
                 question: "Na faixa do bloco /" + np + " a que ele pertence, qual é o papel desse endereço?",
                 mode: "choice", choices: roleOptions, answer: roleAnswer,
-                steps: [rangeStep(nC),
+                steps: [rangeStep(calcSubnet(roleAddr, np)),
                   "Início da faixa é a rede (bits de host em 0), fim é o broadcast (bits de host em 1) e tudo no meio é host válido.",
                   '<span class="answer-line">' + roleAnswer + "</span>"],
                 hint: "Monte a faixa completa e veja se o endereço é a primeira ponta, a última ou o meio.",
@@ -6983,9 +7029,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 ? "Cabe: /" + planPfx + " gera " + Math.pow(2, bNeed) + " sub-redes com " + planHosts + " hosts cada"
                 : "Não cabe em sub-redes iguais: /" + planPfx + " gera as sub-redes, mas só " + planHosts + " hosts por sub-rede";
               var pcOptions = shuffle([pcAnswer,
-                fits ? "Não cabe: faltam sub-redes no /24"
-                     : "Cabe: basta emprestar mais um bit",
-                "Cabe sempre, porque o /24 tem 254 hosts no total",
+                fits ? "Não cabe: um /24 não gera " + wantSubnets + " sub-redes desse tamanho"
+                     : "Cabe: emprestando mais um bit, cada sub-rede passa a comportar os " + wantHosts + " hosts",
+                "Cabe sempre, porque o /24 tem 254 hosts no total, mais do que o pedido",
                 "Não dá para saber sem o endereço base"]);
               return {
                 chip: "O plano cabe?", display: bigDisplay(wantSubnets + " sub-redes · " + wantHosts + " hosts"),
@@ -7142,7 +7188,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               question: "Uma empresa adota a convenção de gateway no último host válido. " +
                 "Qual endereço deve ser configurado no roteador dessa sub-rede?",
               format: "(formato 192.168.1.190)", parseKind: "ip", answer: dotted(scenC.lastHost),
-              steps: [hostStep(scenC), rangeStep(scenC),
+              steps: [hostStep(scenC), rangeStep(calcSubnet(scenC.network, scenPfx)),
                 "O último host válido é o broadcast − 1: <code>" + dotted(scenC.broadcast) +
                   "</code> − 1. (A convenção do primeiro host daria <code>" +
                   dotted(scenC.firstHost) + "</code>; o enunciado pede a do último.)",
@@ -7727,7 +7773,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
 
         /* ---------- tema VLSM ---------- */
         function genVLSM(kind, tier, variant, seed) {
-          var names = shuffle(["Vendas", "Suporte", "Financeiro", "Engenharia", "Recepção", "Link WAN"]);
+          var names = shuffle(["Vendas", "Suporte", "Financeiro", "Engenharia", "Recepção"]);
           var demandSets = tier === "basico"
             ? [[25, 10, 2], [14, 6, 2], [30, 12, 2], [20, 10, 5]]
             : tier === "intermediario"
@@ -7736,7 +7782,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           var demands = pick(demandSets);
           /* departamentos na ordem apresentada (embaralhada) */
           var presented = shuffle(demands.map(function (hosts, i) {
-            return { name: names[i], hosts: hosts };
+            /* link entre roteadores usa exatamente 2 hosts, como na teoria */
+            return { name: hosts === 2 ? "Link WAN" : names[i], hosts: hosts };
           }));
           /* alocação: maior demanda primeiro */
           var baseOctets = pick([[192, 168, randInt(0, 20), 0], [10, randInt(0, 20), 0, 0],
@@ -7777,22 +7824,22 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             if (kind === "conceito3") {
               var conceito3Bank = [
                 { q: "O que é o VLSM?",
-                  choices: ["Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai, conforme a demanda de cada sub-rede",
-                    "Usar a mesma máscara em todas as sub-redes para simplificar",
+                  choices: ["Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai",
+                    "Usar a mesma máscara em todas, no tamanho da maior demanda",
                     "Um protocolo de roteamento entre filiais",
                     "Um tipo de cabo para links entre roteadores"],
-                  answer: "Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai, conforme a demanda de cada sub-rede",
+                  answer: "Usar máscaras de tamanhos diferentes dentro do mesmo bloco pai",
                   steps: ["Em vez de fatiar o bloco em pedaços iguais, cada departamento recebe o tamanho exato da sua necessidade: uma LAN de 50 hosts ganha um /26, um link de 2 hosts ganha um /30.",
                     "Somando os blocos sob medida, sobra muito mais espaço livre para o futuro do que com sub-redes iguais."],
                   others: "máscara igual para todas é o subnetting clássico, justamente o que o VLSM supera; VLSM é técnica de endereçamento, não protocolo de roteamento; e não tem relação com cabos.",
                   hint: "Variable Length: comprimento variável de quê?",
                   why: "VLSM é máscara de tamanho variável por demanda." },
                 { q: "Por que, no VLSM, a alocação começa pela maior demanda?",
-                  choices: ["Para cada bloco cair num endereço alinhado, sem deixar buracos que impeçam encaixar os blocos grandes",
-                    "Porque departamentos maiores têm prioridade política",
-                    "Porque o DHCP exige essa ordem",
+                  choices: ["Para os blocos grandes caírem alinhados, sem deixar buracos",
+                    "Porque departamentos maiores têm prioridade no uso da rede da empresa",
+                    "Porque o DHCP distribui endereços do maior para o menor departamento",
                     "Para o broadcast ficar no endereço .255"],
-                  answer: "Para cada bloco cair num endereço alinhado, sem deixar buracos que impeçam encaixar os blocos grandes",
+                  answer: "Para os blocos grandes caírem alinhados, sem deixar buracos",
                   steps: ["Um bloco de 64 só pode começar em múltiplos de 64. Se um bloco pequeno ocupar o início, o grande pode não encaixar no espaço que sobra, mesmo havendo endereços livres.",
                     "Alocando do maior para o menor, cada bloco cai naturalmente num início válido e os pequenos preenchem os vãos — como arrumar uma mala com os itens grandes primeiro."],
                   others: "não é questão de prioridade, e sim de alinhamento de endereços; o DHCP distribui endereços dentro da sub-rede, não define a ordem do plano; e o broadcast depende do bloco, não da ordem de alocação.",
@@ -7800,9 +7847,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   why: "Maior primeiro garante alinhamento sem buracos." },
                 { q: "Qual prefixo é o clássico para um link ponto a ponto entre dois roteadores?",
                   choices: ["/30, com exatamente 2 hosts utilizáveis",
-                    "/24, para sobrar espaço",
-                    "/32, um endereço para cada roteador",
-                    "/16, por ser link de longa distância"],
+                    "/24, para sobrar espaço para novos roteadores",
+                    "/32, com exatamente um endereço para cada roteador",
+                    "/16, por ser um link de longa distância entre cidades"],
                   answer: "/30, com exatamente 2 hosts utilizáveis",
                   steps: ["Um link entre dois roteadores precisa de 2 endereços de host: um para cada ponta. O /30 tem bloco 4 (rede, 2 hosts, broadcast) — o tamanho exato.",
                     "Existe também o /31 (RFC 3021), que usa os 2 endereços sem rede/broadcast separados, comum em provedores; em LANs, continua valendo a regra do −2."],
@@ -7810,11 +7857,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   hint: "Quantas pontas tem um link ponto a ponto?",
                   why: "O /30 entrega exatamente os 2 hosts do link." },
                 { q: "Depois de montar um plano VLSM, o que um projetista profissional faz com ele?",
-                  choices: ["Documenta numa tabela (departamento, rede/prefixo, faixa, gateway, broadcast), por exemplo num IPAM",
+                  choices: ["Documenta numa tabela ou num IPAM, com rede, faixa e gateway",
                     "Guarda de cabeça e apaga os rascunhos",
                     "Anuncia o plano em broadcast para a rede aprender",
                     "Configura todos os endereços como públicos"],
-                  answer: "Documenta numa tabela (departamento, rede/prefixo, faixa, gateway, broadcast), por exemplo num IPAM",
+                  answer: "Documenta numa tabela ou num IPAM, com rede, faixa e gateway",
                   steps: ["Sem documentação, ninguém sabe quais endereços estão livres ou de quem é cada faixa — e endereços “perdidos” são o desperdício mais comum em redes reais.",
                     "A tabela do plano é a referência para crescimento, troubleshooting e auditoria."],
                   others: "guardar de cabeça não escala e some com a troca de equipe; broadcast não ensina plano de endereçamento a ninguém; e tornar endereços públicos não tem relação com documentação.",
@@ -7822,9 +7869,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   why: "Plano VLSM vira tabela documentada (IPAM)." },
                 { q: "Na prática de uma empresa, cada sub-rede do plano VLSM costuma corresponder a quê?",
                   choices: ["A uma VLAN no switch, segmentando os departamentos",
-                    "A um cabo físico separado para cada computador",
+                    "A um cabo físico separado entre cada computador e o roteador",
                     "A um endereço público diferente",
-                    "A um servidor DHCP exclusivo"],
+                    "A um servidor DHCP exclusivo, instalado no próprio departamento"],
                   answer: "A uma VLAN no switch, segmentando os departamentos",
                   steps: ["Vendas na VLAN 10 com sua sub-rede, Financeiro na VLAN 20 com a dele: a VLAN separa no switch e a sub-rede separa no endereçamento.",
                     "O VLSM é o mapa de endereços dessa segmentação — é assim que se controla quem fala com quem."],
@@ -7832,11 +7879,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   hint: "Segmentação lógica no switch tem um nome de quatro letras.",
                   why: "Cada sub-rede costuma ser uma VLAN." },
                 { q: "Um departamento de 50 pessoas está contratando rápido. Entregar um /26 (62 hosts) é a melhor escolha?",
-                  choices: ["Nem sempre: às vezes vale entregar um bloco maior hoje para não renumerar todo mundo em poucos meses",
-                    "Sim, sempre o menor bloco possível, sem exceção",
-                    "Não, o certo é um /30 para forçar economia",
+                  choices: ["Nem sempre: um bloco maior hoje pode evitar renumerar depois",
+                    "Sim: no VLSM vale sempre o menor bloco possível, sem exceção",
+                    "Não: o certo é um /30, para economizar endereços e forçar o rodízio",
                     "Sim, porque /26 é o prefixo padrão de departamentos"],
-                  answer: "Nem sempre: às vezes vale entregar um bloco maior hoje para não renumerar todo mundo em poucos meses",
+                  answer: "Nem sempre: um bloco maior hoje pode evitar renumerar depois",
                   steps: ["VLSM é eficiência, não avareza: o bloco exato de hoje pode virar uma migração dolorosa amanhã.",
                     "Se há espaço no bloco pai e crescimento previsto, um /25 dá fôlego e evita renumerar equipamentos, regras e documentação."],
                   others: "o menor bloco possível ignora crescimento e custo de migração; /30 só tem 2 hosts, não atende 50 pessoas; e não existe prefixo “padrão de departamento” — o tamanho vem da demanda.",
@@ -7851,11 +7898,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "tentou encaixar Vendas (bloco 64). Sobraram os endereços .16–.63 livres, " +
                   "mas Vendas teve que começar em .64.",
                 q: "O que deu errado?",
-                choices: ["A ordem de alocação: bloco de 64 só começa em múltiplo de 64; alocando o menor primeiro, o espaço .16–.63 ficou preso num limbo",
-                  "O bloco do Financeiro deveria ser 64 também",
+                choices: ["A ordem: um bloco de 64 só começa em múltiplo de 64, então o maior vai primeiro",
+                  "O bloco do Financeiro deveria ser 64 também, igual ao de Vendas",
                   "Faltou configurar o gateway de Vendas",
                   "Endereços .16–.63 são reservados para broadcast"],
-                answer: "A ordem de alocação: bloco de 64 só começa em múltiplo de 64; alocando o menor primeiro, o espaço .16–.63 ficou preso num limbo",
+                answer: "A ordem: um bloco de 64 só começa em múltiplo de 64, então o maior vai primeiro",
                 steps: ["Blocos precisam começar alinhados: um bloco de 64 começa em .0, .64, .128 ou .192.",
                   "Com o Financeiro em .0–.15, o próximo início válido para Vendas era .64, e .16–.63 ficou livre mas fragmentado. Alocando Vendas primeiro (.0–.63), tudo encaixa sem buraco."],
                 others: "igualar os blocos desperdiçaria endereços, que é o que o VLSM evita; gateway não influencia o encaixe dos blocos; e .16–.63 são endereços comuns, só ficaram desalinhados para o bloco grande.",
@@ -7864,11 +7911,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "No plano, a sub-rede de Vendas vai de .0 a .63 e a do Suporte foi " +
                   "planejada começando em .63. Depois da implantação, houve conflito de endereços.",
                 q: "Qual é o erro?",
-                choices: ["A próxima sub-rede deve começar depois do broadcast da anterior (.64), não no broadcast (.63)",
-                  "Sub-redes vizinhas precisam ter o mesmo tamanho",
+                choices: ["O .63 é o broadcast de Vendas; a próxima sub-rede começa em .64",
+                  "Sub-redes vizinhas precisam ter o mesmo tamanho para não gerar conflito",
                   "O endereço .63 deveria ser o gateway de Vendas",
-                  "Faltou reservar um endereço para o DHCP entre as sub-redes"],
-                answer: "A próxima sub-rede deve começar depois do broadcast da anterior (.64), não no broadcast (.63)",
+                  "Faltou reservar um endereço livre para o DHCP entre as duas sub-redes"],
+                answer: "O .63 é o broadcast de Vendas; a próxima sub-rede começa em .64",
                 steps: ["O .63 é o broadcast de Vendas — ainda pertence à faixa dela.",
                   "Começar o Suporte em .63 sobrepõe as duas sub-redes naquele endereço. A sequência correta é: cada sub-rede começa logo após o broadcast da anterior."],
                 others: "tamanhos diferentes entre sub-redes são a essência do VLSM; gateway é um host válido, nunca o broadcast; e não existe endereço reservado entre sub-redes — a sequência é contínua.",
@@ -7877,11 +7924,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "Um departamento cresceu para 63 computadores e o técnico manteve a " +
                   "sub-rede /26 dele, dizendo que “o bloco tem 64 endereços, então cabe”.",
                 q: "O técnico está certo?",
-                choices: ["Não: dos 64 endereços, rede e broadcast saem da conta e sobram 62 hosts — 63 computadores exigem um /25",
-                  "Sim: 64 endereços comportam 63 computadores e ainda sobra um",
+                choices: ["Não: um /26 tem 62 hosts utilizáveis, então é preciso um /25",
+                  "Sim: 64 endereços comportam 63 computadores, e ainda sobra um livre",
                   "Sim, desde que o gateway use o endereço de rede",
                   "Não: o problema é que /26 só funciona até 60 computadores por limitação do switch"],
-                answer: "Não: dos 64 endereços, rede e broadcast saem da conta e sobram 62 hosts — 63 computadores exigem um /25",
+                answer: "Não: um /26 tem 62 hosts utilizáveis, então é preciso um /25",
                 steps: ["Bloco de 64 endereços não significa 64 computadores: o primeiro é a rede e o último, o broadcast.",
                   "Sobram 62 hosts utilizáveis. Passar um pouquinho da fronteira (62 → 63) dobra o bloco necessário: /25, com 126 hosts."],
                 others: "a conta esquece rede e broadcast; gateway não pode usar o endereço de rede; e o limite é do endereçamento, não do switch.",
@@ -7890,11 +7937,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "Para ligar dois roteadores da empresa, o técnico reservou um /24 inteiro " +
                   "do bloco de endereços. O gerente de redes pediu para refazer o plano.",
                 q: "Por que o gerente está certo?",
-                choices: ["Um link ponto a ponto precisa de 2 hosts: um /30 resolve e devolve 252 endereços ao bloco",
-                  "Links entre roteadores exigem endereços públicos",
+                choices: ["Um link ponto a ponto só precisa de 2 hosts: basta um /30",
+                  "Links entre roteadores exigem endereços públicos nas duas pontas",
                   "O /24 é proibido dentro de empresas",
-                  "Roteadores não aceitam máscara /24"],
-                answer: "Um link ponto a ponto precisa de 2 hosts: um /30 resolve e devolve 252 endereços ao bloco",
+                  "Roteadores não aceitam a máscara /24 em interfaces que ligam outros roteadores"],
+                answer: "Um link ponto a ponto só precisa de 2 hosts: basta um /30",
                 steps: ["Duas pontas, dois endereços de host: o /30 (bloco 4) é o tamanho exato do link.",
                   "Reservar um /24 tranca 252 endereços que poderiam atender departamentos inteiros — o desperdício que o VLSM existe para evitar."],
                 others: "links internos usam endereços privados normalmente; /24 é a máscara mais comum em LANs de empresa; e roteadores aceitam qualquer máscara válida — o problema é desperdício, não compatibilidade.",
@@ -8103,8 +8150,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               var newBlockSize = blockForHosts(newDemand);
               return {
                 chip: "Nova demanda", display: display, bitsPrefix: null,
-                question: "Um departamento novo, com " + newDemand + " hosts, será atendido " +
-                  "pelo espaço livre desse plano. Qual é o endereço de rede da sub-rede dele?",
+                question: (newDemand === 2 ? "Um novo link entre roteadores" : "Um departamento novo") +
+                  ", com " + newDemand + " hosts, será atendido " +
+                  "pelo espaço livre desse plano. Qual é o endereço de rede dessa nova sub-rede?",
                 format: "(formato 192.168.1.116)", parseKind: "ip", answer: nextFree,
                 steps: allocSteps.concat([
                   "O próximo endereço livre depois de todas as alocações é <code>" + nextFree + "</code>.",
@@ -8289,7 +8337,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             var fitDisplay =
               '<div class="scenario"><p class="scenario-title">Bloco disponível: um único /24 (256 endereços)</p><ul>' +
               fitDemands.map(function (h, i) {
-                return "<li><span>Departamento " + "ABCDE"[i] + '</span><span class="mono">' +
+                return "<li><span>" + (h === 2 ? "Link WAN" : "Departamento " + "ABCDE"[i]) + '</span><span class="mono">' +
                   h + " hosts</span></li>";
               }).join("") + "</ul></div>";
             return {
@@ -8305,7 +8353,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   }).join("; ") + ".",
                 "Soma dos blocos: " + fitBlocks.join(" + ") + " = <strong>" + fitTotal + "</strong> endereços.",
                 fits
-                  ? "Como " + fitTotal + " ≤ 256, cabe — e ainda sobram " + (256 - fitTotal) + " endereços."
+                  ? "Como " + fitTotal + " ≤ 256, cabe" + (fitTotal < 256 ? " — e ainda sobram " + (256 - fitTotal) + " endereços." : ", sem sobra.")
                   : "Como " + fitTotal + " > 256, não cabe: seria preciso um bloco pai maior " +
                     "(um /23 tem 512) ou reduzir alguma demanda.",
                 '<span class="answer-line">' + (fits ? "Sim, cabe." : "Não cabe.") + "</span>"
@@ -8320,7 +8368,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             };
           }
           if (kind === "crescimento") {
-            var growDept = pick(sorted);
+            /* um link ponto a ponto não cresce: só departamentos entram aqui */
+            var growDept = pick(sorted.filter(function (d) { return d.hosts > 2; }));
             var capacity = growDept.block - 2;
             var canGrow = capacity > growDept.hosts && Math.random() < 0.5;
             var newHosts = canGrow
@@ -8330,7 +8379,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             return {
               chip: "Crescimento", display: display, bitsPrefix: null,
               question: growDept.name + " cresceu e agora precisa de " + newHosts +
-                " hosts. A sub-rede atual dele comporta esse crescimento sem renumerar?",
+                " hosts. A sub-rede atual comporta esse crescimento sem renumerar?",
               mode: "choice",
               choices: ["Sim", "Não"],
               answer: canGrow ? "Sim" : "Não",
@@ -8512,27 +8561,27 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "quatro redes /24. Pacotes para a quarta rede chegam à filial e somem, " +
                   "gerando reclamações de “rede que não responde”.",
                 q: "Qual é a explicação e a prática recomendada?",
-                choices: ["O resumo cobre também a rede vazia; uma rota nula (discard) descarta esses pacotes de forma limpa, sem loop",
+                choices: ["O resumo cobre também a rede vazia; uma rota nula descarta esses pacotes",
                   "O anúncio /22 está errado porque resumos só podem cobrir 2 redes",
-                  "A matriz deveria anunciar uma rota mais específica para a rede vazia",
+                  "A matriz deveria anunciar uma rota mais específica para a rede vazia até ela ser criada",
                   "Falta configurar broadcast na quarta rede"],
-                answer: "O resumo cobre também a rede vazia; uma rota nula (discard) descarta esses pacotes de forma limpa, sem loop",
+                answer: "O resumo cobre também a rede vazia; uma rota nula descarta esses pacotes",
                 steps: ["Quem anuncia o resumo atrai todo o tráfego do bloco, inclusive o da parte que não existe.",
                   "A rota nula faz esses pacotes morrerem de forma controlada na filial, em vez de voltarem pela rota padrão e circularem em loop até expirar."],
                 others: "resumos podem cobrir 2, 4, 8, 16 redes — o /22 está correto; anunciar rota para rede inexistente só pioraria o problema; e broadcast não se configura numa rede que nem existe.",
                 hint: "Para onde vai um pacote cuja rede está no resumo, mas não existe?",
                 why: "Resumo com buraco pede rota nula." },
-              { text: "Um engenheiro tentou resumir 192.168.1.0/24 e 192.168.2.0/24 num único " +
-                  "anúncio e o tráfego da rede 192.168.0.0/24, de outra filial, começou a " +
-                  "chegar no roteador dele.",
+              { text: "Um engenheiro anunciou 192.168.0.0/22 para resumir 192.168.1.0/24 e " +
+                  "192.168.2.0/24. Semanas depois, a rota da rede 192.168.0.0/24, de outra " +
+                  "filial, caiu, e os pacotes para ela passaram a chegar no roteador dele.",
                 q: "O que aconteceu?",
-                choices: ["O par 1–2 é desalinhado: o resumo que o cobre também inclui as redes 0 e 3, atraindo tráfego alheio",
-                  "As redes /24 não podem ser resumidas em hipótese alguma",
+                choices: ["O par 1–2 é desalinhado, e o resumo também inclui as redes 0 e 3",
+                  "Redes /24 não podem ser resumidas: a sumarização exige prefixos menores que /16",
                   "O roteador da outra filial está com a máscara errada",
                   "Faltou uma rota padrão no roteador"],
-                answer: "O par 1–2 é desalinhado: o resumo que o cobre também inclui as redes 0 e 3, atraindo tráfego alheio",
+                answer: "O par 1–2 é desalinhado, e o resumo também inclui as redes 0 e 3",
                 steps: ["Pares que resumem em /23 começam em octeto par: 0–1, 2–3, 4–5. O par 1–2 não forma um /23 exato.",
-                  "O prefixo comum de 1 e 2 é /22, que cobre 0–3: ao anunciar 192.168.0.0/22, o engenheiro passou a atrair também o tráfego das redes 0 e 3."],
+                  "O prefixo comum de 1 e 2 é /22, que cobre 0–3. Enquanto a rota 192.168.0.0/24 da outra filial existia, ela vencia por ser mais específica. Quando caiu, só o /22 combinava com o destino, e o tráfego foi para o lugar errado."],
                 others: "redes /24 resumem normalmente quando estão alinhadas; o problema nasceu do anúncio dele, não da outra filial; e rota padrão não corrige um resumo que inclui redes alheias.",
                 hint: "Confira o alinhamento do par 1–2 em binário.",
                 why: "Resumo desalinhado inclui redes de terceiros." },
@@ -8541,9 +8590,9 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "roteador. Um pacote para 192.168.2.50 chegou.",
                 q: "Para qual rota ele será encaminhado?",
                 choices: ["Para a rota /24, porque o prefixo mais longo vence",
-                  "Para a rota /22, porque ela foi criada primeiro",
+                  "Para a rota /22, porque ela foi criada primeiro e cobre mais redes",
                   "Para as duas, em duplicidade",
-                  "Para a rota padrão, porque há conflito"],
+                  "Para a rota padrão, porque há conflito entre as outras duas"],
                 answer: "Para a rota /24, porque o prefixo mais longo vence",
                 steps: ["As duas rotas combinam com o destino, mas a /24 descreve a rede dele com mais precisão.",
                   "É o longest prefix match: o resumo continua valendo para o restante do bloco, e a rota específica funciona como exceção pontual — sem precisar desfazer o resumo."],
@@ -8554,11 +8603,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   "espalhadas (10.5.0.0/24, 192.168.7.0/24, 172.16.3.0/24…). A tabela de " +
                   "roteamento da matriz tem centenas de linhas e vive instável.",
                 q: "Qual é a causa raiz e a direção da solução?",
-                choices: ["Falta endereçamento hierárquico alinhado: sem blocos contíguos por filial, não há como resumir",
+                choices: ["Faltam blocos contíguos e alinhados por filial, que permitam resumir",
                   "Faltam roteadores mais potentes na matriz",
-                  "As filiais deveriam usar apenas endereços públicos",
-                  "O problema é o uso de máscaras diferentes nas filiais"],
-                answer: "Falta endereçamento hierárquico alinhado: sem blocos contíguos por filial, não há como resumir",
+                  "As filiais deveriam usar endereços públicos, que já vêm resumidos pelo provedor",
+                  "O problema é o uso de máscaras diferentes nas filiais, que impede o roteamento"],
+                answer: "Faltam blocos contíguos e alinhados por filial, que permitam resumir",
                 steps: ["Sumarizar exige redes contíguas e alinhadas. Com endereços espalhados, cada rede precisa ser anunciada separadamente, para sempre.",
                   "Com planejamento hierárquico (filial A com 10.1.0.0/16, filial B com 10.2.0.0/16…), cada filial anuncia uma rota só e a tabela fica pequena e estável."],
                 others: "roteador mais potente trata o sintoma, não a causa; endereço público não cria contiguidade; e máscaras diferentes são normais — o problema é a falta de blocos alinhados.",
@@ -9131,11 +9180,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             var routeConcepts = [
               {
                 question: "O que significa a rota 0.0.0.0/0 numa tabela de roteamento?",
-                choices: ["Rota padrão: combina com qualquer destino e só é usada quando nenhuma outra rota combina",
-                  "Endereço de broadcast de todas as redes",
-                  "Rota para a rede local 0.0.0.0",
-                  "Rota inválida, que deve ser removida da tabela"],
-                answer: "Rota padrão: combina com qualquer destino e só é usada quando nenhuma outra rota combina",
+                choices: ["Rota padrão: usada quando nenhuma outra rota combina",
+                  "Endereço de broadcast, que alcança todas as redes de uma vez",
+                  "Rota para a rede local 0.0.0.0, onde ficam os servidores",
+                  "Rota inválida, sem rede definida, que deve ser removida da tabela"],
+                answer: "Rota padrão: usada quando nenhuma outra rota combina",
                 steps: [
                   "O prefixo /0 significa que <strong>nenhum bit</strong> do destino precisa coincidir: ela combina com qualquer endereço.",
                   "É o resumo máximo possível — a rota que sua casa usa para a internet: tudo que " +
@@ -9147,27 +9196,27 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Por que resumir rotas deixa a rede mais estável?",
-                choices: ["Mudanças internas (uma sub-rede caindo e voltando) não alteram o anúncio resumido para fora",
+                choices: ["Quedas de uma sub-rede interna não alteram o anúncio para fora",
                   "O resumo elimina a necessidade de roteadores",
-                  "Pacotes resumidos viajam mais rápido nos cabos",
+                  "Pacotes resumidos são menores e viajam mais rápido",
                   "O resumo dispensa endereços IP nas sub-redes"],
-                answer: "Mudanças internas (uma sub-rede caindo e voltando) não alteram o anúncio resumido para fora",
+                answer: "Quedas de uma sub-rede interna não alteram o anúncio para fora",
                 steps: [
                   "Quem está fora só enxerga a rota resumida, não cada sub-rede interna.",
                   "Se uma sub-rede interna cai e volta, o anúncio externo continua o mesmo: o resto " +
                     "da rede não precisa recalcular rotas à toa.",
-                  "Tabelas menores também são consultadas mais rápido e consomem menos memória dos roteadores."
+                  "Tabelas menores também consomem menos memória e dão menos trabalho aos roteadores a cada mudança."
                 ],
                 hint: "Pense no que o resto da rede enxerga: o detalhe interno ou só o resumo?",
                 why: "O resumo esconde as oscilações internas do resto da rede."
               },
               {
                 question: "Um roteador anuncia 192.168.0.0/22, mas só usa três das quatro redes /24. Para que serve a rota nula (discard) do resumo?",
-                choices: ["Descartar de forma limpa pacotes para a parte do bloco que não existe, em vez de deixá-los circulando",
+                choices: ["Descartar pacotes para a parte do bloco que não existe, evitando loop",
                   "Bloquear o acesso à internet",
                   "Transformar o resumo em broadcast",
-                  "Reservar endereços para DHCP"],
-                answer: "Descartar de forma limpa pacotes para a parte do bloco que não existe, em vez de deixá-los circulando",
+                  "Reservar os endereços da quarta rede para que o DHCP possa usá-los depois"],
+                answer: "Descartar pacotes para a parte do bloco que não existe, evitando loop",
                 steps: [
                   "Como o resumo cobre as quatro redes, pacotes para a quarta (inexistente) também chegam a este roteador.",
                   "Sem uma rota nula, o roteador poderia devolvê-los pela rota padrão, criando um " +
@@ -9180,11 +9229,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Qual é a diferença entre subnetting e supernetting (sumarização)?",
-                choices: ["Subnetting empresta bits para criar redes menores; supernetting devolve bits para juntar redes numa rota só",
+                choices: ["Subnetting cria redes menores; supernetting junta redes numa rota só",
                   "São a mesma coisa com nomes diferentes",
-                  "Subnetting é do IPv4 e supernetting é do IPv6",
+                  "Subnetting é do IPv4 e supernetting é a versão para o IPv6",
                   "Supernetting cria redes menores que o /30"],
-                answer: "Subnetting empresta bits para criar redes menores; supernetting devolve bits para juntar redes numa rota só",
+                answer: "Subnetting cria redes menores; supernetting junta redes numa rota só",
                 steps: [
                   "No subnetting, o prefixo <strong>cresce</strong> (/24 → /27): mais redes, cada uma menor.",
                   "No supernetting, o prefixo <strong>diminui</strong> (/24 → /22): várias redes viram uma rota só.",
@@ -9195,11 +9244,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Por que empresas entregam blocos alinhados para cada filial (filial A com 10.1.0.0/16, filial B com 10.2.0.0/16)?",
-                choices: ["Para cada filial anunciar uma rota resumida só, mantendo a tabela da matriz pequena",
+                choices: ["Para cada filial anunciar uma única rota resumida",
                   "Para as filiais usarem endereços públicos",
-                  "Porque roteadores só aceitam endereços começando com 10",
-                  "Para dispensar o gateway nas filiais"],
-                answer: "Para cada filial anunciar uma rota resumida só, mantendo a tabela da matriz pequena",
+                  "Porque roteadores de matriz só aceitam endereços começando com 10",
+                  "Para dispensar o gateway nas filiais, que passam a formar uma rede só"],
+                answer: "Para cada filial anunciar uma única rota resumida",
                 steps: [
                   "Com um bloco contíguo e alinhado, tudo que a filial tem por dentro cabe num anúncio só: 10.1.0.0/16.",
                   "A matriz enxerga o mapa inteiro em poucas linhas, e mudanças internas da filial não vazam para o resto da rede.",
@@ -9211,11 +9260,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Ao anunciar uma rota resumida, o que acontece com as rotas específicas das sub-redes internas?",
-                choices: ["Continuam existindo internamente e vencem pelo prefixo mais longo quando combinam",
-                  "São apagadas automaticamente pelo resumo",
+                choices: ["Continuam existindo internamente e vencem pelo prefixo mais longo",
+                  "São apagadas automaticamente pelo resumo, que passa a valer sozinho",
                   "Viram rotas padrão",
-                  "Passam a valer só para broadcast"],
-                answer: "Continuam existindo internamente e vencem pelo prefixo mais longo quando combinam",
+                  "Passam a valer só para o tráfego de broadcast das sub-redes internas"],
+                answer: "Continuam existindo internamente e vencem pelo prefixo mais longo",
                 steps: [
                   "O resumo é o que se anuncia para fora; por dentro, o roteador mantém o detalhe de cada sub-rede.",
                   "Se um destino combina com o resumo e com uma rota específica, a específica (prefixo mais longo) decide o encaminhamento.",
@@ -9227,30 +9276,30 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Onde a sumarização aparece nos protocolos de roteamento reais?",
-                choices: ["Nas bordas de áreas/domínios (OSPF, EIGRP) e na agregação de blocos de clientes (BGP)",
+                choices: ["No OSPF entre áreas, no EIGRP por interface e no BGP ao agregar blocos de clientes",
                   "Apenas dentro de switches de acesso",
-                  "Somente em redes domésticas com um roteador",
+                  "Somente em redes pequenas, com um único roteador e sem protocolo de roteamento",
                   "Em nenhum: é só um exercício teórico"],
-                answer: "Nas bordas de áreas/domínios (OSPF, EIGRP) e na agregação de blocos de clientes (BGP)",
+                answer: "No OSPF entre áreas, no EIGRP por interface e no BGP ao agregar blocos de clientes",
                 steps: [
-                  "Protocolos internos como OSPF e EIGRP resumem nas bordas de áreas para esconder o detalhe interno.",
+                  "O OSPF resume nas bordas entre áreas e o EIGRP em qualquer interface, para esconder o detalhe interno.",
                   "Na internet, provedores agregam os blocos dos clientes no BGP — sem isso, as tabelas globais seriam inviáveis.",
                   "Em todos os casos, a conta é a mesma: prefixo comum mais longo, com alinhamento."
                 ],
-                others: "switch de acesso não roteia entre redes; rede doméstica com um roteador nem precisa resumir; e a sumarização é justamente o que mantém a internet viável.",
+                others: "switch de acesso não roteia entre redes; rede com um único roteador nem precisa resumir; e a sumarização é justamente o que mantém a internet viável.",
                 hint: "Pense em quem precisa esconder detalhe interno: áreas, domínios e provedores.",
-                why: "OSPF/EIGRP resumem nas bordas; BGP agrega blocos."
+                why: "OSPF resume entre áreas, EIGRP por interface e BGP agrega blocos."
               },
               {
                 question: "Um roteador anuncia um resumo com prefixo curto demais para as redes que ele realmente tem. Qual é o risco?",
-                choices: ["Atrair tráfego de redes vizinhas que não são dele, causando buracos negros de tráfego",
+                choices: ["Atrair e perder tráfego de redes que não são dele",
                   "Nenhum: prefixo curto é sempre mais eficiente",
                   "Os pacotes passam a viajar em broadcast",
                   "A tabela de roteamento fica maior"],
-                answer: "Atrair tráfego de redes vizinhas que não são dele, causando buracos negros de tráfego",
+                answer: "Atrair e perder tráfego de redes que não são dele",
                 steps: [
                   "Cada bit devolvido a mais dobra o alcance do anúncio. Prefixo curto demais inclui redes de terceiros.",
-                  "O tráfego dessas redes passa a chegar neste roteador, que não sabe entregá-lo: é o buraco negro.",
+                  "Se a rota específica dessas redes não existe ou cai, o tráfego delas segue o seu resumo e chega a um roteador que não sabe entregá-lo: é o buraco negro.",
                   "O prefixo certo é o comum mais longo que cobre exatamente as suas redes."
                 ],
                 others: "prefixo curto demais não é eficiência, é anúncio indevido; broadcast não tem relação com tamanho de prefixo; e o resumo encurta a tabela — o problema aqui é atrair tráfego alheio.",
@@ -9345,11 +9394,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "Um computador só tem o endereço fe80::1a2b:3c4d e o usuário reclama " +
                   "que não acessa a internet, embora enxergue o roteador da sala.",
                 q: "Qual é a explicação?",
-                choices: ["fe80:: é link-local: válido só no enlace local, nunca atravessa o roteador; falta o endereço global",
-                  "O endereço fe80:: é multicast e por isso não navega",
+                choices: ["fe80:: é link-local e não atravessa o roteador; falta o endereço global",
+                  "fe80:: é multicast: serve para receber mensagens de grupo, mas não para navegar",
                   "Falta converter o endereço para decimal pontuado",
                   "O roteador está bloqueando endereços com letras"],
-                answer: "fe80:: é link-local: válido só no enlace local, nunca atravessa o roteador; falta o endereço global",
+                answer: "fe80:: é link-local e não atravessa o roteador; falta o endereço global",
                 steps: ["Toda interface IPv6 gera um link-local fe80:: automaticamente, para conversar com os vizinhos do enlace.",
                   "Para sair da rede local é preciso um endereço global, normalmente montado via SLAAC a partir do prefixo anunciado pelo roteador. Se ele não existe, algo falhou no anúncio ou na autoconfiguração."],
                 others: "multicast começa com ff, não fe80; IPv6 não usa decimal pontuado; e letras são dígitos hexadecimais normais do IPv6.",
@@ -9358,11 +9407,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "Ao configurar um servidor, o técnico digitou o endereço " +
                   "2001:db8::1::5 e o sistema recusou a configuração.",
                 q: "Por que o endereço é inválido?",
-                choices: ["O :: só pode aparecer uma vez; com dois, ninguém sabe quantos grupos zero cada um representa",
-                  "Endereços IPv6 não podem terminar em número ímpar",
-                  "O grupo db8 deveria ser escrito em decimal",
+                choices: ["O :: só pode aparecer uma vez em cada endereço",
+                  "Endereços IPv6 não podem terminar em número ímpar num servidor",
+                  "O grupo db8 deveria ser escrito em decimal, como no IPv4",
                   "Falta a máscara decimal no fim do endereço"],
-                answer: "O :: só pode aparecer uma vez; com dois, ninguém sabe quantos grupos zero cada um representa",
+                answer: "O :: só pode aparecer uma vez em cada endereço",
                 steps: ["O :: comprime uma sequência de grupos zero. Se ele aparecesse duas vezes, a expansão teria várias respostas possíveis — e endereço precisa ser inequívoco.",
                   "O correto seria escolher a maior sequência de zeros para comprimir e escrever os demais grupos normalmente."],
                 others: "não há regra de par/ímpar no IPv6; db8 é hexadecimal válido; e IPv6 não usa máscara decimal, usa prefixo /número.",
@@ -9371,11 +9420,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "A sub-rede número 26 do site 2001:db8:abcd::/48 foi configurada como " +
                   "2001:db8:abcd:26::/64. Os equipamentos dessa rede ficaram isolados das demais.",
                 q: "Qual foi o erro?",
-                choices: ["O hexteto é hexadecimal: a sub-rede 26 se escreve 1a; 26 em hex vale 38 em decimal",
-                  "Sub-redes IPv6 não podem passar do número 25",
-                  "O prefixo deveria ser /48 também na rede local",
+                choices: ["O hexteto é hexadecimal: a sub-rede 26 se escreve 1a",
+                  "Sub-redes IPv6 são numeradas com letras, então a 26 seria a letra z",
+                  "O prefixo deveria ser /48 também na rede local, igual ao do site",
                   "Falta o broadcast no fim do endereço"],
-                answer: "O hexteto é hexadecimal: a sub-rede 26 se escreve 1a; 26 em hex vale 38 em decimal",
+                answer: "O hexteto é hexadecimal: a sub-rede 26 se escreve 1a",
                 steps: ["26 em decimal = 1 × 16 + 10 = 1a em hexadecimal. Ao escrever 26 no hexteto, o técnico criou a sub-rede de número 38 (2 × 16 + 6).",
                   "É a pegadinha clássica da numeração de sub-redes IPv6: o 4º hexteto é sempre hexadecimal."],
                 others: "um /48 comporta 65.536 sub-redes /64, muito além de 26; a rede local é /64, não /48; e IPv6 não tem broadcast.",
@@ -9384,11 +9433,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { text: "Para “economizar endereços”, um administrador configurou a rede local " +
                   "IPv6 com prefixo /80. Os computadores pararam de se autoconfigurar.",
                 q: "O que aconteceu?",
-                choices: ["O SLAAC espera 64 bits para o identificador de interface; prefixos mais longos que /64 numa LAN quebram a autoconfiguração",
-                  "Endereços IPv6 acabaram naquela rede",
+                choices: ["O SLAAC espera 64 bits de interface, e o /80 deixa só 48",
+                  "Os endereços acabaram: um /80 comporta poucos computadores por rede",
                   "O prefixo /80 é reservado para multicast",
-                  "Computadores só aceitam prefixos múltiplos de 8"],
-                answer: "O SLAAC espera 64 bits para o identificador de interface; prefixos mais longos que /64 numa LAN quebram a autoconfiguração",
+                  "Computadores só aceitam prefixos de até /64; o /80 é só para roteadores"],
+                answer: "O SLAAC espera 64 bits de interface, e o /80 deixa só 48",
                 steps: ["Endereço IPv6 é abundante: economizar não é a preocupação. O padrão reserva 64 bits para a interface, e o SLAAC depende disso.",
                   "Rede local IPv6 é /64, tenha ela 5 ou 5.000 equipamentos. Prefixo mais longo só em casos muito específicos, fora da LAN comum."],
                 others: "com 128 bits, endereço não acaba numa LAN; multicast é definido pelo começo ff, não pelo prefixo da LAN; e prefixos IPv6 não precisam ser múltiplos de 8.",
@@ -9653,7 +9702,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   ' <span class="prefix">(hex)</span>'),
                 bitsPrefix: null,
                 question: "Quanto vale essa soma, em hexadecimal? (É a conta de avançar " +
-                  hexAdd + " sub-rede(s) a partir da de número " + hexBase.toString(16) + ".)",
+                  hexAdd + (hexAdd === 1 ? " sub-rede" : " sub-redes") + " a partir da de número " + hexBase.toString(16) + ".)",
                 format: "(ex.: 1f)", parseKind: "hex", answer: hexSum.toString(16),
                 steps: [
                   "Converta para decimal: " + hexBase.toString(16) + " em hex vale " + hexBase +
@@ -10052,11 +10101,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             var v6Concepts = [
               {
                 question: "O que é o SLAAC no IPv6?",
-                choices: ["O equipamento monta o próprio endereço combinando o prefixo anunciado pelo roteador com um identificador de interface",
+                choices: ["O equipamento monta o próprio endereço a partir do prefixo anunciado",
                   "Um tipo de cabo para redes IPv6",
-                  "O substituto do endereço de broadcast",
+                  "Um servidor que entrega endereços completos aos equipamentos",
                   "Um protocolo de roteamento entre provedores"],
-                answer: "O equipamento monta o próprio endereço combinando o prefixo anunciado pelo roteador com um identificador de interface",
+                answer: "O equipamento monta o próprio endereço a partir do prefixo anunciado",
                 steps: [
                   "O roteador anuncia o prefixo da rede (por exemplo, 2001:db8:abcd:1::/64) para todos os equipamentos.",
                   "Cada equipamento completa os 64 bits finais sozinho e forma o endereço global — " +
@@ -10071,7 +10120,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 question: "No IPv6, quem faz o papel que o ARP fazia no IPv4 (descobrir o MAC de um vizinho)?",
                 choices: ["O NDP (Neighbor Discovery Protocol), usando multicast",
                   "O broadcast 255.255.255.255",
-                  "O servidor DHCPv6",
+                  "O servidor DHCPv6, que guarda uma tabela com todos os MACs",
                   "O NAT do roteador"],
                 answer: "O NDP (Neighbor Discovery Protocol), usando multicast",
                 steps: [
@@ -10087,7 +10136,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 question: "Como uma mensagem chega a todos os equipamentos de uma rede local IPv6, se não existe broadcast?",
                 choices: ["Por multicast, por exemplo para ff02::1 (todos os nós do enlace)",
                   "Pelo endereço 255.255.255.255",
-                  "Pelo loopback ::1",
+                  "Pelo loopback ::1, que repete a mensagem no enlace",
                   "Não é possível falar com todos de uma vez"],
                 answer: "Por multicast, por exemplo para ff02::1 (todos os nós do enlace)",
                 steps: [
@@ -10102,11 +10151,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "O que significa uma rede funcionar em dual stack?",
-                choices: ["Os equipamentos têm endereços IPv4 e IPv6 ao mesmo tempo e usam o que estiver disponível",
-                  "Existem dois roteadores de reserva",
-                  "A rede usa duas máscaras diferentes",
-                  "O IPv6 é convertido em IPv4 pelo switch"],
-                answer: "Os equipamentos têm endereços IPv4 e IPv6 ao mesmo tempo e usam o que estiver disponível",
+                choices: ["Os equipamentos usam IPv4 e IPv6 ao mesmo tempo",
+                  "Existem dois roteadores, e o segundo assume se o primeiro cair",
+                  "A rede usa duas máscaras diferentes, uma para cada metade dos hosts",
+                  "O IPv6 é convertido em IPv4 pelo switch antes de sair da rede"],
+                answer: "Os equipamentos usam IPv4 e IPv6 ao mesmo tempo",
                 steps: [
                   "Na transição entre os protocolos, a solução mais comum é rodar os dois em paralelo.",
                   "Cada equipamento recebe um endereço IPv4 e um IPv6; ao acessar um serviço, usa o " +
@@ -10118,11 +10167,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               },
               {
                 question: "Por que a rede local IPv6 usa prefixo /64, mesmo para poucos equipamentos?",
-                choices: ["Porque mecanismos como o SLAAC esperam 64 bits para o identificador de interface",
+                choices: ["Porque o SLAAC espera 64 bits para o identificador de interface",
                   "Porque /64 é o maior prefixo permitido",
                   "Para economizar endereços",
-                  "Porque o IPv6 só aceita prefixos múltiplos de 64"],
-                answer: "Porque mecanismos como o SLAAC esperam 64 bits para o identificador de interface",
+                  "Porque o IPv6 só aceita prefixos múltiplos de 64, como /64 e /128"],
+                answer: "Porque o SLAAC espera 64 bits para o identificador de interface",
                 steps: [
                   "Endereços IPv6 são tão abundantes que economizar não é a preocupação.",
                   "O padrão reserva 64 bits para a interface, e o SLAAC depende disso para montar " +
@@ -10137,7 +10186,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 question: "Um computador acabou de ligar, sem nenhuma configuração. Que endereço IPv6 ele certamente já tem?",
                 choices: ["Um endereço link-local fe80::, gerado automaticamente",
                   "Um endereço global 2001::",
-                  "O endereço ::1 de loopback apenas, sem nenhum outro",
+                  "Apenas o loopback ::1, até receber um prefixo do roteador",
                   "Nenhum: IPv6 sempre exige DHCPv6"],
                 answer: "Um endereço link-local fe80::, gerado automaticamente",
                 steps: [
@@ -12934,7 +12983,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { size: 1, cls: "seg-free", text: ".3" },
               { size: 4, cls: "seg-free", text: "" }
             ], "Redes 1 e 2 em destaque, cruzando a fronteira entre os blocos 0-1 e 2-3") +
-            '<p>Um /23 a partir de .0 incluiria a rede .0; um /22 incluiria .0 e .3. Não há resumo ' +
+            '<p>Um /23 a partir de .0 incluiria a rede .0 e deixaria a .2 de fora; um /22 incluiria .0 e .3. Não há resumo ' +
             'exato para 1–2: ou anuncia as duas rotas separadas, ou planeja o endereçamento ' +
             'alinhado desde o início.</p></div>';
         }
@@ -13078,7 +13127,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
         function v6TypeGridHtml() {
           var types = [
             ["dot-privado", "Global unicast", ["2000::/3", "2 ou 3"],
-             "O endereço público e roteável na internet. Dentro dele, 2001:db8::/32 é reservado para documentação e exemplos — classificação mais específica, não é endereço real."],
+             "O endereço público e roteável na internet. Dentro dele, 2001:db8::/32 e 3fff::/20 são reservados para documentação e exemplos — classificação mais específica, não são endereços reais."],
             ["dot-loopback", "Link-local", ["fe80::/10", "fe80:"],
              "Válido só no enlace local, nunca atravessa roteador. Toda interface IPv6 tem um, gerado automaticamente."],
             ["dot-multicast", "Unique local", ["fc00::/7", "fd na prática"],
@@ -13184,8 +13233,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             "</div>" +
             '<p>Inverter o 7º bit do primeiro byte, na prática, é somar ou subtrair ' +
             '<code>02</code> dele: <code>00</code> vira <code>02</code>. Hoje os sistemas ' +
-            'costumam gerar identificadores aleatórios e temporários, mas o EUI-64 continua ' +
-            'sendo a base para entender endereços link-local.</p></div>';
+            'costumam gerar identificadores que não revelam o MAC, mas o EUI-64 ainda aparece ' +
+            'em roteadores e em provas.</p></div>';
         }
         function wireFigures(root) {
           wireBitLab(root);
@@ -13302,7 +13351,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 why: "Contando os bits 1 da máscara (8 + 8 + 8 + 2) você volta ao /26. A terceira escrita, a máscara curinga, é do tema CIDR." },
               { tag: "Máscaras diferentes", q: "PC0 é 192.168.1.10/24 e PC1 é 192.168.1.200/25. Eles se enxergam na mesma rede?",
                 a: "Só de um lado: o PC0 vê o .200 na própria rede /24, mas o PC1 está na rede .128/25 e vê o .10 como rede diferente.",
-                why: "Aplique a máscara dos dois lados antes de concluir. Máscaras diferentes na mesma rede física são causa clássica de comunicação assimétrica — funciona num sentido e quebra no outro." }
+                why: "Aplique a máscara dos dois lados antes de concluir. Máscaras diferentes na mesma rede física são causa clássica de falha: um lado envia direto e o outro procura o gateway para responder. Ping e TCP precisam de ida e volta, então, se a volta não chega, o teste falha para os dois." }
             ],
             lab: {
               title: "Laboratório guiado: sua primeira rede local",
@@ -13335,16 +13384,19 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     '<code>ping 192.168.1.1</code> (gateway)</span>',
                   expect: "Os três respondem. Se o vizinho falhar mas o gateway responder, o problema está no PC1 ou no cabo dele — não no roteador." },
                 { title: "Quebre de propósito: gateway errado",
-                  body: "<p>Troque o gateway do PC0 para <code>192.168.1.254</code> (ninguém responde nesse " +
-                    "endereço). Preveja antes: o ping para o PC1 continua? E para um endereço de fora, " +
-                    "como <code>8.8.8.8</code>?</p>",
-                  expect: "PC1 continua respondendo (mesma rede, entrega direta). O endereço externo falha: sem gateway válido, nada sai da rede local. Restaure 192.168.1.1 ao terminar." },
+                  body: "<p>Crie no roteador uma interface que representa uma rede de fora:</p>" +
+                    '<span class="cmd"><code>interface Loopback0</code><br>' +
+                    '<code> ip address 10.10.10.1 255.255.255.0</code></span>' +
+                    "<p>Do PC0, confirme que <code>ping 10.10.10.1</code> responde. " +
+                    "Depois troque o gateway do PC0 para <code>192.168.1.254</code> (ninguém responde nesse " +
+                    "endereço). Preveja antes: o ping para o PC1 continua? E para <code>10.10.10.1</code>?</p>",
+                  expect: "Com o gateway certo, os dois pings respondem. Com o errado, o PC1 continua respondendo (mesma rede, entrega direta) e o 10.10.10.1 falha: sem gateway válido, nada sai da rede local. Restaure 192.168.1.1 ao terminar." },
                 { title: "Quebre de propósito: máscara diferente",
                   body: "<p>Mude a máscara do PC1 para <code>255.255.255.128</code> (<code>/25</code>), mantendo " +
                     "<code>192.168.1.20</code>. Para o PC1, a rede dele agora é <code>192.168.1.0/25</code> " +
                     "(hosts .1 a .126) — o PC0 continua “dentro”. Depois troque o IP do PC1 para " +
                     "<code>192.168.1.200/25</code> e preveja o ping de volta.</p>",
-                  expect: "Com .200/25, o PC1 enxerga o PC0 (.10) como outra rede e tenta via gateway: a comunicação quebra ou fica assimétrica. É a pegadinha das máscaras diferentes na mesma rede física." },
+                  expect: "Com .200/25, o ping falha. O PC0 (/24) acha que o .200 é vizinho e envia o pedido direto, mas o PC1 vê o .10 em outra rede e procura o gateway .1, que também ficou fora da rede dele (.128–.255). A resposta não volta, e sem ida e volta o ping falha dos dois lados." },
                 { title: "Documente e refaça do zero",
                   body: "<p>Anote objetivo, plano de endereçamento, comandos de validação usados e o que " +
                     "cada falha proposital ensinou. Alguns dias depois, remonte tudo sem consultar as etapas.</p>",
@@ -13625,7 +13677,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     '<span class="cmd"><code>interface Loopback0</code><br>' +
                     '<code> ip address 10.255.255.1 255.255.255.255</code></span>' +
                     "<p>Rode <code>show ip route</code> e procure a rota desse endereço.</p>",
-                  expect: "Aparece a rota local L 10.255.255.1/32: um bloco de um endereço só, sem rede e broadcast separados. É a rota de host da teoria, ao vivo." },
+                  expect: "Aparece C 10.255.255.1/32, como rota conectada: um bloco de um endereço só, sem rede e broadcast separados. É a rota de host da teoria, ao vivo. Nas outras interfaces, o roteador mostra uma linha C para a rede e uma L (local) /32 para o próprio endereço; aqui as duas seriam iguais, e fica só a C." },
                 { title: "Documente a tabela de leitura",
                   body: "<p>Monte sua tabela de bolso — prefixo, máscara, bloco e hosts de /24 a " +
                     "/30 — e feche o laboratório lendo três endereços de cabeça, sem consultar: " +
@@ -13943,8 +13995,11 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 { title: "Quebre de propósito: máscara /26 no PC do Financeiro",
                   body: "<p>Troque a máscara do PC do Financeiro (<code>.100</code>) de /28 para /26 " +
                     "(<code>255.255.255.192</code>). Preveja: para ele, onde fica o PC do Suporte " +
-                    "(<code>.70</code>) — na mesma rede ou em outra? O ping para o Suporte continua?</p>",
-                  expect: "Com /26, o Financeiro acha que sua rede é .64–.127 e que o .70 é vizinho local: tenta entregar direto na VLAN 30, sem roteador, e ninguém responde. Máscara maior que a da sub-rede é o erro clássico de VLSM. Restaure o /28." },
+                    "(<code>.70</code>) — na mesma rede ou em outra? O ping para o Suporte continua? " +
+                    "Depois repita com o proxy ARP desligado e a tabela ARP do PC limpa:</p>" +
+                    '<span class="cmd"><code>interface GigabitEthernet0/0.30</code><br>' +
+                    '<code> no ip proxy-arp</code><br><code>arp -d</code> (no PC do Financeiro)</span>',
+                  expect: "Com /26, o Financeiro acha que sua rede é .64–.127 e que o .70 é vizinho: pergunta o MAC dele na VLAN 30, onde o Suporte não está. No Cisco IOS o ping ainda tende a funcionar, porque o roteador responde no lugar do .70 (proxy ARP, ligado por padrão). Sem o proxy ARP, ninguém responde e o ping falha. Usar no PC um prefixo menor que o da sub-rede (/26 no lugar de /28) é o erro clássico de VLSM. Restaure o /28 e o ip proxy-arp." },
                 { title: "Documente e refaça do zero",
                   body: "<p>Guarde a tabela do plano, os comandos de validação (<code>show vlan brief</code>, " +
                     "<code>show ip route</code>) e a lição da falha proposital. Depois, refaça o lab com " +
@@ -14050,7 +14105,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   answer: 1,
                   explain: "25 + 2 = 27; a menor potência de 2 que comporta é 32, ou seja, /27 com 30 hosts utilizáveis. O bloco 16 só comporta 14 hosts — não basta." }] },
               { kicker: "Revisão", title: "Mapa mental do tema", mindmap: true,
-                html: '<p>O tema se organiza em seis ideias ligadas. Na teoria, cada ramo do mapa ' +
+                html: '<p>O tema se organiza em sete ideias ligadas. Na teoria, cada ramo do mapa ' +
                   'leva direto à seção correspondente:</p>' },
               { kicker: "Avaliação curta", title: "Três perguntas para fechar",
                 html: '<p>Responda sem consultar. Errar aqui é ótimo: mostra exatamente o que revisar ' +
@@ -14095,7 +14150,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 items: ["prefixo diminui", "cada bit dobra", "2→/23 · 4→/22 · 8→/21"] },
               { title: "Prefixo comum", cat: "cat-a", section: 1,
                 color: "#f6b81e",
-                desc: "Escreva em binário o octeto que muda entre as redes e conte os bits iniciais iguais em todas. Esse é o prefixo comum mais longo — e a rota resumida é a primeira rede com esse prefixo.",
+                desc: "Escreva em binário o octeto que muda entre as redes e conte os bits iniciais iguais em todas. Esse é o prefixo comum mais longo — e a rota resumida mantém esses bits e zera os demais.",
                 items: ["binário do octeto que muda", "bits iniciais iguais", "o mais longo possível"] },
               { title: "Alinhamento", cat: "cat-c", section: 2,
                 color: "#ff8a7a",
@@ -14146,7 +14201,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 why: "No 4º octeto, uma metade começa com bit 0 e a outra com bit 1: esse bit varia e sai do prefixo. Resumir também funciona dentro do último octeto." },
               { tag: "Método do binário", q: "Qual é o método confiável para achar a rota resumida?",
                 a: "Escrever em binário o octeto que muda e contar os bits iniciais iguais em todas as redes.",
-                why: "Esse é o prefixo comum mais longo. A rota resumida é a primeira rede com esse prefixo menor — e ainda é preciso conferir o alinhamento do início." },
+                why: "Esse é o prefixo comum mais longo. Mantenha esses bits, zere os demais e você tem a rota resumida. Depois confira se ela cobre só as suas redes." },
               { tag: "Prefixo comum", q: "Resuma 192.168.8.0/24 até 192.168.11.0/24.",
                 a: "192.168.8.0/22, máscara 255.255.252.0.",
                 why: "8–11 em binário: 00001000 a 00001011. Os 6 primeiros bits são iguais, então o prefixo é 16 + 6 = /22, cobrindo exatamente as 4 redes." },
@@ -14164,12 +14219,12 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 why: "É a rota que a casa usa para a internet. Só é escolhida quando nenhuma outra rota combina, justamente por ser a menos específica de todas." },
               { tag: "Buracos e rota nula", q: "Você anuncia 192.168.0.0/22 mas só usa três das quatro redes. Qual é o risco e a proteção?",
                 a: "Pacotes para a quarta rede também vêm para você; a rota nula descarta o que não tem destino mais específico.",
-                why: "Sem o descarte limpo, esses pacotes poderiam ficar circulando. O resumo com buracos é comum — desde que acompanhado da rota nula (discard)." },
+                why: "Se o seu roteador tem rota padrão de volta para quem recebeu o anúncio, sem o descarte esses pacotes ficam indo e voltando em loop. O resumo com buracos é comum — desde que acompanhado da rota nula (discard)." },
               { tag: "Planejamento hierárquico", q: "Por que o planejamento hierárquico de endereços facilita a sumarização?",
                 a: "Blocos alinhados por filial permitem anunciar uma rota só por filial.",
                 why: "Filial A com 10.1.0.0/16 e filial B com 10.2.0.0/16: a matriz enxerga o mapa inteiro em poucas linhas. Endereçamento bagunçado obriga a anunciar cada rede separadamente para sempre." },
               { tag: "Protocolos de roteamento", q: "Onde a sumarização aparece nos protocolos de roteamento?",
-                a: "OSPF e EIGRP resumem nas bordas de áreas e domínios; no BGP, provedores agregam os blocos dos clientes.",
+                a: "O OSPF resume nas bordas entre áreas, o EIGRP em qualquer interface e, no BGP, provedores agregam os blocos dos clientes.",
                 why: "OSPF (Open Shortest Path First), EIGRP (Enhanced Interior Gateway Routing Protocol) e BGP (Border Gateway Protocol) mudam o mecanismo, mas a conta do prefixo comum é a mesma deste tema." }
             ],
             lab: {
@@ -14215,7 +14270,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     "<code>192.168.2.1</code> do R1. Preveja: o R1 continua mandando o pacote para o R2? " +
                     "Depois, no R2, adicione a rota nula do resumo:</p>" +
                     '<span class="cmd"><code>ip route 192.168.0.0 255.255.252.0 Null0</code></span>',
-                  expect: "O ping falha, mas o R1 continua enviando: o resumo /22 não mudou, embora a rede .2 tenha caído — é o resumo com buracos. A rota nula no R2 descarta limpo o que não tem destino mais específico, sem afetar as redes vivas, que vencem pelo prefixo mais longo." },
+                  expect: "O ping falha, mas o R1 continua enviando: o resumo /22 não mudou, embora a rede .2 tenha caído — é o resumo com buracos. A rota nula no R2 descarta o que não tem destino mais específico, sem afetar as redes vivas, que vencem pelo prefixo mais longo. Neste laboratório o ping falha com ou sem ela: a rota nula só faz diferença visível quando o R2 tem uma rota padrão de volta para o R1, pois aí evita o loop." },
                 { title: "Documente e refaça do zero",
                   body: "<p>Anote o plano, a conta do prefixo comum, os comandos de validação e a lição " +
                     "do buraco. Depois refaça com as redes <code>192.168.8.0/24</code> a " +
@@ -14228,27 +14283,30 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               intro: "Você revisa o roteamento de uma empresa com filiais — três situações de " +
                 "sumarização para resolver antes de revelar a análise.",
               items: [
-                { title: "Situação 1 — “Resumi 1 e 2 num /23 e a rede do vizinho parou”",
-                  body: "<p>Um técnico anunciou <code>192.168.1.0/23</code> para cobrir as redes " +
-                    "<code>192.168.1.0/24</code> e <code>192.168.2.0/24</code> da filial. Pouco depois, " +
-                    "o tráfego da rede <code>192.168.0.0/24</code>, de outra empresa do mesmo provedor, " +
-                    "começou a cair na filial. O que ele fez de errado?</p>",
-                  answer: "<p><strong>Diagnóstico:</strong> o par 1–2 é desalinhado. Um /23 começando em " +
-                    "1 não existe como bloco válido: a rota <code>192.168.1.0/23</code> é interpretada " +
-                    "como o bloco 0–1, incluindo a rede .0 do vizinho — o resumo vazou.</p>" +
+                { title: "Situação 1 — “Resumi 1 e 2 e recebi o tráfego da outra filial”",
+                  body: "<p>Para cobrir as redes <code>192.168.1.0/24</code> e " +
+                    "<code>192.168.2.0/24</code>, a filial B anunciou <code>192.168.0.0/22</code> à " +
+                    "matriz. Tudo funcionou por semanas. Quando o enlace da filial A caiu, os pacotes " +
+                    "para a rede dela, <code>192.168.0.0/24</code>, começaram a chegar na filial B. " +
+                    "O que aconteceu, e por que só agora?</p>",
+                  answer: "<p><strong>Diagnóstico:</strong> o par 1–2 é desalinhado. O menor bloco que " +
+                    "cobre as duas redes é o /22, que inclui também a 0 e a 3 — o resumo vazou.</p>" +
+                    "<p><strong>Por que só agora:</strong> a matriz também tinha a rota " +
+                    "<code>192.168.0.0/24</code> da filial A, que vence por ser mais específica. Quando " +
+                    "ela sumiu da tabela, só o /22 da filial B combinava com o destino.</p>" +
                     "<p><strong>Correção:</strong> anunciar as duas redes separadas ou renumerar a " +
                     "filial para um par alinhado (2–3, por exemplo), que resume em " +
                     "<code>192.168.2.0/23</code>.</p>" },
                 { title: "Situação 2 — “Anunciamos o /22, mas só usamos três redes”",
-                  body: "<p>A matriz anuncia <code>192.168.0.0/22</code> para a internet, mas a rede " +
+                  body: "<p>A filial anuncia <code>192.168.0.0/22</code> para a matriz, mas a rede " +
                     "<code>192.168.3.0/24</code> ainda não foi criada. Pacotes para ela chegam e somem. " +
                     "Isso é um problema? Como tratar?</p>",
                   answer: "<p><strong>É o resumo com buracos:</strong> o anúncio atrai também o tráfego " +
-                    "da rede inexistente, que morre na matriz. Não é erro de conta — é consequência " +
+                    "da rede inexistente, que morre na filial. Não é erro de conta — é consequência " +
                     "esperada de resumir antes de usar tudo.</p>" +
-                    "<p><strong>Tratamento:</strong> rota nula para o resumo no roteador de borda, " +
-                    "descartando de forma limpa o que não tiver destino mais específico, em vez de " +
-                    "deixar o pacote circulando.</p>" },
+                    "<p><strong>Tratamento:</strong> rota nula para o resumo no roteador da filial. " +
+                    "Sem ela, se a rota padrão da filial aponta para a matriz, o pacote volta para a " +
+                    "matriz, que o devolve pelo resumo: um loop até ele expirar.</p>" },
                 { title: "Situação 3 — “A exceção não funciona, tudo vai pelo resumo”",
                   body: "<p>Para manutenção, criaram uma rota específica <code>192.168.1.0/24</code> " +
                     "apontando para um enlace temporário, mas um colega jura que “o resumo /22 engole " +
@@ -14279,7 +14337,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   'basta o prefixo do CEP para encaminhar ao centro de distribuição certo. Só perto ' +
                   'do destino os detalhes importam.</p>' +
                   '<p>Sumarizar é anunciar o “CEP da região” em vez de cada rua: tabelas menores, ' +
-                  'consulta mais rápida e estabilidade — se uma sub-rede interna cai e volta, o ' +
+                  'menos trabalho para os roteadores e estabilidade — se uma sub-rede interna cai e volta, o ' +
                   'anúncio para fora nem muda.</p>',
                 figure: aggHtml },
               { kicker: "Desenvolvimento visual", title: "Devolver bits dobra o alcance",
@@ -14374,7 +14432,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 items: ["zeros à esquerda somem", ":: uma única vez", "maior sequência de zeros"] },
               { title: "Tipos de endereço", cat: "cat-c", section: 3,
                 color: "#ff8a7a",
-                desc: "O tipo se reconhece pelo começo: global começa com 2 ou 3, link-local com fe80, unique local com fd e multicast com ff. E de enlace, d de dentro, f de fan-out.",
+                desc: "O tipo se reconhece pelo começo: global começa com 2 ou 3, link-local com fe80, unique local com fd e multicast com ff. Olhe a segunda letra: e de enlace, d de dentro, f de fan-out.",
                 items: ["global 2000::/3", "link-local fe80", "unique local fd", "multicast ff"] },
               { title: "Estrutura e /64", cat: "cat-b", section: 4,
                 color: "#b18cff",
@@ -14436,10 +14494,10 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 why: "Toda interface IPv6 tem um link-local gerado automaticamente — é com ele que os equipamentos falam com o roteador local antes de terem endereço global." },
               { tag: "Tipos pelo começo", q: "Como diferenciar fd, fe80 e ff no começo do endereço?",
                 a: "fd é unique local (privado), fe80 é link-local (enlace) e ff é multicast (para muitos).",
-                why: "Guarde pela letra: e de enlace, d de dentro (rede interna) e f de fan-out. São os três começos que mais confundem." },
+                why: "Guarde pela segunda letra: e de enlace, d de dentro (rede interna) e f de fan-out. São os três começos que mais confundem." },
               { tag: "Documentação", q: "O endereço 2001:db8:abcd:1::50 é global de verdade?",
                 a: "É global unicast de documentação: 2001:db8::/32 é reservado para exemplos.",
-                why: "Global unicast é 2000::/3 (começa com 2 ou 3), mas o bloco 2001:db8::/32 foi reservado para documentação — é o “192.0.2.x” do IPv6, usado neste treino." },
+                why: "Global unicast é 2000::/3 (começa com 2 ou 3), mas o bloco 2001:db8::/32 foi reservado para documentação — é o “192.0.2.x” do IPv6, usado neste treino. Desde 2024 existe também o 3fff::/20 (RFC 9637)." },
               { tag: "Sub-redes /64", q: "Quantas sub-redes /64 saem de um bloco /48? E de um /56?",
                 a: "65.536 do /48 (2^16) e 256 do /56 (2^8).",
                 why: "Sub-redes = 2^(64 − prefixo recebido). É o 4º hexteto que numera cada rede local: 2001:db8:abcd:1::/64, :2::/64, e assim por diante." },
@@ -14465,12 +14523,12 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     "<code>2001:db8:abcd:1::/64</code>. Roteador: <code>2001:db8:abcd:1::1/64</code>. " +
                     "PC0: <code>::10</code> e PC1: <code>::20</code> na mesma sub-rede. Preveja: qual é " +
                     "o endereço de rede do PC0 e quantas sub-redes /64 o site ainda pode criar?</p>",
-                  expect: "Previsão: zerando os 64 bits de interface, a rede do PC0 é 2001:db8:abcd:1::/64. Do /48 saem 65.536 sub-redes /64 no total — esta é só a primeira." },
+                  expect: "Previsão: zerando os 64 bits de interface, a rede do PC0 é 2001:db8:abcd:1::/64. Do /48 saem 65.536 sub-redes /64 no total — esta é só uma delas." },
                 { title: "Monte a topologia",
                   body: "<p>Adicione 1 roteador, 1 switch e 2 PCs. Ligue os PCs ao switch e o roteador " +
                     "ao switch, aguardando os links ficarem verdes — a mesma rede física do laboratório " +
                     "do tema Fundamentos, agora falando IPv6 também.</p>",
-                  expect: "Links verdes nos três cabos. Em dual stack, o mesmo equipamento tem endereço IPv4 e IPv6 e usa o que estiver disponível." },
+                  expect: "Links verdes nos três cabos. Em dual stack, o mesmo equipamento tem endereço IPv4 e IPv6 e normalmente prefere o IPv6 quando o destino tem os dois." },
                 { title: "Ative o IPv6 no roteador e enderece a interface",
                   body: "<p>No roteador, ligue o roteamento IPv6 e configure o gateway da rede local:</p>" +
                     '<span class="cmd"><code>ipv6 unicast-routing</code><br>' +
@@ -14748,13 +14806,18 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                 { title: "Quebre o plano: máscara errada num PC",
                   body: "<p>Mude só a máscara do PC1 para <code>255.255.255.0</code> (/24), " +
                     "mantendo IP e gateway. Preveja: para o PC1, qual passa a ser “a rede " +
-                    "dele”? O ping para o PC2 muda de caminho? Teste e depois restaure /26.</p>",
-                  expect: "Para o PC1, a rede virou .0–.255 inteira: ele tenta falar direto com o .70, sem gateway — e a resposta volta por outro caminho ou nem volta. Máscara errada muda a fronteira, mesmo com o IP certo." },
+                    "dele”? Para quem ele pergunta o endereço físico (MAC) do PC2? Teste o ping. " +
+                    "Depois desligue o proxy ARP na interface do PC1, limpe a tabela ARP do PC " +
+                    "e teste de novo:</p>" +
+                    '<span class="cmd"><code>interface GigabitEthernet0/0</code><br>' +
+                    '<code> no ip proxy-arp</code><br><code>arp -d</code> (no PC1)</span>' +
+                    "<p>Ao terminar, restaure o /26 e o <code>ip proxy-arp</code>.</p>",
+                  expect: "O primeiro ping tende a funcionar, e esse é o perigo. O PC1 acha que o .70 é vizinho e pergunta o MAC dele na própria rede; o roteador responde no lugar do PC2 (proxy ARP, ligado por padrão no Cisco IOS) e encaminha. Sem o proxy ARP, ninguém responde e o ping falha. A máscara errada pode ficar escondida até alguém mudar o roteador." },
                 { title: "Prove a sobreposição proibida",
                   body: "<p>Tente criar uma terceira interface (ou subinterface) com " +
                     "<code>192.168.10.32/26</code> — repare que .32 é host da primeira " +
                     "sub-rede. Preveja o que o equipamento faz e teste.</p>",
-                  expect: "O roteador recusa: a faixa .0–.63 já está em uso e .32 nem é início alinhado de /26. Sobreposição não é só regra de papel: o equipamento a impõe." },
+                  expect: "O roteador recusa e avisa que há sobreposição (overlaps): com /26, o .32 é um host da rede .0–.63, que já está em outra interface. Sobreposição não é só regra de papel: o equipamento a impõe." },
                 { title: "Cresça o plano: as sub-redes 3 e 4",
                   body: "<p>Configure os gateways das sub-redes restantes (<code>.129</code> " +
                     "e <code>.193</code>, máscara <code>255.255.255.192</code>) em " +
@@ -14793,8 +14856,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                     "<code>192.168.10.64</code>. Equipamentos da faixa .64–.127 falham de " +
                     "forma intermitente. Aponte os dois erros.</p>",
                   answer: "<p><strong>Erro 1 — sobreposição:</strong> o /25 cobre .0–.127 " +
-                    "e o /26 cobre .64–.127: a faixa .64–.127 tem dois donos e o roteador " +
-                    "não sabe para onde entregar. A Sala B deveria começar depois do " +
+                    "e o /26 cobre .64–.127: a faixa .64–.127 tem dois donos e, " +
+                    "conforme a rota que vencer, parte do tráfego vai para a sala errada. A Sala B deveria começar depois do " +
                     "broadcast da A, em <code>192.168.10.128/26</code>.</p>" +
                     "<p><strong>Erro 2 — gateway no endereço de rede:</strong> .64 é a rede " +
                     "do /26, não um host. Gateway é host válido: rede + 1 (ou broadcast − 1, " +
@@ -14831,7 +14894,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               { kicker: "Nível 1 · Básico", title: "Por que subdividir uma rede?",
                 html: '<p>Numa rede só, todo broadcast chega a todos e qualquer departamento ' +
                   'enxerga o outro. Subdividir contém o broadcast em cada sub-rede, organiza ' +
-                  'por setor, facilita regras de acesso e entrega a cada grupo só os endereços ' +
+                  'por setor, cria um ponto para aplicar regras de acesso e entrega a cada grupo só os endereços ' +
                   'de que ele precisa.</p>' +
                   '<p>Subnetting é o ato de fatiar; as fatias são as <strong>sub-redes</strong>, ' +
                   'cada uma com rede, faixa de hosts e broadcast próprios, ligadas por roteador.</p>' },
@@ -14862,7 +14925,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   'um tamanho para cada uma. Esse é o <strong>VLSM</strong>, o próximo ' +
                   'tema, onde o plano completo dos setores é montado endereço por ' +
                   'endereço.</p>' +
-                  '<p>Guardo o critério: se o tamanho único é ditado pela maior demanda e ' +
+                  '<p>Guarde o critério: se o tamanho único é ditado pela maior demanda e ' +
                   'as menores desperdiçam — ou o plano nem cabe —, atravesse a ponte.</p>' },
               { kicker: "Nível 6 · Cenários reais", title: "O plano virando rede", figure: cidrTopoHtml,
                 html: '<p>Cada sub-rede vira uma LAN (ou VLAN) com seu gateway, e o ' +
