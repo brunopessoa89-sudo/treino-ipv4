@@ -136,16 +136,23 @@
         outline-offset: 2px;
       }
       #conteudo:focus { outline: none; }
-      /* IP, máscara e binário nunca quebram por dentro: o valor inteiro
-         vai para a linha seguinte ou encolhe (ver fitValues) para caber. */
+      /* IP, máscara e binário ficam numa linha só: o valor inteiro vai
+         para a linha seguinte ou encolhe (ver fitValues) para caber, até
+         o piso de 12px. Só abaixo disso ele quebra, e sempre depois de
+         um separador (. : / –), nunca no meio de um número. */
       code, .mono {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-weight: 600;
-        font-size: 0.95em;
+        font-size: max(12px, 0.95em);
         white-space: nowrap;
         overflow-wrap: normal;
         word-break: normal;
       }
+
+      code wbr, .mono wbr { display: none; }
+      .val-break { white-space: normal !important; }
+      .val-break wbr { display: inline; }
+      sup, sub { font-size: max(12px, 0.75em); line-height: 1; }
 
       .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
       .intro { margin: 2px 0 16px; font-size: 1.02rem; color: var(--muted); max-width: 38em; }
@@ -251,7 +258,7 @@
       .level-label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
       .segmented { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
       .segmented button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.95rem; padding: 8px 16px; min-height: 44px; border-radius: 999px; white-space: nowrap; }
-      .segmented button .range { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: 0.85em; opacity: 0.85; }
+      .segmented button .range { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: max(12px, 0.85em); opacity: 0.85; }
       .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
       .level-note { font-size: 0.88rem; color: var(--muted); flex-basis: 100%; }
 
@@ -340,7 +347,7 @@
          numa linha só, o respiro das células encolhe junto */
       th, td { padding: 0.65em 0.78em; text-align: right; }
       th:first-child, td:first-child { text-align: left; }
-      thead th { font-size: 0.78em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+      thead th { font-size: max(12px, 0.78em); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
       tbody td { font-family: "IBM Plex Mono", ui-monospace, monospace; border-bottom: 1px solid var(--line); }
       /* célula-valor (máscara, binário, prefixo…): uma linha só, inteira.
          célula de texto corrido continua quebrando entre palavras. */
@@ -350,6 +357,28 @@
       tbody td:first-child { font-weight: 700; color: var(--accent); }
       tbody tr.current td { background: var(--accent-soft); }
       .lesson .ref-table-wrap { box-shadow: none; }
+      /* tabela que não cabe com letra legível vira fichas: cada linha é
+         um bloco e cada célula traz o nome da coluna (ver fitTables) */
+      table.stacked, .stacked caption, .stacked tbody, .stacked tr { display: block; }
+      .stacked thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+      .ref-table-wrap { position: relative; }
+      .stacked tbody tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+      .stacked tbody tr:last-child { border-bottom: 0; }
+      .stacked tbody tr.current { background: var(--accent-soft); }
+      .stacked tbody td {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+        gap: 0 14px; padding: 3px 0; border: 0; text-align: right;
+      }
+      .stacked tbody td:first-child { text-align: right; }
+      .stacked tbody td::before {
+        content: attr(data-label); flex: 0 1 auto; max-width: 45%;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: left;
+      }
+      .stacked .cell-value { min-width: 0; margin-left: auto; }
       .method { margin-top: 4px; color: var(--muted); font-size: 0.95rem; }
       .method strong { color: var(--ink); }
 
@@ -651,7 +680,7 @@
         .module-btn .name { grid-area: name; font-size: 0.87rem; line-height: 1.2; overflow-wrap: break-word; }
         .module-btn .sub { display: block; grid-area: sub; font-size: 0.76rem; line-height: 1.25; margin: 0; overflow-wrap: break-word; }
         .module-btn .progress { grid-area: bar; height: 5px; margin-top: 5px; min-width: 0; }
-        .module-btn .mod-status { grid-area: status; font-size: 0.73rem; white-space: nowrap; margin-top: 5px; }
+        .module-btn .mod-status { grid-area: status; font-size: 0.75rem; white-space: nowrap; margin-top: 5px; }
 
         /* lateral: placar, progresso geral e ações */
         .side-block { margin-bottom: 10px; }
@@ -661,7 +690,7 @@
         .stat:nth-child(3) { border-left: 0; }
         .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
         .stat .value { font-size: 1rem; }
-        .stat .label { font-size: 0.69rem; letter-spacing: 0.01em; }
+        .stat .label { font-size: 0.75rem; letter-spacing: 0.01em; }
         .overall { padding: 10px; border-radius: 12px; }
         .overall-head { margin-bottom: 6px; gap: 6px; }
         .overall-head .overall-label { font-size: 0.8rem; }
@@ -788,7 +817,7 @@
         .module-btn .name { grid-area: name; font-size: 0.92rem; }
         .module-btn .sub { display: block; grid-area: sub; margin: 0; font-size: 0.78rem; }
         .module-btn .progress { grid-area: bar; margin-top: 6px; }
-        .module-btn .mod-status { grid-area: status; font-size: 0.74rem; white-space: nowrap; }
+        .module-btn .mod-status { grid-area: status; font-size: 0.75rem; white-space: nowrap; }
         .side-block { margin-bottom: 12px; }
         .score { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .stat { padding: 9px 4px 8px; min-width: 0; }
@@ -796,7 +825,7 @@
         .stat:nth-child(3) { border-left: 0; }
         .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
         .stat .value { font-size: 1.25rem; }
-        .stat .label { font-size: 0.72rem; }
+        .stat .label { font-size: 0.75rem; }
         .overall { padding: 12px 14px; }
         .side-actions { margin-bottom: 12px; }
         .ref { padding: 14px 16px; }
@@ -841,7 +870,7 @@
         .stat + .stat { border-left: 1px solid var(--line); }
         .stat:nth-child(n+3) { border-top: 0; }
         .stat .value { font-size: 1.12rem; }
-        .stat .label { font-size: 0.7rem; }
+        .stat .label { font-size: 0.75rem; }
         .side-block { margin-bottom: 12px; }
         .overall { padding: 11px 14px; }
         .overall .overall-note { margin-top: 6px; font-size: 0.8rem; }
@@ -1186,7 +1215,7 @@
       .abbrev-row .abbrev-step { font-weight: 700; font-size: 0.85rem; color: var(--muted); min-width: 8.5em; }
       .abbrev-row code { font-size: 0.98rem; }
       @media (max-width: 639px) {
-        .alloc-seg { font-size: 0.68rem; min-height: 32px; padding: 2px 1px; letter-spacing: -0.02em; }
+        .alloc-seg { font-size: 0.75rem; min-height: 32px; padding: 2px 1px; letter-spacing: -0.02em; }
         .agg-grid { grid-template-columns: minmax(0, 1fr); }
         .agg-arrow { transform: rotate(90deg); }
         .hextet-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1269,7 +1298,7 @@
       .pilot-dark code { color: var(--p-cyan); }
       .pilot-tag {
         display: inline-flex; align-items: center; gap: 7px;
-        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em;
         text-transform: uppercase; color: var(--p-cyan);
         border: 1px solid rgba(63, 193, 240, 0.45);
         background: rgba(63, 193, 240, 0.1);
@@ -1291,7 +1320,7 @@
       .pilot-ip .prefix { color: var(--p-amber); }
       .pilot-ip .pilot-ip-label {
         display: block; font-family: "IBM Plex Sans", system-ui, sans-serif;
-        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
         text-transform: uppercase; color: var(--p-muted); margin-bottom: 5px;
       }
 
@@ -1511,7 +1540,7 @@
         box-shadow: 0 10px 24px rgba(10, 95, 168, 0.4); width: fit-content;
       }
       .mm-center small {
-        display: block; font-size: 0.68rem; letter-spacing: 0.14em;
+        display: block; font-size: 0.75rem; letter-spacing: 0.14em;
         font-weight: 600; opacity: 0.85; margin-top: 2px;
       }
       .mm-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
@@ -1548,7 +1577,7 @@
       .mm-detail h5 { margin: 8px 0 6px; font-size: 1.22rem; color: var(--p-ink); line-height: 1.25; }
       .mm-detail .mm-desc { color: var(--p-muted); margin: 0 0 10px; font-size: 0.98rem; }
       .mm-detail .mm-keys-label {
-        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
         text-transform: uppercase; color: var(--p-muted); margin: 0 0 6px;
       }
       .mm-detail ul { margin: 0 0 13px; padding: 0; list-style: none; display: grid; gap: 5px; }
@@ -1615,11 +1644,11 @@
         font-family: "IBM Plex Mono", ui-monospace, monospace;
       }
       .fc-bit .fc-bv { display: block; font-size: 1.15rem; font-weight: 700; line-height: 1.1; color: var(--p-muted); }
-      .fc-bit .fc-bw { display: block; font-size: 0.72rem; color: var(--p-muted); }
+      .fc-bit .fc-bw { display: block; font-size: 0.75rem; color: var(--p-muted); }
       .fc-bit.on { border-color: var(--p-cyan); background: rgba(63, 193, 240, 0.14); }
       .fc-bit.on .fc-bv, .fc-bit.on .fc-bw { color: var(--p-cyan); }
       .fc-bits-label {
-        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.09em;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em;
         text-transform: uppercase; color: var(--p-muted);
       }
       .pilot-flash .flash-mark { flex: 1 1 90px; border-radius: 999px; min-height: 50px; }
@@ -1661,7 +1690,7 @@
         .mm-branch { padding: 0 9px 10px; }
         .mm-branch .mm-title { font-size: 0.94rem; }
         .mm-branch .mm-item {
-          white-space: nowrap; font-size: 0.7rem; letter-spacing: -0.02em;
+          white-space: nowrap; font-size: 0.75rem; letter-spacing: -0.02em;
           padding: 2px 7px;
         }
         .mm-item .mm-item-full { display: none; }
@@ -1675,7 +1704,7 @@
         .pilot-dark .bit-toggle { min-height: 58px; }
         .fc-bit .fc-bv { font-size: 1rem; }
         .pilot-ip.long { font-size: 0.82rem; }
-        .pilot-dark .alloc-seg { min-height: 34px; font-size: 0.6rem; letter-spacing: -0.03em; }
+        .pilot-dark .alloc-seg { min-height: 34px; font-size: 0.75rem; letter-spacing: -0.03em; }
         .pilot-dark .bin-bits { padding: 4px 7px; }
         .pilot-dark .abbrev-row { padding: 8px 10px; }
         .pilot-dark .abbrev-row .abbrev-step { min-width: 0; }
@@ -1702,7 +1731,7 @@
         border-radius: 12px; padding: 10px 12px; min-width: 0;
       }
       .si-step .si-label {
-        display: block; font-size: 0.72rem; font-weight: 700;
+        display: block; font-size: 0.75rem; font-weight: 700;
         letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-muted);
       }
       .si-step .si-value {
@@ -1812,7 +1841,7 @@
         border-radius: 14px; padding: 12px 14px; margin: 0 0 12px;
       }
       .mx-readout .mx-result-label {
-        display: block; font-size: 0.72rem; font-weight: 700;
+        display: block; font-size: 0.75rem; font-weight: 700;
         letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-muted);
       }
       .mx-readout .mx-title {
@@ -1858,6 +1887,9 @@
       .mx-scroll::-webkit-scrollbar-thumb { background: var(--p-line); border-radius: 4px; }
       .mx-hint { font-size: 0.84rem; color: var(--p-muted); margin: 7px 0 0; }
       table.mx-table {
+        /* prende os textos .mx-sr (posição absoluta) dentro da rolagem da
+           matriz: soltos, eles alargavam a página inteira no celular */
+        position: relative;
         width: 100%; min-width: 862px; margin: 0; table-layout: fixed;
         border-collapse: separate; border-spacing: 2px;
         font-variant-numeric: tabular-nums;
@@ -1881,7 +1913,7 @@
       .mx-table .mx-head-top { top: 0; }
       .mx-table .mx-head-left { left: 0; z-index: 3; box-shadow: 4px 0 8px rgba(4, 12, 24, 0.45); }
       .mx-table .mx-corner {
-        background: #0a2740; color: var(--p-muted); font-size: 0.72rem;
+        background: #0a2740; color: var(--p-muted); font-size: 0.75rem;
         position: sticky; top: 0; left: 0; z-index: 4;
         box-shadow: 4px 0 8px rgba(4, 12, 24, 0.45);
       }
@@ -1952,13 +1984,13 @@
         .mx-lock { flex: 1 1 100%; margin-left: 0; }
         .mx-btn { flex: 1 1 100%; }
         .mx-arrow { display: none; }
-        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.68rem; padding: 0 2px; overflow: hidden; }
-        .cidr-matrix .pilot-tag { font-size: 0.66rem; letter-spacing: 0.04em; }
+        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.75rem; padding: 0 2px; overflow: hidden; }
+        .cidr-matrix .pilot-tag { font-size: 0.75rem; letter-spacing: 0.04em; }
       }
       @media (min-width: 1024px) {
         /* no computador a matriz inteira cabe na coluna de leitura */
         table.mx-table { min-width: 736px; }
-        .mx-table th, .mx-table td { width: 39px; height: 40px; font-size: 0.7rem; letter-spacing: -0.02em; }
+        .mx-table th, .mx-table td { width: 39px; height: 40px; font-size: 0.75rem; letter-spacing: -0.02em; }
         .mx-head-hit, .mx-hit { min-height: 40px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1983,7 +2015,7 @@
       .sn-index a:hover { border-color: var(--accent); }
       .sn-index a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .sn-level {
-        display: inline-block; font-size: 0.74rem; font-weight: 700;
+        display: inline-block; font-size: 0.75rem; font-weight: 700;
         letter-spacing: 0.08em; text-transform: uppercase;
         color: var(--accent); background: var(--accent-soft);
         border-radius: 999px; padding: 3px 11px; margin-bottom: 2px;
@@ -2031,7 +2063,7 @@
            para o IP inteiro caber numa linha, sem cortar na borda */
         .si-row .si-op { display: none; }
         .si-row dd code { font-size: 0.92rem; }
-        .subnet-info .alloc-seg { font-size: 0.56rem; }
+        .subnet-info .alloc-seg { font-size: 0.75rem; }
         .si-step .si-value { font-size: 0.94rem; }
         .sn-ex { padding: 11px; }
       }
@@ -2083,9 +2115,28 @@
         section[id], .lesson h3[id], .module-head, #referencia { scroll-margin-top: 68px; }
       }
 
+      /* ----- celular e tablet: uma seção do tema por vez -----
+         Teoria, Questões e Referência viram telas trocadas pelas abas,
+         sem atravessar a teoria inteira. Só na tela: a impressão
+         continua saindo com tudo. */
+      @media screen and (max-width: 1023px) {
+        body[data-view="teoria"] #questoes, body[data-view="teoria"] #ref-home,
+        body[data-view="questoes"] #teoria, body[data-view="questoes"] #ref-home,
+        body[data-view="referencia"] #teoria, body[data-view="referencia"] #questoes {
+          display: none;
+        }
+      }
+
       /* ----- celular ----- */
       @media (max-width: 767px) {
-        .shell { padding: 0 12px calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        /* abas ao alcance do polegar, visíveis desde a abertura */
+        .module-tabs {
+          position: fixed; left: 0; right: 0; top: auto; bottom: 0;
+          margin: 0; border-top: 1px solid var(--line);
+          box-shadow: 0 -4px 16px rgba(8, 19, 30, 0.12);
+        }
+        html { scroll-padding-bottom: 84px; }
+        .shell { padding: 0 12px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .topbar { flex-wrap: wrap; gap: 10px; padding: 14px 0 12px; }
         .brand { flex: 1 1 100%; gap: 10px; }
         .brand-mark { width: 38px; height: 38px; }
@@ -2113,14 +2164,18 @@
           overflow-wrap: normal; word-break: normal; hyphens: none;
         }
         .module-btn .sub { display: none; }
-        .module-btn .mod-status { font-size: 0.74rem; margin-top: 1px; }
+        .module-btn .mod-status { font-size: 0.75rem; margin-top: 1px; }
         .module-btn .progress { margin-top: 7px; }
 
         .intro { font-size: 0.95rem; line-height: 1.55; margin: 2px 0 12px; }
         .module-head h2 { font-size: 1.42rem; }
         .module-kicker { font-size: 0.84rem; }
         .module-goal { font-size: 0.95rem; line-height: 1.5; }
-        .module-tabs { flex-wrap: nowrap; gap: 6px; padding: 8px 0; margin-bottom: 12px; }
+        .module-tabs {
+          flex-wrap: nowrap; gap: 6px;
+          padding: 8px 12px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+        section[id], .lesson h3[id], .module-head, #referencia { scroll-margin-top: 12px; }
         .tab-btn { flex: 1 1 0; min-height: 46px; padding: 9px 6px; font-size: 0.92rem; }
         .module-tabs .go-questions { display: none; }
 
@@ -2155,7 +2210,7 @@
         .tier-box { display: block; text-align: center; padding: 10px 6px; }
         .tier-box .tier-name { font-size: 0.8rem; }
         .tier-box .tier-score { margin: 2px 0 0; font-size: 1.05rem; }
-        .tier-box .tier-detail { font-size: 0.74rem; }
+        .tier-box .tier-detail { font-size: 0.75rem; }
         .gabarito .gab-text { flex-basis: 170px; }
         .module-nav button { flex: 1 1 140px; min-height: 52px; }
 
@@ -2166,7 +2221,7 @@
         .bit-lab { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
         .bit-toggle { min-height: 54px; padding: 6px 0; }
         .bit-toggle .bv { font-size: 1.05rem; }
-        .bit-toggle .bw { font-size: 0.72rem; }
+        .bit-toggle .bw { font-size: 0.75rem; }
         .pilot-dark .bit-toggle { min-height: 56px; }
         .pe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .prefix-explorer .pe-value, .pilot-dark .pe-value { font-size: 1.65rem; }
@@ -2176,8 +2231,8 @@
         .mm-branch .mm-item { white-space: normal; font-size: 0.8rem; letter-spacing: 0; padding: 2px 9px; }
         .mm-item .mm-item-full { display: inline; }
         .mm-item .mm-item-short { display: none; }
-        .alloc-seg { font-size: 0.72rem; min-height: 36px; }
-        .pilot-dark .alloc-seg { font-size: 0.68rem; min-height: 36px; letter-spacing: -0.01em; }
+        .alloc-seg { font-size: 0.75rem; min-height: 36px; }
+        .pilot-dark .alloc-seg { font-size: 0.75rem; min-height: 36px; letter-spacing: -0.01em; }
         .hextet-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
         .hextet { font-size: 0.78rem; padding: 7px 0; }
         .bin-bits { font-size: 1rem; letter-spacing: 0.1em; }
@@ -2194,7 +2249,7 @@
         .si-row dd { text-align: right; }
         .si-row .si-op { display: inline; }
         .si-row dd code { font-size: 0.96rem; }
-        .subnet-info .alloc-seg { font-size: 0.68rem; }
+        .subnet-info .alloc-seg { font-size: 0.75rem; }
         .sn-ex { padding: 14px; }
         .sn-index a { font-size: 0.88rem; padding: 8px 12px; }
 
@@ -2210,14 +2265,14 @@
         table.mx-table { min-width: 830px; }
         .mx-table th, .mx-table td { width: 44px; height: 46px; font-size: 0.82rem; }
         .mx-head-hit, .mx-hit { min-height: 46px; }
-        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.72rem; }
-        .cidr-matrix .pilot-tag { font-size: 0.72rem; letter-spacing: 0.06em; }
+        .cidr-matrix .mx-bar .alloc-seg { font-size: 0.75rem; }
+        .cidr-matrix .pilot-tag { font-size: 0.75rem; letter-spacing: 0.06em; }
 
         /* placar, progresso e ações depois do conteúdo */
         .score { border-radius: 16px; }
         .stat { padding: 11px 2px 9px; }
         .stat .value { font-size: 1.3rem; }
-        .stat .label { font-size: 0.68rem; letter-spacing: 0.02em; }
+        .stat .label { font-size: 0.75rem; letter-spacing: 0.02em; }
         .overall { padding: 14px 16px; border-radius: 16px; }
         .overall-head .overall-label { font-size: 0.95rem; }
         .overall-head .overall-count { font-size: 1rem; }
@@ -2260,9 +2315,10 @@
         #topo-lb-close { margin-left: auto; }
       }
       @media (max-width: 359px) {
-        .stat .label { font-size: 0.62rem; }
+        .stat .label { font-size: 0.75rem; }
         .module-btn .name { font-size: 0.9rem; }
-        .hextet { font-size: 0.72rem; }
+        .hextet { font-size: 0.8rem; }
+        .hextet-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       }
       /* celular grande / paisagem curta: grade de 3 e diagramas em 2 */
       @media (min-width: 560px) and (max-width: 767px) {
@@ -2290,7 +2346,7 @@
         .path { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .module-btn { padding: 12px 14px; }
         .module-btn .name { font-size: 0.95rem; overflow-wrap: normal; word-break: normal; }
-        .module-btn .mod-status { font-size: 0.72rem; }
+        .module-btn .mod-status { font-size: 0.75rem; }
         .intro { font-size: 1rem; }
         .module-head h2 { font-size: 1.65rem; }
         .card { padding: 22px; }
@@ -2298,7 +2354,7 @@
         .figure { padding: 16px; }
         .stat { padding: 12px 4px 10px; }
         .stat .value { font-size: 1.4rem; }
-        .stat .label { font-size: 0.74rem; }
+        .stat .label { font-size: 0.75rem; }
         .overall, .pattern-panel { padding: 16px 18px; }
         .side-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
         .side-actions .link-btn {
@@ -2446,7 +2502,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-view="teoria">
     <a class="skip-link" id="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div class="shell">
       <header class="topbar">
@@ -2542,7 +2598,7 @@
             <button type="button" class="tab-btn" id="tab-teoria" data-target="teoria" aria-current="true">Teoria</button>
             <button type="button" class="tab-btn" id="tab-questoes" data-target="questoes" aria-current="false">Questões</button>
             <button type="button" class="tab-btn" id="tab-referencia" data-target="referencia" aria-current="false">Referência</button>
-            <button type="button" class="btn-secondary go-questions" data-go-questions>Ir para as questões ↓</button>
+            <button type="button" class="btn-secondary go-questions" data-go-questions>Ir para as questões →</button>
           </nav>
 
           <section id="teoria" aria-label="Teoria do tema">
@@ -2556,7 +2612,7 @@
             <div class="card lesson" id="lesson"></div>
             <div id="module-closing" hidden></div>
             <div class="lesson-foot">
-              <button type="button" class="btn-secondary" data-go-questions>Ir para as questões ↓</button>
+              <button type="button" class="btn-secondary" data-go-questions>Ir para as questões →</button>
             </div>
           </section>
 
@@ -4288,7 +4344,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               gabarito comentado. Depois do gabarito, o laboratório guiado e o estudo de
               caso fecham o tema.</p>
               <div class="sn-actions">
-                <button type="button" class="btn-secondary" data-go-questions>Praticar nas 50 questões de Sub-redes ↓</button>
+                <button type="button" class="btn-secondary" data-go-questions>Praticar nas 50 questões de Sub-redes →</button>
               </div>
 `,
             refNote: "Do pedido ao prefixo: confira sempre os dois lados, sub-redes e hosts.",
@@ -10635,39 +10691,72 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               String(btn.getAttribute("data-target") === id));
           });
         }
-        function scrollToSection(id) {
+        /* No computador as seções ficam em sequência na mesma página e a
+           aba acompanha a rolagem; a referência está sempre visível na
+           lateral, então o botão só a destaca. No celular e no tablet
+           cada aba é uma tela (CSS, body[data-view]). */
+        var viewScroll = {}; /* onde a leitura parou em cada tela */
+        function currentView() { return document.body.getAttribute("data-view"); }
+        function showView(id) {
+          setActiveTab(id);
+          if (currentView() === id) return;
+          viewScroll[currentView()] = window.pageYOffset;
+          document.body.setAttribute("data-view", id);
+          /* valores só podem ser medidos depois de visíveis */
+          if (!desktopLayout.matches) fitValues();
+        }
+        function flashReference() {
+          els.referencia.classList.add("flash");
+          window.setTimeout(function () { els.referencia.classList.remove("flash"); }, 1400);
+        }
+        function scrollToSection(id, resume) {
           var el = document.getElementById(id);
           if (!el) return;
-          setActiveTab(id);
-          if (id === "referencia") {
-            el.classList.add("flash");
-            window.setTimeout(function () { el.classList.remove("flash"); }, 1400);
-            el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
-              block: "nearest" });
+          var smooth = reducedMotion() ? "auto" : "smooth";
+          if (desktopLayout.matches) {
+            if (id === "referencia") flashReference();
+            el.scrollIntoView({ behavior: smooth,
+              block: id === "referencia" ? "nearest" : "start" });
             return;
           }
-          el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
+          if (currentView() === id) {
+            el.scrollIntoView({ behavior: smooth, block: "start" });
+            return;
+          }
+          showView(id);
+          if (resume && viewScroll[id] != null) window.scrollTo(0, viewScroll[id]);
+          else el.scrollIntoView({ block: "start" });
+        }
+        function scrollToTheory(heading) {
+          if (!heading) return;
+          showView("teoria");
+          heading.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
             block: "start" });
         }
         document.querySelectorAll(".tab-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            scrollToSection(btn.getAttribute("data-target"));
+            scrollToSection(btn.getAttribute("data-target"), true);
           });
         });
-        document.querySelectorAll("[data-go-questions]").forEach(function (btn) {
-          btn.addEventListener("click", function () { scrollToSection("questoes"); });
+        /* delegado: a teoria também traz botões destes, criados depois */
+        document.addEventListener("click", function (event) {
+          if (event.target.closest && event.target.closest("[data-go-questions]")) {
+            scrollToSection("questoes");
+          }
         });
-        if (window.IntersectionObserver) {
-          var tabObserver = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) setActiveTab(entry.target.id);
-            });
-          }, { rootMargin: "-25% 0px -65% 0px" });
-          ["teoria", "questoes"].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) tabObserver.observe(el);
-          });
+        /* aba do computador: vale a seção que cruza o terço de cima da tela */
+        var spyScheduled = false;
+        function spySections() {
+          spyScheduled = false;
+          if (!desktopLayout.matches) return;
+          showView(els.questoes.getBoundingClientRect().top <= window.innerHeight * 0.3
+            ? "questoes" : "teoria");
         }
+        window.addEventListener("scroll", function () {
+          if (spyScheduled) return;
+          spyScheduled = true;
+          window.requestAnimationFrame(spySections);
+        }, { passive: true });
         /* índice das seções da teoria, gerado dos títulos do tema */
         function buildTheoryIndex() {
           var headings = els.lesson.querySelectorAll("h3");
@@ -10680,9 +10769,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             a.textContent = h.textContent;
             a.addEventListener("click", function (event) {
               event.preventDefault();
-              setActiveTab("teoria");
-              h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
-                block: "start" });
+              scrollToTheory(h);
             });
             li.appendChild(a);
             els.theoryIndexList.appendChild(li);
@@ -10722,10 +10809,18 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           }
           els.theoryIndex.open = window.innerWidth >= 768;
         }
+        /* ao girar o tablet, a pessoa continua na seção em que estava */
+        function changeLayout() {
+          var view = currentView();
+          viewScroll = {};
+          placeLayout();
+          if (view === "questoes") els.questoes.scrollIntoView({ block: "start" });
+          if (desktopLayout.matches) spySections();
+        }
         if (desktopLayout.addEventListener) {
-          desktopLayout.addEventListener("change", placeLayout);
+          desktopLayout.addEventListener("change", changeLayout);
         } else if (desktopLayout.addListener) {
-          desktopLayout.addListener(placeLayout);
+          desktopLayout.addListener(changeLayout);
         }
 
         /* ---------- valores sempre inteiros, numa linha só ----------
@@ -10735,7 +10830,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
            IP grande dos diagramas interativos),
            a fonte dele — ou a da tabela inteira, para as linhas seguirem
            comparáveis — encolhe só o necessário para caber por completo,
-           sem quebra e sem rolagem lateral. */
+           sem rolagem lateral. O piso é MIN_FONT: abaixo dele o valor
+           quebra num separador e a tabela vira fichas. */
         function contentWidth(el) {
           var cs = window.getComputedStyle(el);
           return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -10773,26 +10869,83 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             return width;
           }
         }
+        var MIN_FONT = 12; /* px: menor letra aceita fora das topologias */
+        /* nomes das colunas em cada célula e papéis ARIA explícitos:
+           display: block/flex apaga a semântica nativa da tabela */
+        function prepareStack(table) {
+          if (table.getAttribute("role")) return;
+          var labels = Array.prototype.map.call(
+            table.querySelectorAll("thead th"),
+            function (th) { return th.textContent.trim(); });
+          table.setAttribute("role", "table");
+          table.querySelectorAll("thead, tbody").forEach(function (group) {
+            group.setAttribute("role", "rowgroup");
+          });
+          table.querySelectorAll("tr").forEach(function (row) {
+            row.setAttribute("role", "row");
+          });
+          table.querySelectorAll("thead th").forEach(function (th) {
+            th.setAttribute("role", "columnheader");
+          });
+          table.querySelectorAll("tbody tr").forEach(function (row) {
+            Array.prototype.forEach.call(row.children, function (cell, i) {
+              cell.setAttribute("role", cell.tagName === "TH" ? "rowheader" : "cell");
+              cell.setAttribute("data-label", labels[i] || "");
+              var value = document.createElement("span");
+              value.className = "cell-value";
+              while (cell.firstChild) value.appendChild(cell.firstChild);
+              cell.appendChild(value);
+            });
+          });
+        }
         function fitTables() {
           document.querySelectorAll("table").forEach(function (table) {
+            var wrap = table.closest(".ref-table-wrap");
+            if (wrap && !wrap.clientWidth) return; /* escondida: ajusta quando aparecer */
             table.style.fontSize = "";
+            table.classList.remove("stacked");
             table.querySelectorAll("tbody td").forEach(function (td) {
               td.classList.toggle("val", isValueText(td.textContent));
             });
-            var wrap = table.closest(".ref-table-wrap");
-            if (!wrap || !wrap.clientWidth) return;
+            if (!wrap) return;
             /* largura mínima sem quebrar valor nenhum */
-            table.style.width = "min-content";
-            var needed = table.offsetWidth;
-            table.style.width = "";
-            var available = wrap.clientWidth;
-            if (needed > available) {
-              var base = parseFloat(window.getComputedStyle(table).fontSize);
-              /* piso baixo: na lateral estreita do celular a tabela da
-                 referência encolhe mais, mas a máscara nunca é cortada */
-              table.style.fontSize = Math.max(5, Math.floor(base * available / needed * 10) / 10) + "px";
-            }
+            var fits = function () {
+              table.style.width = "min-content";
+              var needed = table.offsetWidth;
+              table.style.width = "";
+              return needed <= wrap.clientWidth;
+            };
+            if (fits()) return;
+            table.style.fontSize = "13px";
+            if (fits()) return;
+            /* nem com letra pequena cabe: vira fichas, em letra normal */
+            table.style.fontSize = "";
+            prepareStack(table);
+            table.classList.add("stacked");
           });
+        }
+        /* pontos de quebra depois de cada separador do valor */
+        function breakValue(el) {
+          if (!el.querySelector("wbr")) {
+            var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            var nodes = [], node;
+            while ((node = walker.nextNode())) nodes.push(node);
+            nodes.forEach(function (text) {
+              var parts = text.data.match(/[^.:\/–]*[.:\/–]+|[^.:\/–]+$/g);
+              if (!parts || !parts.length) return;
+              var frag = document.createDocumentFragment();
+              parts.forEach(function (part) {
+                frag.appendChild(document.createTextNode(part));
+                if (/[.:\/–]$/.test(part)) frag.appendChild(document.createElement("wbr"));
+              });
+              text.parentNode.replaceChild(frag, text);
+            });
+          }
+          el.classList.add("val-break");
+        }
+        function shrinkValue(el, size) {
+          el.style.fontSize = Math.max(MIN_FONT, Math.floor(size * 10) / 10) + "px";
+          if (size < MIN_FONT) breakValue(el);
         }
         function fitValues() {
           fitTables();
@@ -10804,6 +10957,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
                   el.textContent.trim().length < 16) return;
               if (!el.getClientRects().length) return; /* escondido: ajusta quando aparecer */
               el.style.fontSize = "";
+              el.classList.remove("val-break");
               candidates.push(el);
             });
           /* mede tudo antes de aplicar, para não forçar relayout a cada valor */
@@ -10817,8 +10971,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           });
           jobs.forEach(function (job) {
             if (job.width > job.available + 0.5 && job.available > 0) {
-              job.el.style.fontSize =
-                Math.max(4.5, Math.floor(job.base * job.available / job.width * 10) / 10) + "px";
+              shrinkValue(job.el, job.base * job.available / job.width);
             }
           });
           /* conferência final no layout real: nenhum valor pode passar da
@@ -10829,10 +10982,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             if (rect.width > 0 && rect.right > limitRight && rect.left < limitRight) {
               var current = parseFloat(window.getComputedStyle(el).fontSize);
               var scale = (limitRight - rect.left) / rect.width;
-              if (scale < 1) {
-                el.style.fontSize = Math.max(4.5,
-                  Math.floor(current * scale * 10) / 10) + "px";
-              }
+              if (scale < 1) shrinkValue(el, current * scale);
             }
           });
           fitAnswerInput();
@@ -10849,7 +10999,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           var available = contentWidth(input);
           if (needed > available) {
             input.style.fontSize =
-              (Math.max(6, Math.floor(base * available / needed * 10) / 10)) + "px";
+              (Math.max(MIN_FONT, Math.floor(base * available / needed * 10) / 10)) + "px";
           }
         }
         var fitScheduled = false;
@@ -11035,7 +11185,6 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           state.review = { patternId: patternId, queue: queue, index: 0,
             correct: 0, tries: 0, locked: false, selectedChoice: null,
             lastPattern: null, done: false };
-          setActiveTab("questoes");
           scrollToSection("questoes");
           renderReviewCurrent(true);
         }
@@ -14957,7 +15106,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
             "</section>";
           wireMindmapPilot(els.moduleClosing, visual, function (section) {
             var h = els.lesson.querySelectorAll("h3")[section];
-            if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+            scrollToTheory(h);
           });
           wireFlashcards(m, visual);
         }
@@ -15404,7 +15553,7 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
               var heads = els.lesson.querySelectorAll("h3");
               var h = heads[section];
               closeAula();
-              if (h) h.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+              scrollToTheory(h);
             });
           }
           if (slide.quiz) {
@@ -15606,6 +15755,8 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           renderPatternPanel();
           saveState();
           if (scroll) {
+            showView("teoria");
+            viewScroll = {};
             els.moduleKicker.parentElement.scrollIntoView({
               behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
           }
@@ -16446,6 +16597,17 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
              o desenho se explora arrastando; no computador, encaixado */
           topoLb.scale = topoLb.stage.clientWidth < 640 ? 1.6 : 1;
           topoLbApply(false);
+          var smallest = Infinity;
+          topoLb.inner.querySelectorAll("svg text").forEach(function (text) {
+            var matrix = text.getScreenCTM();
+            if (!matrix || !text.textContent.trim()) return;
+            smallest = Math.min(smallest,
+              parseFloat(window.getComputedStyle(text).fontSize) * matrix.a);
+          });
+          if (smallest < MIN_FONT) {
+            topoLb.scale = Math.min(3.5, topoLb.scale * MIN_FONT / smallest * 1.01);
+            topoLbApply(false);
+          }
           topoLb.stage.scrollLeft =
             (topoLb.stage.scrollWidth - topoLb.stage.clientWidth) / 2;
           topoLb.stage.scrollTop = 0;
