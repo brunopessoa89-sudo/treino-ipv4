@@ -1853,6 +1853,9 @@
         background: rgba(6, 14, 28, 0.5); padding: 8px;
         -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
         scrollbar-width: thin; scrollbar-color: var(--p-line) transparent;
+        /* prende os rótulos .mx-sr (absolutos) dentro da rolagem; sem isto
+           eles alargam a página no celular e a aula visual abre em branco */
+        position: relative;
       }
       .mx-scroll::-webkit-scrollbar { height: 8px; }
       .mx-scroll::-webkit-scrollbar-thumb { background: var(--p-line); border-radius: 4px; }
