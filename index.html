@@ -2448,6 +2448,141 @@
         .card, .figure, .example, .pitfalls { box-shadow: none; break-inside: avoid; }
         a { color: #000000; text-decoration: none; }
       }
+      /* ================= calculadoras =================
+         Tela cheia aberta pelo topo ou pela barra fixa do tema. Desenhada
+         para 320px: um campo por linha, botões de 48px+, resultado logo
+         abaixo; a partir de 1024px, formulário e resultado lado a lado. */
+      .calc-open {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 8px 14px; border-radius: 999px;
+        border: 1px solid var(--accent); background: var(--accent-soft);
+        color: var(--accent); font-weight: 700; font-size: 0.9rem; white-space: nowrap;
+      }
+      .calc-open svg { width: 20px; height: 20px; flex: none; }
+      .calc-open:focus-visible, .calc-tab:focus-visible, .calc-del:focus-visible,
+      .calc textarea:focus-visible {
+        outline: 3px solid var(--accent); outline-offset: 2px;
+      }
+      .calc {
+        position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink);
+        display: flex; flex-direction: column; max-width: 100vw;
+      }
+      .calc-head {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        max-width: 1120px; margin: 0 auto;
+        padding: max(12px, env(safe-area-inset-top, 0px)) 16px 10px;
+      }
+      .calc-head h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+      .calc-body {
+        flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+        border-top: 1px solid var(--line);
+      }
+      .calc-inner {
+        max-width: 1120px; margin: 0 auto;
+        padding: 14px 16px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .calc-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+      .calc-tab {
+        grid-column: span 2; min-height: 46px; padding: 8px 4px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--surface);
+        color: var(--muted); font-weight: 600; font-size: 0.94rem;
+      }
+      .calc-tab:nth-child(n+4) { grid-column: span 3; }
+      .calc-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .calc-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+      .calc-panel .card { margin: 0; min-width: 0; }
+      .calc h3 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.25; }
+      .calc-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+      .calc-field { margin-bottom: 14px; min-width: 0; }
+      .calc-field .answer-input { font-size: 1.1rem; min-height: 52px; padding: 11px 12px; }
+      .calc-field textarea.answer-input { display: block; min-height: 148px; line-height: 1.6; resize: vertical; }
+      .calc .answer-input[aria-invalid="true"] { border-color: var(--bad); }
+      .calc-error {
+        margin: 6px 0 0; color: var(--bad); font-weight: 600; font-size: 0.92rem;
+        overflow-wrap: anywhere; white-space: pre-line;
+      }
+      .calc-error:empty { display: none; }
+      .calc .segmented { display: flex; width: 100%; }
+      .calc .segmented button { flex: 1 1 auto; min-width: 0; padding: 8px 4px; font-size: 0.9rem; }
+      .calc-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) 92px 44px; gap: 6px; margin-bottom: 8px;
+      }
+      .calc-row .answer-input { font-size: 1rem; min-height: 48px; padding: 9px 10px; }
+      .calc-row .calc-name { font-family: inherit; }
+      .calc-row .calc-error { grid-column: 1 / -1; margin: 0 0 4px; }
+      .calc-row-head { margin-bottom: 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+      .calc-del {
+        min-height: 48px; border: 1px solid var(--line); border-radius: 12px;
+        background: transparent; color: var(--muted); font-weight: 700; padding: 0;
+      }
+      .calc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .calc-actions .btn-primary { flex: 1 1 100%; min-height: 52px; }
+      .calc-actions .btn-ghost { flex: 1 1 0; min-height: 48px; padding: 10px 8px; }
+      .calc-add { width: 100%; }
+      .calc-empty { margin: 0; color: var(--muted); }
+      .calc-result:focus { outline: none; }
+      .calc-result { scroll-margin-top: 12px; }
+      .calc-kicker { margin: 0 0 4px; color: var(--muted); font-weight: 600; font-size: 0.88rem; }
+      .calc-big {
+        margin: 0 0 10px; color: var(--accent); font-weight: 700; line-height: 1.25;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.4rem; overflow-wrap: anywhere;
+      }
+      .calc-note {
+        margin: 0 0 10px; padding: 10px 12px; border-radius: 11px;
+        background: var(--accent-soft); font-size: 0.94rem; overflow-wrap: anywhere;
+      }
+      .calc-note.warn { background: var(--warn-bg); }
+      .calc-dl { margin: 0; }
+      .calc-dl > div {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px;
+        padding: 9px 0; border-top: 1px solid var(--line);
+      }
+      .calc-dl dt { color: var(--muted); font-size: 0.92rem; }
+      .calc-dl dd { margin: 0 0 0 auto; text-align: right; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+      .calc-val { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; overflow-wrap: anywhere; }
+      .calc-nb { white-space: nowrap; display: inline-block; }
+      .calc-bits { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; }
+      .calc-bits .net { color: var(--accent); }
+      .calc-bits .host { color: var(--muted); font-weight: 500; }
+      .calc h4 { margin: 18px 0 8px; font-size: 1rem; }
+      .calc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .calc-list > li {
+        padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface-2); min-width: 0;
+      }
+      .calc-list .calc-item-title { display: block; margin-bottom: 2px; overflow-wrap: anywhere; }
+      .calc-list .calc-net { color: var(--accent); font-size: 1.06rem; font-weight: 700; }
+      .calc-list .calc-dl > div { padding: 3px 0; border: 0; }
+      .calc-list .calc-dl dt, .calc-list .calc-dl dd { font-size: 0.88rem; }
+      .calc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+      .calc-chips li {
+        padding: 5px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2);
+      }
+      .calc-more { width: 100%; margin-top: 10px; }
+      .module-tabs .calc-open { flex: none; min-height: 46px; width: 46px; padding: 0; }
+      @media (max-width: 767px) {
+        .topbar-actions { flex-wrap: wrap; }
+        .topbar .calc-open { order: 3; flex: 1 1 100%; min-height: 48px; font-size: 0.98rem; border-radius: 12px; }
+      }
+      @media (max-width: 359px) {
+        .tab-btn { padding: 9px 2px; font-size: 0.82rem; }
+      }
+      @media (min-width: 560px) {
+        .calc-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .calc-tab, .calc-tab:nth-child(n+4) { grid-column: auto; }
+      }
+      @media (min-width: 640px) {
+        .calc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 1023px) {
+        .calc-result.is-empty { display: none; }
+      }
+      @media (min-width: 1024px) {
+        .calc-inner { padding: 20px 28px 40px; }
+        .calc-head { padding: 16px 28px 12px; }
+        .calc-panel { grid-template-columns: 380px minmax(0, 1fr); gap: 20px; }
+      }
+      @media print { .calc, .calc-open { display: none !important; } }
     </style>
   </head>
   <body>
@@ -2471,6 +2606,7 @@
         </div>
         <div class="topbar-actions">
           <p class="score-summary" id="score-summary"></p>
+          <button type="button" class="calc-open" id="calc-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"></path></svg>Calculadoras</button>
           <button type="button" class="theme-btn" id="theme-btn" aria-label="Tema: automático. Toque para alternar entre automático, claro e escuro.">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg>
             <span id="theme-label">Automático</span>
@@ -2546,6 +2682,7 @@
             <button type="button" class="tab-btn" id="tab-teoria" data-target="teoria" aria-current="true">Teoria</button>
             <button type="button" class="tab-btn" id="tab-questoes" data-target="questoes" aria-current="false">Questões</button>
             <button type="button" class="tab-btn" id="tab-referencia" data-target="referencia" aria-current="false">Referência</button>
+            <button type="button" class="calc-open" id="calc-open-theme" aria-label="Abrir a calculadora deste tema" title="Calculadora deste tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"></path></svg></button>
             <button type="button" class="btn-secondary go-questions" data-go-questions>Ir para as questões ↓</button>
           </nav>
 
@@ -2660,6 +2797,158 @@
       <div class="aula-foot">
         <button type="button" class="btn-ghost" id="aula-prev">← Anterior</button>
         <button type="button" class="btn-primary" id="aula-next">Próxima tela →</button>
+      </div>
+    </div>
+
+    <div class="calc" id="calc" role="dialog" aria-modal="true" aria-labelledby="calc-title" hidden>
+      <div class="calc-head">
+        <h2 id="calc-title">Calculadoras</h2>
+        <button type="button" class="aula-close" id="calc-close">Fechar ✕</button>
+      </div>
+      <div class="calc-body" id="calc-body">
+        <div class="calc-inner">
+          <div class="calc-tabs" role="tablist" aria-label="Escolha a calculadora">
+            <button type="button" class="calc-tab" role="tab" id="calc-t-ipv4" data-calc-tab="ipv4" aria-controls="calc-p-ipv4" aria-selected="true">IPv4</button>
+            <button type="button" class="calc-tab" role="tab" id="calc-t-ipv6" data-calc-tab="ipv6" aria-controls="calc-p-ipv6" aria-selected="false" tabindex="-1">IPv6</button>
+            <button type="button" class="calc-tab" role="tab" id="calc-t-sub" data-calc-tab="sub" aria-controls="calc-p-sub" aria-selected="false" tabindex="-1">Sub-redes</button>
+            <button type="button" class="calc-tab" role="tab" id="calc-t-vlsm" data-calc-tab="vlsm" aria-controls="calc-p-vlsm" aria-selected="false" tabindex="-1">VLSM</button>
+            <button type="button" class="calc-tab" role="tab" id="calc-t-sum" data-calc-tab="sum" aria-controls="calc-p-sum" aria-selected="false" tabindex="-1">Sumarização</button>
+          </div>
+          <div class="calc-panel" id="calc-p-ipv4" role="tabpanel" aria-labelledby="calc-t-ipv4">
+            <form class="card" data-calc="ipv4" novalidate>
+              <h3>Calculadora IPv4</h3>
+              <p class="calc-lead">Digite um endereço e veja rede, broadcast, faixa de hosts e tipo.</p>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-ipv4-ip">Endereço IPv4 <span class="format">(aceita com /prefixo)</span></label>
+                <input class="answer-input" id="calc-ipv4-ip" type="text" inputmode="decimal" placeholder="192.168.10.77" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-ipv4-ip-erro" />
+                <p class="calc-error" id="calc-ipv4-ip-erro"></p>
+              </div>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-ipv4-px">Prefixo ou máscara <span class="format">(26 ou 255.255.255.192)</span></label>
+                <input class="answer-input" id="calc-ipv4-px" type="text" inputmode="decimal" placeholder="26" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-ipv4-px-erro" />
+                <p class="calc-error" id="calc-ipv4-px-erro"></p>
+              </div>
+              <div class="calc-actions">
+                <button type="submit" class="btn-primary">Calcular</button>
+                <button type="button" class="btn-ghost" data-calc-example>Usar exemplo</button>
+                <button type="button" class="btn-ghost" data-calc-clear>Limpar</button>
+              </div>
+            </form>
+            <div class="card calc-result is-empty" id="calc-r-ipv4" tabindex="-1" role="region" aria-label="Resultado: Calculadora IPv4"></div>
+          </div>
+          <div class="calc-panel" id="calc-p-ipv6" role="tabpanel" aria-labelledby="calc-t-ipv6" hidden>
+            <form class="card" data-calc="ipv6" novalidate>
+              <h3>Calculadora IPv6</h3>
+              <p class="calc-lead">Comprime, expande e mostra a rede e a faixa do endereço.</p>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-ipv6-ip">Endereço IPv6 <span class="format">(aceita com /prefixo)</span></label>
+                <input class="answer-input" id="calc-ipv6-ip" type="text" placeholder="2001:db8::1" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-ipv6-ip-erro" />
+                <p class="calc-error" id="calc-ipv6-ip-erro"></p>
+              </div>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-ipv6-px">Prefixo <span class="format">(0 a 128)</span></label>
+                <input class="answer-input" id="calc-ipv6-px" type="text" inputmode="numeric" placeholder="64" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-ipv6-px-erro" />
+                <p class="calc-error" id="calc-ipv6-px-erro"></p>
+              </div>
+              <div class="calc-actions">
+                <button type="submit" class="btn-primary">Calcular</button>
+                <button type="button" class="btn-ghost" data-calc-example>Usar exemplo</button>
+                <button type="button" class="btn-ghost" data-calc-clear>Limpar</button>
+              </div>
+            </form>
+            <div class="card calc-result is-empty" id="calc-r-ipv6" tabindex="-1" role="region" aria-label="Resultado: Calculadora IPv6"></div>
+          </div>
+          <div class="calc-panel" id="calc-p-sub" role="tabpanel" aria-labelledby="calc-t-sub" hidden>
+            <form class="card" data-calc="sub" novalidate>
+              <h3>Calculadora de sub-redes</h3>
+              <p class="calc-lead">Divide uma rede IPv4 em sub-redes de tamanho igual.</p>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-sub-ip">Rede a dividir <span class="format">(aceita com /prefixo)</span></label>
+                <input class="answer-input" id="calc-sub-ip" type="text" inputmode="decimal" placeholder="192.168.10.0" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-sub-ip-erro" />
+                <p class="calc-error" id="calc-sub-ip-erro"></p>
+              </div>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-sub-px">Prefixo ou máscara <span class="format">(24 ou 255.255.255.0)</span></label>
+                <input class="answer-input" id="calc-sub-px" type="text" inputmode="decimal" placeholder="24" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-sub-px-erro" />
+                <p class="calc-error" id="calc-sub-px-erro"></p>
+              </div>
+              <div class="calc-field">
+                <span class="answer-label" id="calc-sub-by">Dividir por</span>
+                <div class="segmented" role="group" aria-labelledby="calc-sub-by">
+                  <button type="button" data-calc-mode="prefixo" aria-pressed="true">Prefixo</button>
+                  <button type="button" data-calc-mode="quantidade" aria-pressed="false">Quantidade</button>
+                  <button type="button" data-calc-mode="hosts" aria-pressed="false">Hosts</button>
+                </div>
+              </div>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-sub-n"><span id="calc-sub-n-label">Novo prefixo</span> <span class="format"></span></label>
+                <input class="answer-input" id="calc-sub-n" type="text" inputmode="decimal" placeholder="26" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-sub-n-erro" />
+                <p class="calc-error" id="calc-sub-n-erro"></p>
+              </div>
+              <div class="calc-actions">
+                <button type="submit" class="btn-primary">Calcular</button>
+                <button type="button" class="btn-ghost" data-calc-example>Usar exemplo</button>
+                <button type="button" class="btn-ghost" data-calc-clear>Limpar</button>
+              </div>
+            </form>
+            <div class="card calc-result is-empty" id="calc-r-sub" tabindex="-1" role="region" aria-label="Resultado: Calculadora de sub-redes"></div>
+          </div>
+          <div class="calc-panel" id="calc-p-vlsm" role="tabpanel" aria-labelledby="calc-t-vlsm" hidden>
+            <form class="card" data-calc="vlsm" novalidate>
+              <h3>Calculadora VLSM</h3>
+              <p class="calc-lead">Reparte uma rede IPv4 conforme os hosts de cada setor, do maior para o menor.</p>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-vlsm-ip">Rede disponível <span class="format">(aceita com /prefixo)</span></label>
+                <input class="answer-input" id="calc-vlsm-ip" type="text" inputmode="decimal" placeholder="192.168.10.0" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-vlsm-ip-erro" />
+                <p class="calc-error" id="calc-vlsm-ip-erro"></p>
+              </div>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-vlsm-px">Prefixo ou máscara <span class="format">(24 ou 255.255.255.0)</span></label>
+                <input class="answer-input" id="calc-vlsm-px" type="text" inputmode="decimal" placeholder="24" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="calc-vlsm-px-erro" />
+                <p class="calc-error" id="calc-vlsm-px-erro"></p>
+              </div>
+              <div class="calc-field">
+                <div class="calc-row calc-row-head" aria-hidden="true"><span>Setor (opcional)</span><span>Hosts</span></div>
+                <div id="calc-vlsm-rows"></div>
+                <p class="calc-error" id="calc-vlsm-erro"></p>
+                <button type="button" class="btn-secondary calc-add" id="calc-vlsm-add">+ Adicionar setor</button>
+              </div>
+              <div class="calc-actions">
+                <button type="submit" class="btn-primary">Calcular</button>
+                <button type="button" class="btn-ghost" data-calc-example>Usar exemplo</button>
+                <button type="button" class="btn-ghost" data-calc-clear>Limpar</button>
+              </div>
+            </form>
+            <div class="card calc-result is-empty" id="calc-r-vlsm" tabindex="-1" role="region" aria-label="Resultado: Calculadora VLSM"></div>
+          </div>
+          <div class="calc-panel" id="calc-p-sum" role="tabpanel" aria-labelledby="calc-t-sum" hidden>
+            <form class="card" data-calc="sum" novalidate>
+              <h3>Calculadora de sumarização</h3>
+              <p class="calc-lead">Junta várias redes IPv4 na menor rota única que cobre todas.</p>
+              <div class="calc-field">
+                <label class="answer-label" for="calc-sum-txt">Redes <span class="format">(uma por linha)</span></label>
+                <textarea class="answer-input" id="calc-sum-txt" rows="5" placeholder="192.168.0.0/24&#10;192.168.1.0/24" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="calc-sum-txt-erro"></textarea>
+                <p class="calc-error" id="calc-sum-txt-erro"></p>
+              </div>
+              <div class="calc-actions">
+                <button type="submit" class="btn-primary">Calcular</button>
+                <button type="button" class="btn-ghost" data-calc-example>Usar exemplo</button>
+                <button type="button" class="btn-ghost" data-calc-clear>Limpar</button>
+              </div>
+            </form>
+            <div class="card calc-result is-empty" id="calc-r-sum" tabindex="-1" role="region" aria-label="Resultado: Calculadora de sumarização"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -16810,6 +17099,725 @@ mesmo bloco base atende demandas bem diferentes entre si e ainda sobra espaço �
           new MutationObserver(enhanceMatrix)
             .observe(document.body, { childList: true, subtree: true });
         }
+
+        /* ================= calculadoras =================
+           Cinco calculadoras de entrada livre numa tela cheia. As contas
+           IPv4 usam números inteiros comuns (até 2^32, sem estouro) e as
+           de IPv6 trabalham por hexteto, sem depender de BigInt. */
+        function calcV4Text(n) { return dotted(intToOctets(n)); }
+        function calcSize(prefix) { return Math.pow(2, 32 - prefix); }
+        function calcNetOf(ip, prefix) {
+          var size = calcSize(prefix);
+          return Math.floor(ip / size) * size;
+        }
+        /* faixa utilizável, com as exceções /31 (RFC 3021) e /32 */
+        function calcHosts(net, prefix) {
+          var last = net + calcSize(prefix) - 1;
+          if (prefix >= 31) {
+            return { first: net, last: last, usable: calcSize(prefix), broadcast: null };
+          }
+          return { first: net + 1, last: last - 1, usable: calcSize(prefix) - 2, broadcast: last };
+        }
+        function calcParseV4(raw) {
+          var t = String(raw).trim().replace(/,/g, ".");
+          if (!t) return { error: "Digite um endereço IPv4, como 192.168.10.77." };
+          if (t.indexOf(":") !== -1) {
+            return { error: "Isso parece um endereço IPv6. Use a calculadora IPv6." };
+          }
+          if (/[^\d.]/.test(t)) return { error: "Use só números e pontos, como 192.168.10.77." };
+          var parts = t.split(".");
+          if (parts.length !== 4 || parts.indexOf("") !== -1) {
+            return { error: "O endereço IPv4 precisa de 4 números separados por ponto, como 192.168.10.77." };
+          }
+          for (var i = 0; i < 4; i++) {
+            if (parts[i].length > 3 || Number(parts[i]) > 255) {
+              return { error: "O " + (i + 1) + "º número é " + parts[i] + ", mas cada octeto vai de 0 a 255." };
+            }
+          }
+          return { value: ipToInt(parts.map(Number)) };
+        }
+        function calcParsePrefix(raw) {
+          var t = String(raw).trim().replace(/,/g, ".").replace(/^\/\s*/, "");
+          if (!t) return { error: "Digite o prefixo (0 a 32) ou a máscara." };
+          if (/^\d+$/.test(t)) {
+            return Number(t) <= 32 ? { value: Number(t) }
+              : { error: "O prefixo IPv4 vai de 0 a 32." };
+          }
+          var mask = calcParseV4(t);
+          if (mask.error) return { error: "Prefixo ou máscara inválidos. Use algo como 26 ou 255.255.255.192." };
+          for (var p = 0; p <= 32; p++) {
+            if (ipToInt(maskOctets(p)) === mask.value) return { value: p };
+          }
+          return { error: "Essa máscara não existe: em binário, os 1 precisam vir todos antes dos 0." };
+        }
+        /* separa "endereço/prefixo" ou "endereço máscara" colados num campo só */
+        function calcSplit(raw) {
+          var m = /^([^\/\s]+)\s*(?:\/\s*|\s+)(\S+)$/.exec(String(raw).trim());
+          return m ? [m[1], m[2]] : null;
+        }
+        function calcParseCount(raw, what) {
+          var t = String(raw).trim();
+          if (!t) return { error: "Digite " + what + "." };
+          if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, "");
+          if (!/^\d+$/.test(t) || Number(t) < 1) {
+            return { error: "Use um número inteiro a partir de 1." };
+          }
+          return { value: Number(t) };
+        }
+        /* menor bloco tradicional que comporta os hosts (hosts + 2) */
+        function calcPrefixForHosts(hosts) {
+          var prefix = 30;
+          while (prefix > 0 && calcSize(prefix) - 2 < hosts) prefix--;
+          return calcSize(prefix) - 2 < hosts ? null : prefix;
+        }
+        /* menor lista de blocos CIDR que cobre exatamente [start, end] */
+        function calcRangeToCidrs(start, end) {
+          var out = [];
+          while (start <= end) {
+            var prefix = 0;
+            while (start % calcSize(prefix) !== 0 || start + calcSize(prefix) - 1 > end) prefix++;
+            out.push({ net: start, prefix: prefix });
+            start += calcSize(prefix);
+          }
+          return out;
+        }
+        function calcSummarize(nets) {
+          var sorted = nets.slice().sort(function (a, b) {
+            return a.net - b.net || a.prefix - b.prefix;
+          });
+          var ranges = [], repeated = [];
+          sorted.forEach(function (n) {
+            var end = n.net + calcSize(n.prefix) - 1;
+            var last = ranges[ranges.length - 1];
+            if (last && end <= last.end) repeated.push(n);
+            if (last && n.net <= last.end + 1) last.end = Math.max(last.end, end);
+            else ranges.push({ start: n.net, end: end });
+          });
+          var min = ranges[0].start, max = ranges[ranges.length - 1].end;
+          var prefix = 32;
+          while (calcNetOf(min, prefix) !== calcNetOf(max, prefix)) prefix--;
+          var covered = 0, exact = [];
+          ranges.forEach(function (r) {
+            covered += r.end - r.start + 1;
+            exact = exact.concat(calcRangeToCidrs(r.start, r.end));
+          });
+          return { net: calcNetOf(min, prefix), prefix: prefix, covered: covered,
+            extra: calcSize(prefix) - covered, exact: exact, repeated: repeated };
+        }
+        var CALC_V4_TYPES = [
+          ["255.255.255.255", 32, "Broadcast limitado"],
+          ["0.0.0.0", 32, "Não especificado"],
+          ["0.0.0.0", 8, "Reservado (“esta rede”)"],
+          ["10.0.0.0", 8, "Privado (RFC 1918)"],
+          ["172.16.0.0", 12, "Privado (RFC 1918)"],
+          ["192.168.0.0", 16, "Privado (RFC 1918)"],
+          ["100.64.0.0", 10, "Compartilhado de provedor (CGNAT)"],
+          ["127.0.0.0", 8, "Loopback"],
+          ["169.254.0.0", 16, "Link-local (APIPA)"],
+          ["192.0.0.0", 24, "Reservado para protocolos (IETF)"],
+          ["192.0.2.0", 24, "Documentação"],
+          ["198.51.100.0", 24, "Documentação"],
+          ["203.0.113.0", 24, "Documentação"],
+          ["198.18.0.0", 15, "Testes de desempenho"],
+          ["224.0.0.0", 4, "Multicast"],
+          ["240.0.0.0", 4, "Reservado (classe E)"]
+        ];
+        function calcV4Type(ip) {
+          for (var i = 0; i < CALC_V4_TYPES.length; i++) {
+            var t = CALC_V4_TYPES[i];
+            if (calcNetOf(ip, t[1]) === calcParseV4(t[0]).value) return t[2];
+          }
+          return "Público";
+        }
+        function calcV4Class(ip) {
+          var o = Math.floor(ip / 16777216);
+          return o < 128 ? "A" : o < 192 ? "B" : o < 224 ? "C" : o < 240 ? "D" : "E";
+        }
+
+        /* ---------- IPv6 ---------- */
+        function calcParseV6(raw) {
+          var t = String(raw).trim().toLowerCase().replace(/^\[|\]$/g, "");
+          if (!t) return { error: "Digite um endereço IPv6, como 2001:db8::1." };
+          if (t.indexOf("%") !== -1) {
+            return { error: "Retire o trecho a partir de %: ele indica a interface, não faz parte do endereço." };
+          }
+          if (t.indexOf(":") === -1) {
+            return { error: /^[\d.]+$/.test(t)
+              ? "Isso parece um endereço IPv4. Use a calculadora IPv4."
+              : "O endereço IPv6 usa grupos separados por dois-pontos, como 2001:db8::1." };
+          }
+          /* final em IPv4, como ::ffff:192.0.2.1 */
+          var tail = /^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(t);
+          if (tail) {
+            var v4 = calcParseV4(tail[2]);
+            if (v4.error) return v4;
+            t = tail[1] + Math.floor(v4.value / 65536).toString(16) + ":" + (v4.value % 65536).toString(16);
+          }
+          if (/[^0-9a-f:]/.test(t)) {
+            return { error: "Use só dígitos de 0 a 9, letras de a até f e dois-pontos." };
+          }
+          if (t.indexOf(":::") !== -1 || t.split("::").length > 2) {
+            return { error: "O :: só pode aparecer uma vez no endereço." };
+          }
+          var groups = t.split(":").filter(Boolean);
+          for (var i = 0; i < groups.length; i++) {
+            if (groups[i].length > 4) {
+              return { error: "O grupo “" + groups[i].slice(0, 12) + "” tem mais de 4 dígitos." };
+            }
+          }
+          var value = expandIPv6(t);
+          if (value) return { value: value };
+          if (t.indexOf("::") !== -1) {
+            return { error: "Há grupos demais: com :: o endereço pode ter no máximo 7 grupos escritos." };
+          }
+          return { error: groups.length !== 8
+            ? "O endereço tem " + groups.length + " grupo" + (groups.length === 1 ? "" : "s") +
+              ", mas o IPv6 tem 8. Use :: para abreviar os zeros."
+            : "Há dois-pontos sobrando no começo ou no fim." };
+        }
+        function calcParsePrefix6(raw) {
+          var t = String(raw).trim().replace(/^\/\s*/, "");
+          if (!t) return { error: "Digite o prefixo, de 0 a 128." };
+          if (!/^\d+$/.test(t) || Number(t) > 128) return { error: "O prefixo IPv6 vai de 0 a 128." };
+          return { value: Number(t) };
+        }
+        function calcV6Range(groups, prefix) {
+          var first = [], last = [];
+          for (var i = 0; i < 8; i++) {
+            var hostBits = Math.max(0, Math.min(16, (i + 1) * 16 - prefix));
+            var block = Math.pow(2, hostBits);
+            var start = Math.floor(groups[i] / block) * block;
+            first.push(start);
+            last.push(start + block - 1);
+          }
+          return { first: first, last: last };
+        }
+        /* 2^n exato em decimal, com pontos de milhar */
+        function calcPow2(n) {
+          var digits = [1];
+          for (var k = 0; k < n; k++) {
+            var carry = 0;
+            for (var i = 0; i < digits.length; i++) {
+              var v = digits[i] * 2 + carry;
+              digits[i] = v % 10;
+              carry = v > 9 ? 1 : 0;
+            }
+            if (carry) digits.push(1);
+          }
+          return digits.reverse().join("").replace(/\B(?=(\d{3})+$)/g, ".");
+        }
+        var CALC_V6_TYPES = [
+          ["::", 128, "Não especificado"],
+          ["::1", 128, "Loopback"],
+          ["::ffff:0:0", 96, "IPv4 mapeado em IPv6"],
+          ["64:ff9b::", 96, "Tradução IPv4/IPv6 (NAT64)"],
+          ["2001:db8::", 32, "Documentação"],
+          ["3fff::", 20, "Documentação"],
+          ["2002::", 16, "Túnel 6to4"],
+          ["2000::", 3, "Global unicast (GUA)"],
+          ["fc00::", 7, "Local único (ULA)"],
+          ["fe80::", 10, "Link-local"],
+          ["ff00::", 8, "Multicast"]
+        ];
+        function calcV6Type(groups) {
+          for (var i = 0; i < CALC_V6_TYPES.length; i++) {
+            var t = CALC_V6_TYPES[i];
+            if (calcV6Range(groups, t[1]).first.join() === expandIPv6(t[0]).join()) return t[2];
+          }
+          return "Reservado";
+        }
+
+        /* ---------- peças do resultado ---------- */
+        function calcVal(text) { return '<span class="calc-val">' + text + "</span>"; }
+        /* IPv6 longo quebra depois dos dois-pontos, nunca no meio do grupo */
+        function calcV6Text(text) { return text.replace(/:(?!:)/g, ":<wbr>"); }
+        function calcSpan(first, last) {
+          if (first === last) return calcVal(calcV4Text(first));
+          return '<span class="calc-val"><span class="calc-nb">' + calcV4Text(first) +
+            ' a</span> <span class="calc-nb">' + calcV4Text(last) + "</span></span>";
+        }
+        function calcDl(rows) {
+          return '<dl class="calc-dl">' + rows.map(function (r) {
+            return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
+          }).join("") + "</dl>";
+        }
+        function calcNote(text, warn) {
+          return '<p class="calc-note' + (warn ? " warn" : "") + '">' + text + "</p>";
+        }
+        function calcCidr(net, prefix) { return calcV4Text(net) + "/" + prefix; }
+        function calcHead(kicker, value) {
+          return '<p class="calc-kicker">' + kicker + '</p><p class="calc-big">' + value + "</p>";
+        }
+        function calcPlural(n, one, many) { return fmt(n) + " " + (n === 1 ? one : many); }
+        function calcBits(ip, prefix) {
+          var bits = intToOctets(ip).map(bin8);
+          return '<span class="calc-val calc-bits">' + bits.map(function (octet, i) {
+            var cut = Math.max(0, Math.min(8, prefix - i * 8));
+            return '<span class="calc-nb"><span class="net">' + octet.slice(0, cut) +
+              '</span><span class="host">' + octet.slice(cut) + "</span></span>";
+          }).join("") + "</span>";
+        }
+        function calcSnapNote(ip, net, prefix) {
+          return ip === net ? "" : calcNote("O endereço " + calcVal(calcV4Text(ip)) +
+            " fica dentro da rede " + calcVal(calcCidr(net, prefix)) + ", que foi usada na conta.", true);
+        }
+        function calcSubnetRows(net, prefix) {
+          var h = calcHosts(net, prefix);
+          return [
+            ["Hosts", calcSpan(h.first, h.last)],
+            ["Broadcast", h.broadcast === null ? "não há" : calcVal(calcV4Text(h.broadcast))]
+          ];
+        }
+
+        /* ---------- formulários ---------- */
+        function calcEl(id) { return document.getElementById("calc-" + id); }
+        /* silent: recálculo enquanto a pessoa digita, sem mostrar avisos */
+        function calcFail(input, message, silent) {
+          if (!silent) {
+            input.setAttribute("aria-invalid", "true");
+            document.getElementById(input.getAttribute("aria-describedby")).textContent = message;
+          }
+          return null;
+        }
+        function calcReadPair(key, silent, parseIp, parsePx) {
+          var ipEl = calcEl(key + "-ip"), pxEl = calcEl(key + "-px");
+          var split = calcSplit(ipEl.value);
+          var ipRaw = split ? split[0] : ipEl.value;
+          var pxRaw = split ? split[1] : pxEl.value;
+          if (split && !silent) { ipEl.value = ipRaw; pxEl.value = pxRaw.replace(/^\//, ""); }
+          var ip = parseIp(ipRaw), px = parsePx(pxRaw);
+          if (ip.error) calcFail(ipEl, ip.error, silent);
+          if (px.error) calcFail(pxEl, px.error, silent);
+          return ip.error || px.error ? null : { ip: ip.value, prefix: px.value };
+        }
+        function calcReadNet(key, silent) {
+          var pair = calcReadPair(key, silent, calcParseV4, calcParsePrefix);
+          if (pair) pair.net = calcNetOf(pair.ip, pair.prefix);
+          return pair;
+        }
+        var calcSubMode = "prefixo";
+        var CALC_SUB_LABEL = { prefixo: "Novo prefixo", quantidade: "Quantas sub-redes?", hosts: "Hosts por sub-rede" };
+        var CALC_SUB_HINT = { prefixo: "26", quantidade: "4", hosts: "50" };
+        function calcSetSubMode(mode) {
+          calcSubMode = mode;
+          calcEl("p-sub").querySelectorAll("[data-calc-mode]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-calc-mode") === mode));
+          });
+          calcEl("sub-n-label").textContent = CALC_SUB_LABEL[mode];
+          calcEl("sub-n").placeholder = CALC_SUB_HINT[mode];
+        }
+        var calcRowSeq = 0;
+        function calcAddRow(name, hosts) {
+          var id = "calc-vlsm-h" + (++calcRowSeq) + "-erro";
+          var row = document.createElement("div");
+          row.className = "calc-row";
+          row.innerHTML =
+            '<input class="answer-input calc-name" type="text" maxlength="40" autocomplete="off" aria-label="Nome do setor (opcional)" />' +
+            '<input class="answer-input calc-hosts" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" ' +
+            'aria-label="Hosts do setor" aria-describedby="' + id + '" />' +
+            '<button type="button" class="calc-del" aria-label="Remover setor">✕</button>' +
+            '<p class="calc-error" id="' + id + '"></p>';
+          row.querySelector(".calc-name").value = name || "";
+          row.querySelector(".calc-hosts").value = hosts || "";
+          calcEl("vlsm-rows").appendChild(row);
+          return row;
+        }
+        function calcSetRows(rows) {
+          calcEl("vlsm-rows").innerHTML = "";
+          rows.forEach(function (r) { calcAddRow(r[0], r[1]); });
+        }
+
+        /* cada função devolve o HTML do resultado, ou null se há erro */
+        var CALC = {
+          ipv4: function (silent) {
+            var d = calcReadNet("ipv4", silent);
+            if (!d) return null;
+            var h = calcHosts(d.net, d.prefix);
+            var role = d.prefix === 32 ? "é o único endereço do bloco"
+              : d.prefix === 31 ? "é uma das duas pontas do enlace"
+              : d.ip === d.net ? "é o endereço de rede, não vai em equipamento"
+              : d.ip === h.broadcast ? "é o broadcast, não vai em equipamento"
+              : "é um host válido desta rede";
+            var note = d.prefix === 31
+              ? calcNote("<strong>/31:</strong> enlace ponto a ponto (RFC 3021). Os 2 endereços são utilizáveis e não há broadcast.")
+              : d.prefix === 32
+              ? calcNote("<strong>/32:</strong> um único endereço, usado em rota de host e loopback.")
+              : d.prefix === 0
+              ? calcNote("<strong>/0:</strong> todo o espaço IPv4. Em tabelas de roteamento, 0.0.0.0/0 é a rota padrão.")
+              : "";
+            return calcHead("Rede", calcCidr(d.net, d.prefix)) +
+              calcNote(calcVal(calcV4Text(d.ip)) + " " + role + ".") + note +
+              calcDl([
+                ["Máscara", calcVal(dotted(maskOctets(d.prefix)))],
+                ["Curinga (wildcard)", calcVal(calcV4Text(calcSize(d.prefix) - 1))],
+                ["Primeiro host", calcVal(calcV4Text(h.first))],
+                ["Último host", calcVal(calcV4Text(h.last))],
+                ["Broadcast", h.broadcast === null ? "não há" : calcVal(calcV4Text(h.broadcast))],
+                ["Hosts utilizáveis", calcVal(fmt(h.usable))],
+                ["Total de endereços", calcVal(fmt(calcSize(d.prefix)))],
+                ["Tipo do endereço", calcV4Type(d.ip)],
+                ["Classe histórica", calcV4Class(d.ip)],
+                ["Endereço em binário", calcBits(d.ip, d.prefix)]
+              ]);
+          },
+          ipv6: function (silent) {
+            var d = calcReadPair("ipv6", silent, calcParseV6, calcParsePrefix6);
+            if (!d) return null;
+            var r = calcV6Range(d.ip, d.prefix);
+            var bits = 128 - d.prefix;
+            var note = d.prefix === 128 ? calcNote("<strong>/128:</strong> um único endereço, como o de uma loopback.")
+              : d.prefix === 127 ? calcNote("<strong>/127:</strong> enlace ponto a ponto entre roteadores (RFC 6164).")
+              : d.prefix > 64 ? calcNote("Com prefixo maior que /64, a autoconfiguração SLAAC não funciona nesta rede.", true)
+              : "";
+            var rows = [
+              ["Endereço comprimido", calcVal(calcV6Text(canonicalIPv6(d.ip)))],
+              ["Endereço expandido", calcVal(calcV6Text(fullIPv6(d.ip)))],
+              ["Primeiro endereço", calcVal(calcV6Text(canonicalIPv6(r.first)))],
+              ["Último endereço", calcVal(calcV6Text(canonicalIPv6(r.last)))],
+              ["Tipo do endereço", calcV6Type(d.ip)],
+              ["Total de endereços", calcVal("2<sup>" + bits + "</sup> = " + calcPow2(bits).replace(/\./g, ".<wbr>"))]
+            ];
+            if (d.prefix <= 64) {
+              rows.push(["Redes /64 que cabem", calcVal(calcPow2(64 - d.prefix).replace(/\./g, ".<wbr>"))]);
+            }
+            return calcHead("Rede", calcV6Text(canonicalIPv6(r.first)) + "/" + d.prefix) + note + calcDl(rows);
+          },
+          sub: function (silent) {
+            var d = calcReadNet("sub", silent), input = calcEl("sub-n");
+            var n = calcSubMode === "prefixo" ? calcParsePrefix(input.value)
+              : calcParseCount(input.value, calcSubMode === "hosts" ? "quantos hosts cada sub-rede precisa" : "quantas sub-redes você quer");
+            if (n.error) return calcFail(input, n.error, silent);
+            if (!d) return null;
+            var prefix = n.value, note = "";
+            if (calcSubMode === "prefixo" && prefix < d.prefix) {
+              return calcFail(input, "Para dividir uma /" + d.prefix + ", o novo prefixo precisa ser de " +
+                d.prefix + " a 32.", silent);
+            }
+            if (calcSubMode === "quantidade") {
+              prefix = d.prefix;
+              while (Math.pow(2, prefix - d.prefix) < n.value) prefix++;
+              if (prefix > 32) {
+                return calcFail(input, "Uma /" + d.prefix + " se divide em no máximo " +
+                  calcPlural(calcSize(d.prefix), "sub-rede", "sub-redes") + ".", silent);
+              }
+              if (Math.pow(2, prefix - d.prefix) !== n.value) {
+                note = calcNote("Você pediu " + fmt(n.value) + ". A divisão é sempre em potência de 2, então saem " +
+                  fmt(Math.pow(2, prefix - d.prefix)) + ".");
+              }
+            }
+            if (calcSubMode === "hosts") {
+              prefix = calcPrefixForHosts(n.value);
+              if (prefix === null || prefix < d.prefix) {
+                return calcFail(input, d.prefix > 30
+                  ? "Uma /" + d.prefix + " é pequena demais para dividir por hosts."
+                  : "Não cabe: uma /" + d.prefix + " tem no máximo " +
+                    calcPlural(calcSize(d.prefix) - 2, "host utilizável", "hosts utilizáveis") + ".", silent);
+              }
+            }
+            var count = Math.pow(2, prefix - d.prefix), size = calcSize(prefix);
+            var usable = calcHosts(d.net, prefix).usable;
+            return calcHead(calcPlural(count, "sub-rede", "sub-redes") + " de tamanho", "/" + prefix) +
+              calcSnapNote(d.ip, d.net, d.prefix) + note +
+              calcDl([
+                ["Rede dividida", calcVal(calcCidr(d.net, d.prefix))],
+                ["Máscara nova", calcVal(dotted(maskOctets(prefix)))],
+                ["Bits emprestados", calcVal(prefix - d.prefix)],
+                ["Endereços por sub-rede", calcVal(fmt(size))],
+                ["Hosts por sub-rede", calcVal(fmt(usable))],
+                ["Última sub-rede", calcVal(calcCidr(d.net + (count - 1) * size, prefix))]
+              ]) +
+              '<h4>Lista de sub-redes</h4><ol class="calc-list" data-net="' + d.net +
+              '" data-prefix="' + prefix + '" data-count="' + count + '">' +
+              calcSubItems(d.net, prefix, 0, Math.min(count, 16)) + "</ol>" +
+              (count > 16 ? '<button type="button" class="btn-secondary calc-more" data-calc-more>' +
+                calcMoreLabel(16, count) + "</button>" : "");
+          },
+          vlsm: function (silent) {
+            var d = calcReadNet("vlsm", silent), demands = [], bad = false;
+            var rows = calcEl("vlsm-rows").querySelectorAll(".calc-row");
+            rows.forEach(function (row, i) {
+              var name = row.querySelector(".calc-name").value.trim();
+              var input = row.querySelector(".calc-hosts");
+              if (!name && !input.value.trim()) return; /* linha em branco não conta */
+              var n = calcParseCount(input.value, "quantos hosts este setor precisa");
+              if (!n.error && calcPrefixForHosts(n.value) === null) {
+                n = { error: "Esse número passa do espaço IPv4 inteiro." };
+              }
+              if (n.error) { bad = true; calcFail(input, n.error, silent); return; }
+              demands.push({ name: name || "Setor " + (i + 1), hosts: n.value,
+                prefix: calcPrefixForHosts(n.value), order: i });
+            });
+            if (!d || bad) return null;
+            var general = calcEl("vlsm-erro");
+            if (!demands.length) {
+              if (!silent) general.textContent = "Informe os hosts de pelo menos um setor.";
+              return null;
+            }
+            demands.sort(function (a, b) { return a.prefix - b.prefix || b.hosts - a.hosts || a.order - b.order; });
+            var used = demands.reduce(function (s, x) { return s + calcSize(x.prefix); }, 0);
+            var total = calcSize(d.prefix);
+            if (used > total) {
+              if (!silent) {
+                var fit = 32;
+                while (fit >= 0 && calcSize(fit) < used) fit--;
+                general.textContent = "Não cabe: os setores ocupam " + fmt(used) + " endereços e a /" + d.prefix +
+                  " tem " + fmt(total) + "." + (fit >= 0 ? " Seria preciso uma /" + fit + "." : "");
+              }
+              return null;
+            }
+            var next = d.net;
+            var items = demands.map(function (x) {
+              var net = next, usable = calcSize(x.prefix) - 2;
+              next += calcSize(x.prefix);
+              return '<li><span class="calc-item-title"><strong>' + escapeHtml(x.name) + "</strong> · " +
+                calcPlural(x.hosts, "host", "hosts") + '</span><span class="calc-val calc-net">' +
+                calcCidr(net, x.prefix) + "</span>" +
+                calcDl([["Máscara", calcVal(dotted(maskOctets(x.prefix)))]].concat(
+                  calcSubnetRows(net, x.prefix),
+                  [["Hosts que sobram", calcVal(fmt(usable - x.hosts))]])) + "</li>";
+            }).join("");
+            var free = total - used, colors = ["seg-a", "seg-b", "seg-c", "seg-d"];
+            var segs = demands.map(function (x, i) {
+              return { size: calcSize(x.prefix), cls: colors[i % 4],
+                text: calcSize(x.prefix) / total >= 0.12 ? "/" + x.prefix : "" };
+            });
+            if (free) segs.push({ size: free, cls: "seg-free", text: free / total >= 0.2 ? "livre" : "" });
+            return calcHead("Plano para", calcCidr(d.net, d.prefix)) +
+              calcSnapNote(d.ip, d.net, d.prefix) +
+              (demands.length <= 12 ? allocRowHtml(segs, "Ocupação da rede: " + fmt(used) + " de " +
+                fmt(total) + " endereços") : "") +
+              calcDl([
+                ["Endereços ocupados", calcVal(fmt(used) + " de " + fmt(total))],
+                ["Endereços livres", calcVal(fmt(free))]
+              ]) +
+              '<h4>Sub-redes, da maior para a menor</h4><ol class="calc-list">' + items + "</ol>" +
+              (free ? "<h4>Blocos livres</h4>" + calcChips(calcRangeToCidrs(next, d.net + total - 1)) : "");
+          },
+          sum: function (silent) {
+            var input = calcEl("sum-txt"), nets = [], errors = [], snapped = 0;
+            input.value.split(/[\n;]+/).forEach(function (line, i) {
+              line = line.trim();
+              if (!line) return;
+              var split = calcSplit(line);
+              var ip = split ? calcParseV4(split[0])
+                : calcParseV4(line).error ? { error: "Use o formato 192.168.0.0/24, uma rede por linha." }
+                : { error: "Falta o prefixo, como em " + line + "/24." };
+              var px = split && !ip.error ? calcParsePrefix(split[1]) : {};
+              if (ip.error || px.error) {
+                errors.push("Linha " + (i + 1) + ": " + (ip.error || px.error));
+                return;
+              }
+              var net = calcNetOf(ip.value, px.value);
+              if (net !== ip.value) snapped++;
+              nets.push({ net: net, prefix: px.value });
+            });
+            if (errors.length) {
+              return calcFail(input, errors.slice(0, 5).join("\n") +
+                (errors.length > 5 ? "\nE mais " + (errors.length - 5) + "." : ""), silent);
+            }
+            if (nets.length < 2) return calcFail(input, "Digite pelo menos duas redes, uma por linha.", silent);
+            var s = calcSummarize(nets);
+            return calcHead("Rota única", calcCidr(s.net, s.prefix)) +
+              (snapped ? calcNote((snapped === 1 ? "Uma linha tinha" : fmt(snapped) + " linhas tinham") +
+                " um endereço de dentro da rede. A conta usou o endereço de rede.", true) : "") +
+              (s.repeated.length ? calcNote((s.repeated.length === 1 ? "Uma rede é repetida ou já está" :
+                fmt(s.repeated.length) + " redes são repetidas ou já estão") + " dentro de outra: " +
+                s.repeated.slice(0, 5).map(function (n) { return calcVal(calcCidr(n.net, n.prefix)); }).join(", ") +
+                (s.repeated.length > 5 ? "…" : "") + ".", true) : "") +
+              (s.extra ? calcNote("Esta rota também anuncia <strong>" + fmt(s.extra) + "</strong> " +
+                (s.extra === 1 ? "endereço que não está" : "endereços que não estão") +
+                " na sua lista. Se isso for problema, use as rotas exatas abaixo.", true)
+                : calcNote("Encaixe perfeito: a rota cobre só as redes da lista.")) +
+              (s.prefix === 0 ? calcNote("O único bloco que cobre todas é a rota padrão, 0.0.0.0/0.", true) : "") +
+              calcDl([
+                ["Máscara", calcVal(dotted(maskOctets(s.prefix)))],
+                ["Faixa coberta", calcSpan(s.net, s.net + calcSize(s.prefix) - 1)],
+                ["Bits em comum", calcVal(s.prefix)],
+                ["Em binário", calcBits(s.net, s.prefix)],
+                ["Endereços da lista", calcVal(fmt(s.covered))]
+              ]) +
+              (s.extra ? "<h4>Rotas exatas, sem sobra (" + fmt(s.exact.length) + ")</h4>" + calcChips(s.exact) : "");
+          }
+        };
+        function calcChips(list) {
+          return '<ul class="calc-chips">' + list.map(function (n) {
+            return "<li>" + calcVal(calcCidr(n.net, n.prefix)) + "</li>";
+          }).join("") + "</ul>";
+        }
+        function calcSubItems(net, prefix, from, to) {
+          var html = "";
+          for (var i = from; i < to; i++) {
+            var start = net + i * calcSize(prefix);
+            html += '<li><span class="calc-item-title">Sub-rede ' + fmt(i + 1) +
+              '</span><span class="calc-val calc-net">' + calcCidr(start, prefix) + "</span>" +
+              calcDl(calcSubnetRows(start, prefix)) + "</li>";
+          }
+          return html;
+        }
+        function calcMoreLabel(shown, count) {
+          return "Mostrar mais " + fmt(Math.min(32, count - shown)) + " (faltam " + fmt(count - shown) + ")";
+        }
+
+        /* ---------- tela, abas e eventos ---------- */
+        var CALC_KEYS = ["ipv4", "ipv6", "sub", "vlsm", "sum"];
+        var CALC_BY_MODULE = { ipv4: "ipv4", cidr: "ipv4", subredes: "sub", vlsm: "vlsm",
+          sumarizacao: "sum", ipv6: "ipv6" };
+        var CALC_EMPTY = '<p class="calc-empty">O resultado aparece aqui.</p>';
+        var calcUi = { box: calcEl("ipv4-ip").closest(".calc"), returnFocus: null, last: null, timer: 0 };
+        function calcShow(key, focusTab) {
+          calcUi.last = key;
+          CALC_KEYS.forEach(function (k) {
+            var tab = calcEl("t-" + k), on = k === key;
+            tab.setAttribute("aria-selected", String(on));
+            tab.tabIndex = on ? 0 : -1;
+            calcEl("p-" + k).hidden = !on;
+            if (on && focusTab) tab.focus();
+          });
+        }
+        function calcRender(key, html) {
+          var box = calcEl("r-" + key);
+          box.innerHTML = html || CALC_EMPTY;
+          box.classList.toggle("is-empty", !html);
+        }
+        function calcClearErrors(key) {
+          var panel = calcEl("p-" + key);
+          panel.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+          panel.querySelectorAll(".calc-error").forEach(function (el) { el.textContent = ""; });
+        }
+        function calcSubmit(key) {
+          window.clearTimeout(calcUi.timer);
+          calcClearErrors(key);
+          var html = CALC[key](false), panel = calcEl("p-" + key), box = calcEl("r-" + key);
+          calcRender(key, html);
+          panel.setAttribute("data-live", "1");
+          if (html) {
+            /* tirar o foco do campo fecha o teclado e revela o resultado */
+            box.focus({ preventScroll: true });
+            box.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth",
+              block: desktopLayout.matches ? "nearest" : "start" });
+          } else {
+            var bad = panel.querySelector("[aria-invalid]") || panel.querySelector(".calc-hosts");
+            if (bad) bad.focus();
+          }
+        }
+        /* depois do primeiro cálculo, o resultado acompanha a digitação */
+        function calcLive(key) {
+          calcClearErrors(key);
+          if (!calcEl("p-" + key).hasAttribute("data-live")) return;
+          window.clearTimeout(calcUi.timer);
+          calcUi.timer = window.setTimeout(function () { calcRender(key, CALC[key](true)); }, 200);
+        }
+        function calcOpen(key) {
+          calcUi.returnFocus = document.activeElement;
+          calcUi.box.hidden = false;
+          document.body.style.overflow = "hidden";
+          /* botão Voltar do celular fecha a janela (camadas do histórico) */
+          if (typeof openBackLayer === "function") openBackLayer(calcClose);
+          calcShow(key, true);
+        }
+        function calcClose() {
+          calcUi.box.hidden = true;
+          document.body.style.overflow = "";
+          if (typeof closeBackLayer === "function") closeBackLayer(calcClose);
+          if (calcUi.returnFocus) calcUi.returnFocus.focus();
+        }
+        var CALC_EXAMPLES = {
+          ipv4: { "ipv4-ip": "192.168.10.77", "ipv4-px": "26" },
+          ipv6: { "ipv6-ip": "2001:db8:acad:1::10", "ipv6-px": "64" },
+          sub: { "sub-ip": "192.168.10.0", "sub-px": "24" },
+          vlsm: { "vlsm-ip": "192.168.1.0", "vlsm-px": "24" },
+          sum: { "sum-txt": "192.168.0.0/24\n192.168.1.0/24\n192.168.2.0/24\n192.168.3.0/24" }
+        };
+        function calcFill(key, example) {
+          Object.keys(CALC_EXAMPLES[key]).forEach(function (id) {
+            calcEl(id).value = example ? CALC_EXAMPLES[key][id] : "";
+          });
+          if (key === "sub") calcEl("sub-n").value = example ? CALC_SUB_HINT[calcSubMode] : "";
+          if (key === "vlsm") {
+            calcSetRows(example ? [["Vendas", "50"], ["Suporte", "25"], ["Financeiro", "10"], ["Link WAN", "2"]]
+              : [["", ""], ["", ""]]);
+          }
+        }
+        calcEl("open").addEventListener("click", function () {
+          calcOpen(calcUi.last || CALC_BY_MODULE[currentModule().id]);
+        });
+        calcEl("open-theme").addEventListener("click", function () {
+          calcOpen(CALC_BY_MODULE[currentModule().id]);
+        });
+        calcEl("close").addEventListener("click", calcClose);
+        CALC_KEYS.forEach(function (key, i) {
+          var panel = calcEl("p-" + key), form = panel.querySelector("form");
+          calcRender(key, null);
+          calcEl("t-" + key).addEventListener("click", function () { calcShow(key, true); });
+          calcEl("t-" + key).addEventListener("keydown", function (event) {
+            var step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+            if (!step) return;
+            event.preventDefault();
+            calcShow(CALC_KEYS[(i + step + CALC_KEYS.length) % CALC_KEYS.length], true);
+          });
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            calcSubmit(key);
+          });
+          form.addEventListener("input", function () { calcLive(key); });
+          form.querySelector("[data-calc-example]").addEventListener("click", function () {
+            calcFill(key, true);
+            calcSubmit(key);
+          });
+          form.querySelector("[data-calc-clear]").addEventListener("click", function () {
+            window.clearTimeout(calcUi.timer);
+            calcFill(key, false);
+            calcClearErrors(key);
+            panel.removeAttribute("data-live");
+            calcRender(key, null);
+            form.querySelector(".answer-input").focus();
+          });
+        });
+        calcEl("p-sub").addEventListener("click", function (event) {
+          var mode = event.target.closest("[data-calc-mode]");
+          var more = event.target.closest("[data-calc-more]");
+          if (mode && mode.getAttribute("data-calc-mode") !== calcSubMode) {
+            calcSetSubMode(mode.getAttribute("data-calc-mode"));
+            calcEl("sub-n").value = "";
+            calcLive("sub");
+          }
+          if (more) {
+            var list = more.previousElementSibling;
+            var shown = list.children.length, count = Number(list.getAttribute("data-count"));
+            var to = Math.min(count, shown + 32);
+            list.insertAdjacentHTML("beforeend", calcSubItems(Number(list.getAttribute("data-net")),
+              Number(list.getAttribute("data-prefix")), shown, to));
+            if (to >= count) more.remove();
+            else more.textContent = calcMoreLabel(to, count);
+          }
+        });
+        calcSetRows([["", ""], ["", ""]]);
+        calcEl("vlsm-add").addEventListener("click", function () {
+          calcAddRow("", "").querySelector(".calc-name").focus();
+        });
+        calcEl("vlsm-rows").addEventListener("click", function (event) {
+          var del = event.target.closest(".calc-del");
+          if (!del) return;
+          var row = del.parentNode, near = row.nextElementSibling || row.previousElementSibling;
+          row.remove();
+          if (!near) near = calcAddRow("", "");
+          near.querySelector(".calc-name").focus({ preventScroll: true });
+          calcLive("vlsm");
+        });
+        calcUi.box.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") { calcClose(); return; }
+          if (event.key !== "Tab") return;
+          var list = Array.prototype.filter.call(
+            calcUi.box.querySelectorAll("button, input, textarea"), function (el) {
+              return el.offsetParent !== null && el.tabIndex >= 0;
+            });
+          var first = list[0], last = list[list.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault(); last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault(); first.focus();
+          }
+        });
 
         loadState();
         applyThemeUI();
